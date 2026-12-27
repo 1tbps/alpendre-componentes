@@ -40,7 +40,7 @@ TEMAS = ["aurora", "bibliotecadia", "bibliotecanoite", "cidadefuturista", "cidad
 
 # menu (px em 1920x1080): 13 entradas visíveis
 MX, MY, MW = 150, 270, 620
-ITEM_H, ESP, ICONE = 44, 4, 26
+ITEM_H, ESP, ICONE = 44, 4, 36
 FONTE, FONTE_SEL, FONTE_CONTAGEM = 20, 22, 18
 ITENS = 13
 MENU_H = ITENS * ITEM_H + (ITENS - 1) * ESP
