@@ -1,0 +1,13 @@
+Package: alpendre-icones
+Version: 2026.12.28
+Architecture: all
+Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
+Section: x11
+Priority: optional
+Homepage: https://github.com/1tbps/alpendre-componentes
+Description: ícones de pasta do Alpendre OS
+ As pastas do Alpendre OS em três estilos, para o usuário escolher: Porta (o padrão,
+ a porta do logo), Telhado (casa com alpendre) e Arco (liso e moderno). Cada estilo
+ tem a versão para temas claros e a para temas escuros. Os outros ícones vêm do
+ tema que o sistema já usa. Aparecem em Configurações do sistema > Ícones (KDE) e
+ em Configurações > Temas (Cinnamon).
