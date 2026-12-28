@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
 Section: x11
 Priority: optional
-Depends: cinnamon, mint-themes, mint-y-icons, bibata-cursor-theme | mint-cursor-themes, python3, python3-pil, libglib2.0-bin, slick-greeter, alpendre-icones
+Depends: cinnamon, mint-themes, mint-y-icons, bibata-cursor-theme | mint-cursor-themes, python3, python3-pil, libglib2.0-bin, slick-greeter, alpendre-icones, alpendre-cursores
 Recommends: alpendre-papeis-de-parede, numlockx
 Homepage: https://github.com/1tbps/alpendre-componentes
 Description: aparência do Alpendre OS no Cinnamon (Linux Mint)

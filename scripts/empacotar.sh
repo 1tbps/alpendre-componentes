@@ -4,7 +4,7 @@
 #   scripts/empacotar.sh <pasta-de-saída>
 set -euo pipefail; umask 022
 R=$(cd "$(dirname "$0")/.." && pwd); OUT=${1:?pasta de saída}; mkdir -p "$OUT"
-for p in alpendre-cinnamon-tema alpendre-corporativo alpendre-etiqueta alpendre-grub-tema alpendre-icones alpendre-kde-tema alpendre-oh-my-bash alpendre-papeis-de-parede alpendre-plymouth alpendre-teclado; do
+for p in alpendre-cinnamon-tema alpendre-corporativo alpendre-cursores alpendre-etiqueta alpendre-grub-tema alpendre-icones alpendre-kde-tema alpendre-oh-my-bash alpendre-papeis-de-parede alpendre-plymouth alpendre-teclado; do
   "$R/scripts/empacotar-raiz.sh" "$p" "$OUT"
 done
 "$R/scripts/empacotar-digitacao.sh" "$OUT"

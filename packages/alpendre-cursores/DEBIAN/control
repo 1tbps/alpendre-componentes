@@ -1,0 +1,12 @@
+Package: alpendre-cursores
+Version: 2026.12.28
+Architecture: all
+Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
+Section: x11
+Priority: optional
+Homepage: https://github.com/1tbps/alpendre-componentes
+Description: cursores do Alpendre OS
+ Cursores próprios do Alpendre OS em 3 estilos, que combinam com os temas de
+ pastas: Porta, Telhado e Arco. Cada estilo vem em 3 cores: Clara, Latão e
+ Noite. O padrão do sistema é o Alpendre Porta Clara; os outros são escolhidos
+ nas configurações de cursor (KDE, Cinnamon e COSMIC).
