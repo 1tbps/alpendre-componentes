@@ -14,7 +14,7 @@ icon-theme='Mint-Y-Blue'
 [org.gnome.desktop.interface]
 gtk-theme='Alpendre-Escuro'
 icon-theme='Mint-Y-Blue'
-cursor-theme='Bibata-Modern-Classic'
+cursor-theme='Alpendre-Cursores-Porta-Clara'
 color-scheme='prefer-dark'
 
 [org.x.apps.portal]
