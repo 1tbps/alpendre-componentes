@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
 Section: kde
 Priority: optional
-Depends: plasma-desktop, qml6-module-qtcore, breeze, elementary-xfce-icon-theme, bibata-cursor-theme, sddm-theme-breeze, kde-config-gtk-style, breeze-gtk-theme, alpendre-cursores
+Depends: plasma-desktop, qml6-module-qtcore, breeze, elementary-xfce-icon-theme, bibata-cursor-theme, sddm-theme-breeze, kde-config-gtk-style, breeze-gtk-theme, alpendre-icones, alpendre-cursores
 Recommends: alpendre-kwin-cantos, alpendre-kwin-botoes
 Homepage: https://github.com/1tbps/alpendre-componentes
 Description: aparência do Alpendre OS no KDE Plasma

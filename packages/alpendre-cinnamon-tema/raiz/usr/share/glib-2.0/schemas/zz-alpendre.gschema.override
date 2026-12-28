@@ -9,11 +9,11 @@ name='Alpendre-Escuro'
 
 [org.cinnamon.desktop.interface]
 gtk-theme='Alpendre-Escuro'
-icon-theme='Mint-Y-Blue'
+icon-theme='Alpendre-Porta'
 
 [org.gnome.desktop.interface]
 gtk-theme='Alpendre-Escuro'
-icon-theme='Mint-Y-Blue'
+icon-theme='Alpendre-Porta'
 cursor-theme='Alpendre-Cursores-Porta-Clara'
 color-scheme='prefer-dark'
 
