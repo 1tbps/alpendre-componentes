@@ -2,11 +2,11 @@
     "KPlugin": {
         "Authors": [ { "Name": "KDE Visual Design Group e Alpendre OS" } ],
         "Category": "",
-        "Description": "Painel e menus de vidro, com borda clara; o resto vem do Breeze e segue o esquema de cores",
+        "Description": "Painel e menus de vidro, com borda clara, para o tema escuro; o resto vem do Breeze e segue o esquema de cores",
         "EnabledByDefault": true,
         "Id": "alpendre",
         "License": "LGPL",
-        "Name": "Alpendre",
+        "Name": "Alpendre Escuro",
         "Version": "2026.12.29",
         "Website": "https://github.com/1tbps/alpendre-componentes"
     },
