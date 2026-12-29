@@ -24,6 +24,7 @@ dists/<suíte>/   índice assinado de cada distribuição = comum + a pasta dela
 | `packages/alpendre-kwin-cantos`, `packages/alpendre-kwin-botoes`, `packages/alpendre-kwin-vidro` | cantos arredondados, botões redondos e vidro do painel e dos menus (compilados por distribuição) |
 | `packages/alpendre-cursores` | cursores próprios: Porta, Telhado e Arco, cada um nas cores Clara, Latão e Noite (gerados por `arte/gerar-cursores.py`) |
 | `packages/alpendre-icones` | pastas e programas do sistema (Dolphin, Discover, Konsole, Configurações), lixeira, computador e documentos do Office em 4 estilos: Porta (padrão), Porta Suave, Telhado e Arco; no KDE, as pastas das duas Portas seguem a cor de destaque (geradas por `arte/gerar-icones.py`, que também desenha os ícones do menu, das Configurações e dos botões do KDE no `alpendre-kde-tema`) |
+| `packages/alpendre-sem-breeze` | ocupa o lugar do `breeze-icon-theme`, que o KDE exige, para o tema de ícones Breeze sair sem levar o KDE; traz só os ícones da bandeja. Instalar uma vez em cada computador com KDE (`sudo apt install alpendre-sem-breeze`); para voltar, `sudo apt install breeze-icon-theme` |
 | `packages/alpendre-icones-extras` | temas de ícones Kora e Colloid (baixados em versão fixa) |
 | `packages/alpendre-oh-my-bash` | Oh My Bash no terminal dos usuários novos |
 | `packages/alpendre-teclado` | ª e º no teclado EUA internacional (Alt da direita + 9 e + 0), refeito a cada atualização do xkb-data |
