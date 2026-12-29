@@ -23,7 +23,7 @@ dists/<suíte>/   índice assinado de cada distribuição = comum + a pasta dela
 | `packages/alpendre-cinnamon-tema` | Alpendre Claro e Alpendre Escuro no Cinnamon (Mint), botão do menu, tela de login e lista de papéis de parede |
 | `packages/alpendre-kwin-cantos`, `packages/alpendre-kwin-botoes` | cantos arredondados e botões redondos (compilados por distribuição) |
 | `packages/alpendre-cursores` | cursores próprios: Porta, Telhado e Arco, cada um nas cores Clara, Latão e Noite (gerados por `arte/gerar-cursores.py`) |
-| `packages/alpendre-icones` | pastas e programas do sistema (Dolphin, Discover, Konsole, Configurações), lixeira, computador e documentos do Office em 3 estilos: Porta (padrão), Telhado e Arco (geradas por `arte/gerar-icones.py`) |
+| `packages/alpendre-icones` | pastas e programas do sistema (Dolphin, Discover, Konsole, Configurações), lixeira, computador e documentos do Office em 4 estilos: Porta (padrão), Porta Suave, Telhado e Arco; no KDE, as pastas das duas Portas seguem a cor de destaque (geradas por `arte/gerar-icones.py`) |
 | `packages/alpendre-icones-extras` | temas de ícones Kora e Colloid (baixados em versão fixa) |
 | `packages/alpendre-oh-my-bash` | Oh My Bash no terminal dos usuários novos |
 | `packages/alpendre-teclado` | ª e º no teclado EUA internacional (Alt da direita + 9 e + 0), refeito a cada atualização do xkb-data |

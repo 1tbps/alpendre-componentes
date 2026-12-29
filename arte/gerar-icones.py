@@ -4,7 +4,8 @@
 Uso: python3 -I arte/gerar-icones.py <repo alpendre-componentes>
 Só usa a biblioteca padrão do Python.
 
-Três estilos, desenhados do zero com as cores do logo: Porta (o padrão), Telhado e Arco. Cada um sai
+Estilos desenhados do zero com as cores do logo: Porta (o padrão), Porta Suave, Telhado e Arco. No KDE,
+as pastas da Porta e da Porta Suave seguem a cor de destaque do sistema. Cada estilo sai
 em dois temas, iguais nas pastas: o normal herda o resto dos ícones do tema Alpendre e o "Escuro"
 herda do Alpendre Escuro (KDE). Onde eles não existem (Mint, Pop!_OS), herdam do tema da
 distribuição. Cada ícone tem dois desenhos: o normal, de 32 pixels para cima, e um simplificado
@@ -41,27 +42,6 @@ def contorno(n, cx, cy, t, cor, g):
             return re.sub(r'stroke-width="(\d+)"', lambda w: f'stroke-width="{int(w[1])+2*g}"', e)
         return e.replace('/>', f' stroke="{cor}" stroke-width="{2*g}" stroke-linejoin="round"/>')
     return re.sub(r'<(path|rect|ellipse|circle)[^>]*/>', gordo, simb(n, cx, cy, t, cor))
-
-def porta(n, p):
-    d = lg('m','#bd8450','#7d4f2b')+lg('a','#4cabf0','#2b7cc4')+lg('l','#f9d879','#c98f22')
-    w = 14 if p else 9
-    b = f'<path d="M20 206V58Q20 42 36 42H92Q100 42 105 48L118 64H220Q236 64 236 80V206Z" fill="url(#m)" stroke="#2a1b10" stroke-width="{w}" stroke-linejoin="round"/>'
-    if not p:
-        b += '<path d="M36 58H88M130 78H206" stroke="#5e3a1d" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
-    b += f'<rect x="20" y="92" width="216" height="126" rx="14" fill="url(#a)" stroke="#16324d" stroke-width="{w}"/>'
-    if not p:
-        b += '<path d="M63 98V212M106 98V212M150 98V212M193 98V212" stroke="#1b5287" stroke-width="5"/>'
-        b += '<path d="M72 106V204M115 106V150M159 106V204M202 128V182M30 108V180" stroke="#9ad6ff" stroke-width="5" stroke-linecap="round" opacity=".6"/>'
-        for y in (112, 186):
-            b += f'<path d="M184 {y}H238V{y+13}H184L174 {y+6.5}Z" fill="#5b6470" stroke="#1a1d22" stroke-width="5" stroke-linejoin="round"/><circle cx="200" cy="{y+6.5}" r="3" fill="#1a1d22"/><circle cx="220" cy="{y+6.5}" r="3" fill="#1a1d22"/>'
-    if n == 'pasta':
-        if p: b += '<circle cx="128" cy="155" r="25" fill="#f6cf6a" stroke="#4a3210" stroke-width="10"/>'
-        else: b += '<g stroke="#4a3210" stroke-width="6"><circle cx="128" cy="164" r="24" fill="none" stroke-width="18"/><circle cx="128" cy="164" r="24" fill="none" stroke="url(#l)" stroke-width="8"/><circle cx="128" cy="136" r="14" fill="url(#l)"/></g><circle cx="124" cy="132" r="4" fill="#fff" opacity=".8"/>'
-    else:
-        # símbolo amarelo com o mesmo contorno marrom da argola
-        t = 96 if p else 86
-        b += contorno(n,128,155,t,'#4a3210',7) + simb(n,128,155,t,'#ffe08a')
-    return svg(d, b)
 
 def telhado(n, p):
     d = lg('t','#e07a4a','#b9502a')+lg('f','#a8452a','#8a351f')+lg('c','#fff6e4','#f1dcb8')+lg('z','#3f97de','#2a72b5')
@@ -108,7 +88,7 @@ def arco(n, p):
 def gerenciador(desenhar, p):
     """Gerenciador de arquivos (Dolphin, Nemo...): a pasta do estilo com folhas saindo de dentro."""
     # onde começa a frente da pasta (as folhas entram logo atrás) e a cor do contorno das folhas
-    frente, cor = {porta: ('<rect x="20" y="92"', '#2a1b10'), telhado: ('<path d="M22 96H234V204', '#8a351f'),
+    frente, cor = {telhado: ('<path d="M22 96H234V204', '#8a351f'),
                    arco: ('<path d="M20 108Q20 90', '#5b86ad')}[desenhar]
     c = f'stroke="{cor}" stroke-width="{10 if p else 7}" stroke-linejoin="round"'
     folhas = f'<rect x="124" y="26" width="84" height="110" rx="8" fill="#ffd166" transform="rotate(7 166 80)" {c}/>'
@@ -119,7 +99,7 @@ def gerenciador(desenhar, p):
     return s.replace(frente, folhas + frente)
 
 # Programas: Discover (sacola), Konsole (terminal) e Configurações (engrenagem)
-ESC,AZ,VER='#2a1b10','#16324d','#8a351f'
+VER='#8a351f'
 
 def engrenagem(R,r,n=8,cx=128,cy=128):
     pts=[]
@@ -127,7 +107,6 @@ def engrenagem(R,r,n=8,cx=128,cy=128):
         a=2*math.pi*i/n-math.pi/2; p=math.pi/n
         for da,q in ((-.62*p,r),(-.40*p,R),(.40*p,R),(.62*p,r)): pts.append((cx+q*math.cos(a+da),cy+q*math.sin(a+da)))
     return 'M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in pts)+'Z'
-MAD=lg('m','#bd8450','#7d4f2b'); PAZ=lg('a','#4cabf0','#2b7cc4'); LAT=lg('l','#f9d879','#c98f22')
 TEL=lg('t','#e07a4a','#b9502a'); CAL=lg('c','#fff6e4','#f1dcb8'); ZUL=lg('z','#3f97de','#2a72b5')
 CEU=lg('g','#62bbf7','#2f86cf'); ESCU=lg('v','#2a72b5','#1a5490'); TELA=lg('s','#22384e','#101c29')
 def telhas(x0,x1,y0,y1,k,p):
@@ -146,31 +125,9 @@ def grade(cx,cy,q,v,cor,dest,cont='',w=0):
         c=f' stroke="{cont}" stroke-width="{w}"' if cont else ''
         b+=f'<rect x="{cx+sx*(q+v)/2-q/2}" y="{cy+sy*(q+v)/2-q/2}" width="{q}" height="{q}" rx="{q*.24:.1f}" fill="{dest if i==1 else cor}"{c}/>'
     return b
-# ---- Porta
-def porta_loja(p):
-    w=13 if p else 9
-    b=f'<path d="M84 84V66A44 44 0 0 1 172 66V84" fill="none" stroke="{ESC}" stroke-width="{30 if p else 25}" stroke-linecap="round"/><path d="M84 84V66A44 44 0 0 1 172 66V84" fill="none" stroke="#e9b548" stroke-width="{12 if p else 10}" stroke-linecap="round"/>'
-    b+=f'<path d="M38 74H218L232 218Q233 236 216 236H40Q23 236 24 218Z" fill="url(#a)" stroke="{AZ}" stroke-width="{w}" stroke-linejoin="round"/>'
-    if not p: b+='<path d="M78 112L72 230M128 112V230M178 112L184 230" stroke="#1b5287" stroke-width="5"/><path d="M52 122L45 216M194 122L200 216" stroke="#9ad6ff" stroke-width="5" stroke-linecap="round" opacity=".6"/>'
-    b+=f'<path d="M38 74H218L221 106H35Z" fill="url(#m)" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/>'
-    return svg(MAD+PAZ,b+grade(128,170,34 if p else 32,14 if p else 13,'#ffe08a','#ffffff','#4a3210',8 if p else 6))
-def porta_term(p):
-    w=13 if p else 9
-    b=f'<rect x="20" y="28" width="216" height="180" rx="16" fill="url(#m)" stroke="{ESC}" stroke-width="{w}"/><rect x="10" y="204" width="236" height="26" rx="8" fill="#a86f40" stroke="{ESC}" stroke-width="{w}"/>'
-    b+=f'<rect x="44" y="52" width="168" height="130" rx="8" fill="url(#s)" stroke="{AZ}" stroke-width="{8 if p else 6}"/>'
-    if not p: b+='<path d="M34 60V176M222 60V176" stroke="#5e3a1d" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
-    return svg(MAD+TELA,b+prompt('#ffd166','#5cb8ff',p))
 def prompt(c1,c2,p,dy=0):
     w=20 if p else 15
     return f'<path d="M70 {86+dy}L104 {116+dy}L70 {146+dy}" fill="none" stroke="{c1}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 {148+dy}H176" stroke="{c2}" stroke-width="{w}" stroke-linecap="round"/>'
-def porta_conf(p):
-    w=13 if p else 9
-    b=f'<path d="{engrenagem(116,90)}" fill="url(#l)" stroke="#4a3210" stroke-width="{w}" stroke-linejoin="round"/>'
-    b+=f'<circle cx="128" cy="128" r="60" fill="url(#a)" stroke="{AZ}" stroke-width="{w}"/>'
-    if not p: b+='<path d="M98 80V176M128 72V184M158 80V176" stroke="#1b5287" stroke-width="5"/><path d="M84 104V152M112 84V172M142 84V172" stroke="#9ad6ff" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
-    b+=f'<circle cx="128" cy="128" r="{24 if p else 21}" fill="#f6cf6a" stroke="#4a3210" stroke-width="{10 if p else 7}"/>'
-    if not p: b+='<circle cx="122" cy="121" r="5" fill="#fff" opacity=".8"/>'
-    return svg(LAT+PAZ,b)
 # ---- Telhado
 def telhado_loja(p):
     b=f'<path d="M84 60V54A44 36 0 0 1 172 54V60" fill="none" stroke="#8a5a32" stroke-width="{18 if p else 13}"/>'
@@ -209,19 +166,6 @@ def papel_lixo(cor,p):
     b=f'<path d="M140 110L150 34L206 44L196 110Z" fill="#ffd166" {c}/><path d="M58 110L50 46L104 30L124 110Z" fill="#fbfdff" {c}/><path d="M98 110L92 62L118 40L152 54L160 110Z" fill="#dfeaf4" {c}/>'
     if not p: b+='<path d="M66 60L94 52M69 74L90 68" stroke="#9fb4c8" stroke-width="6" stroke-linecap="round"/><path d="M118 42L124 72L150 58" fill="none" stroke="#9fb4c8" stroke-width="5" stroke-linejoin="round"/>'
     return b
-def porta_lixo(p,cheia):
-    w=13 if p else 9
-    b=papel_lixo(ESC,p) if cheia else ''
-    b+=f'<path d="{CORPO}" fill="url(#a)" stroke="{AZ}" stroke-width="{w}" stroke-linejoin="round"/>'
-    if not p:
-        b+='<path d="M86 122L94 232M128 122V232M170 122L162 232" stroke="#1b5287" stroke-width="5"/><path d="M62 128L72 214M100 128L105 178M182 128L175 200" stroke="#9ad6ff" stroke-width="5" stroke-linecap="round" opacity=".6"/>'
-        b+='<path d="M54 178H202L200 194H56Z" fill="#5b6470" stroke="#1a1d22" stroke-width="5" stroke-linejoin="round"/>'+''.join(f'<circle cx="{x}" cy="186" r="3.500" fill="#1a1d22"/>' for x in (72,107,149,184))
-    b+=f'<rect x="32" y="{84}" width="192" height="30" rx="9" fill="url(#m)" stroke="{ESC}" stroke-width="{w}"/>'
-    if not cheia:
-        b+=f'<path d="M48 84Q52 50 88 50H168Q204 50 208 84Z" fill="url(#m)" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/>'
-        if not p: b+='<path d="M78 66H122M142 72H182" stroke="#5e3a1d" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
-        b+=f'<circle cx="128" cy="36" r="{17 if p else 15}" fill="url(#l)" stroke="#4a3210" stroke-width="{10 if p else 7}"/>'
-    return svg(MAD+PAZ+LAT,b)
 def telhado_lixo(p,cheia):
     w=11 if p else 6
     b=papel_lixo(VER,p) if cheia else ''
@@ -248,12 +192,6 @@ def portinha(x,y,h,fundo,bat,p):
     b=f'<path d="M{x-l:.1f} {y}V{y-h+l:.1f}A{l:.1f} {l:.1f} 0 0 1 {x+l:.1f} {y-h+l:.1f}V{y}Z" fill="{fundo}"'+(f' stroke="{bat}" stroke-width="{11 if p else 9}" stroke-linejoin="round"' if bat else '')+'/>'
     if not p and bat: b+=f'<path d="M{x-l*.33:.1f} {y-h+l*.5:.1f}V{y-3}M{x+l*.33:.1f} {y-h+l*.5:.1f}V{y-3}" stroke="#1b5287" stroke-width="3.5"/>'
     return b+f'<circle cx="{x+l*.5:.1f}" cy="{y-h*.42:.1f}" r="{8 if p else 5.5}" fill="#f6cf6a"/>'
-def porta_pc(p):
-    w=13 if p else 9
-    b=f'<path d="M106 178H150L158 216H98Z" fill="#a86f40" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/><rect x="66" y="212" width="124" height="24" rx="8" fill="#a86f40" stroke="{ESC}" stroke-width="{w}"/>'
-    b+=f'<rect x="14" y="24" width="228" height="162" rx="16" fill="url(#m)" stroke="{ESC}" stroke-width="{w}"/><rect x="38" y="47" width="180" height="116" rx="7" fill="url(#q)" stroke="{AZ}" stroke-width="{8 if p else 6}"/>'
-    if not p: b+='<path d="M50 74L70 58M50 94L90 60" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>'
-    return svg(MAD+PAZ+CEUZ,b+portinha(128,159,88,'url(#a)','#7d4f2b',p))
 def telhado_pc(p):
     b='<path d="M108 184H148L156 218H100Z" fill="url(#c)" stroke="#8a5a32" stroke-width="%d"/><rect x="70" y="214" width="116" height="22" rx="8" fill="url(#z)" stroke="#8a5a32" stroke-width="%d"/>'%((9,9) if p else (5,5))
     b+=f'<rect x="24" y="60" width="208" height="130" rx="12" fill="url(#c)" stroke="#8a5a32" stroke-width="{10 if p else 5}"/><rect x="42" y="82" width="172" height="92" rx="6" fill="url(#q)" stroke="#1f5c96" stroke-width="{8 if p else 5}"/>'
@@ -265,6 +203,95 @@ def arco_pc(p):
     b+='<rect x="14" y="24" width="228" height="166" rx="22" fill="url(#g)"/><rect x="32" y="42" width="192" height="130" rx="10" fill="#e6f4ff"/>'
     b+=portinha(128,172,96,'url(#v)','',p)
     return svg(CEU+ESCU,b)
+
+# ---- Porta: dois acabamentos do mesmo desenho, "Porta" (traço fino, o padrão) e "Porta Suave" (sem contorno).
+# w/wp = contorno normal e nos tamanhos pequenos; cm/ca/cs = cor do contorno na madeira, no azul e nos símbolos;
+# mad/az/ouro/tela = degradês; tb = força das tábuas; dob = dobradiças; r = arredondamento; cor = cor padrão das pastas.
+PORTAS = {
+ 'Porta': dict(w=4.5, wp=8, cm='#5d3d22', ca='#1d5a92', cs='#6b4a1c', mad=('#c48f5e', '#93643c'), az=('#58b1f0', '#3585cc'),
+   ouro=('#f8da85', '#d9a43e'), tela=('#2a4258', '#16283a'), tb=.45, dob='#46566a', sim='#ffe3a0', g=4, r=16, cor='#3f97e0', clarear=0, luz=(.2, .1)),
+ 'Porta-Suave': dict(w=0, wp=0, cm=None, ca=None, cs=None, mad=('#dfb88f', '#c69a6d'), az=('#8accf6', '#5face4'),
+   ouro=('#ffe9b0', '#f0c76c'), tela=('#3d5870', '#2a4257'), tb=0, dob=None, sim='#fff6df', g=0, r=28, cor='#6bb6ee', clarear=.22, luz=(.16, .06)),
+}
+def traco(s, p, k):
+    w = s['wp'] if p else s['w']
+    return f' stroke="{s[k]}" stroke-width="{w}" stroke-linejoin="round"' if s[k] and w else ''
+def fio(s, p, w, wp):  # contorno dos símbolos dourados
+    return f' stroke="{s["cs"]}" stroke-width="{wp if p else w}"' if s['cs'] else ''
+def cores(s): return lg('m', *s['mad'])+lg('a', *s['az'])+lg('l', *s['ouro'])+lg('s', *s['tela'])+lg('q', '#cfeaff', '#8ccbf3')
+def tabuas(s, p, xs, y0, y1, dx=0, cor='#1b5287'):
+    if p or not s['tb']: return ''
+    return ''.join(f'<path d="M{x} {y0}L{x+(128-x)*dx:.0f} {y1}" stroke="{cor}" stroke-width="3.5" opacity="{s["tb"]}"/>' for x in xs)
+def papel_porta(s, p):  # contorno das folhas de papel
+    w = (8 if p else 4.5) if s['cm'] else (0 if p else 3)
+    return f' stroke="{s["cm"] or "#d8cbb6"}" stroke-width="{w}" stroke-linejoin="round"'
+def argola(s, p):
+    if p: return f'<circle cx="128" cy="154" r="22" fill="url(#l)"{fio(s, p, 8, 8)}/>'
+    b = f'<circle cx="128" cy="163" r="23" fill="none" stroke="{s["cs"]}" stroke-width="16"/>' if s['cs'] else '<circle cx="128" cy="167" r="23" fill="none" stroke="#000000" stroke-width="9" opacity=".35"/>'
+    return b + f'<circle cx="128" cy="163" r="23" fill="none" stroke="url(#l)" stroke-width="9"/><circle cx="128" cy="137" r="13" fill="url(#l)"{fio(s, p, 4, 4)}/>'
+def porta(s, n, p, papeis=False):
+    """Pasta. A frente usa a cor de destaque do KDE (classe ColorScheme-Accent, trocada na hora pelo
+    KIconLoader porque o index.theme tem FollowsColorScheme); fora do KDE, fica a cor padrão do estilo."""
+    r = s['r']; w = s['wp'] if p else s['w']
+    d = f'<style type="text/css" id="current-color-scheme">.ColorScheme-Accent{{color:{s["cor"]};}}</style>'
+    d += '<linearGradient id="lz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="%s"/><stop offset="1" stop-color="#000" stop-opacity="%s"/></linearGradient>' % s['luz']
+    b = f'<path d="M20 200V{44+r}Q20 44 {20+r} 44H92Q101 44 107 51L117 63H{236-r}Q236 63 236 {63+r}V200Z" fill="url(#m)"{traco(s, p, "cm")}/>'
+    if papeis:  # gerenciador de arquivos: a pasta com folhas saindo de dentro
+        c = papel_porta(s, p)
+        b += f'<rect x="122" y="28" width="84" height="110" rx="8" fill="#ffd97f" transform="rotate(7 166 80)"{c}/><rect x="50" y="20" width="96" height="120" rx="8" fill="#fdfdfb" transform="rotate(-6 100 80)"{c}/>'
+        if not p: b += '<path d="M68 42H112M68 58H100" stroke="#b4c4d3" stroke-width="6" stroke-linecap="round" transform="rotate(-6 100 80)"/>'
+    elif not p: b += '<path d="M22 84H234V96H22Z" fill="#4a2c12" opacity=".16"/>'
+    f = f'<rect x="20" y="92" width="216" height="126" rx="{r}" '
+    b += f + 'class="ColorScheme-Accent" fill="currentColor"' + (f' stroke="currentColor" stroke-width="{w}"' if w else '') + '/>'
+    if s['clarear']: b += f + f'fill="#ffffff" fill-opacity="{s["clarear"]}"/>'
+    b += f + 'fill="url(#lz)"' + (f' stroke="#000000" stroke-opacity=".42" stroke-width="{w}"' if w else '') + '/>'
+    if not p: b += f'<path d="M{20+r} {98 if w else 96}H{236-r}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".38"/>'
+    b += tabuas(s, p, (74, 128, 182), 101, 213, cor='#000000')
+    if s['dob'] and not p:
+        b += ''.join(f'<path d="M192 {y}H234V{y+9}H192Q187 {y+4.5} 192 {y}Z" fill="#2b3440" fill-opacity=".75"/>' for y in (120, 184))
+    if n == 'pasta': b += argola(s, p)
+    else:
+        t = 92 if p else 84
+        if s['g']: b += contorno(n, 128, 155, t, s['cs'], s['g']+(2 if p else 0))
+        elif not p: b += simb(n, 128, 159, t, '#000000', 'opacity=".35"')
+        b += simb(n, 128, 155, t, s['sim'])
+    return svg(d+cores(s), b)
+def porta_loja(s, p):
+    alca = '<path d="M86 84V68A42 42 0 0 1 170 68V84" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round"/>'
+    b = alca % (s['cm'], 26 if p else 20) if s['cm'] else ''
+    b += alca % (s['ouro'][1], 13 if p else 11); r = s['r']
+    b += f'<path d="M40 76H216L230 {234-r}Q231 234 {230-r} 234H{26+r}Q25 234 26 {234-r}Z" fill="url(#a)"{traco(s, p, "ca")}/>' + tabuas(s, p, (80, 128, 176), 108, 230, -.12)
+    b += f'<path d="M{40+r/2} 72H{216-r/2}Q216 72 217 82L219 104H37L39 82Q40 72 {40+r/2} 72Z" fill="url(#m)"{traco(s, p, "cm")}/>'
+    if not p: b += '<path d="M37 104H219V112H36Z" fill="#0f3d66" opacity=".18"/>'
+    return svg(cores(s), b + grade(128, 169, 34 if p else 30, 13, s['sim'], '#ffffff', s['cs'] or '', 6 if p else 4))
+def porta_term(s, p):
+    r = s['r']; w = 18 if p else 12
+    b = f'<rect x="20" y="32" width="216" height="172" rx="{r}" fill="url(#m)"{traco(s, p, "cm")}/><rect x="10" y="202" width="236" height="22" rx="11" fill="{s["mad"][1]}"{traco(s, p, "cm")}/>'
+    b += f'<rect x="38" y="50" width="180" height="136" rx="{r*.6:.0f}" fill="url(#s)"/>'
+    b += f'<path d="M70 90L100 118L70 146" fill="none" stroke="#ffd97f" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 148H172" stroke="#7cc6f7" stroke-width="{w}" stroke-linecap="round"/>'
+    return svg(cores(s), b)
+def porta_conf(s, p):
+    w = s['wp'] if p else s['w']
+    b = f'<path d="{engrenagem(108, 88)}" fill="url(#l)" stroke="{s["cs"] or "url(#l)"}" stroke-width="{w or 16}" stroke-linejoin="round"/>'
+    b += f'<circle cx="128" cy="128" r="62" fill="url(#a)"{traco(s, p, "ca")}/>' + tabuas(s, p, (100, 156), 75, 181) + tabuas(s, p, (128,), 67, 189)
+    return svg(cores(s), b + f'<circle cx="128" cy="128" r="{25 if p else 21}" fill="{"url(#l)" if s["cs"] else s["sim"]}"{fio(s, p, 4.5, 7)}/>')
+def porta_lixo(s, p, cheia):
+    r = s['r']; b = ''
+    if cheia:
+        t = papel_porta(s, p)
+        b += f'<path d="M142 110L152 40L204 50L194 110Z" fill="#ffd97f"{t}/><path d="M60 110L54 50L104 36L122 110Z" fill="#fdfdfb"{t}/><path d="M98 110L94 66L118 46L150 58L158 110Z" fill="#e3ecf4"{t}/>'
+        if not p: b += '<path d="M70 64L94 57M72 78L90 73" stroke="#b4c4d3" stroke-width="5" stroke-linecap="round"/>'
+    b += f'<path d="M46 96H210L197 {236-r}Q195 236 {197-r} 236H{59+r}Q61 236 59 {236-r}Z" fill="url(#a)"{traco(s, p, "ca")}/>' + tabuas(s, p, (90, 128, 166), 112, 232, .18)
+    if s['dob'] and not p: b += f'<path d="M53.500 176H202.500L201 187H55Z" fill="{s["dob"]}"/>'
+    if not p: b += '<path d="M46 108H210L209 118H47Z" fill="#0f3d66" opacity=".18"/>'
+    b += f'<rect x="34" y="86" width="188" height="24" rx="12" fill="url(#m)"{traco(s, p, "cm")}/>'
+    if not cheia: b += f'<path d="M52 86Q56 52 92 52H164Q200 52 204 86Z" fill="url(#m)"{traco(s, p, "cm")}/><circle cx="128" cy="40" r="{15 if p else 13}" fill="url(#l)"{fio(s, p, 4.5, 7)}/>'
+    return svg(cores(s), b)
+def porta_pc(s, p):
+    r = s['r']; b = f'<path d="M108 178H148L154 216H102Z" fill="{s["mad"][1]}"{traco(s, p, "cm")}/><rect x="70" y="212" width="116" height="20" rx="10" fill="{s["mad"][0]}"{traco(s, p, "cm")}/>'
+    b += f'<rect x="16" y="28" width="224" height="158" rx="{r}" fill="url(#m)"{traco(s, p, "cm")}/><rect x="34" y="46" width="188" height="122" rx="{r*.6:.0f}" fill="url(#q)"/>'
+    b += f'<path d="M97 168V112A31 31 0 0 1 159 112V168Z" fill="url(#a)" stroke="{s["mad"][1]}" stroke-width="{10 if p else 7}" stroke-linejoin="round"/>' + tabuas(s, p, (118, 138), 88, 164)
+    return svg(cores(s), b + f'<circle cx="145" cy="132" r="{8 if p else 5.5}" fill="#ffd97f"/>')
 
 # Documentos de escritório: texto, planilha e apresentação
 S.update({
@@ -279,13 +306,13 @@ S.update({'W':'<path d="M6 18L28 84L50 30L72 84L94 18" fill="none" stroke="{c}" 
 MS = {'texto': ('W', '#3f94e6', '#1d5cab', '#8fbcec'), 'planilha': ('X', '#36a868', '#17713c', '#8fd0aa'),
       'apresentacao': ('P', '#f07f4a', '#c4431c', '#f6b596')}
 COR = {'texto': ('#4cabf0', '#2b7cc4'), 'planilha': ('#56c07c', '#2a8a52'), 'apresentacao': ('#f7a04f', '#d56a20')}
-PAPEL = {  # papel, contorno, dobra (no Arco, a dobra tem a cor do tipo) e contorno do selo
- 'porta': ('#fffdf8', '#4a3018', '#a86f40', '#4a3018'), 'telhado': ('#fff6e4', '#8a5a32', '#cf6636', '#8a5a32'),
- 'arco': ('#f4f9ff', '#7fa6cc', None, '#ffffff')}
+PAPEL = {  # papel, contorno, dobra (no Arco, a dobra tem a cor do tipo), contorno do selo e espessura (normal, pequeno)
+ 'Porta': ('#fffdf8', '#5d3d22', '#c48f5e', '#5d3d22', 4.5, 8), 'Porta-Suave': ('#fffdf8', '#cdb797', '#dfb88f', '#cdb797', 3, 5),
+ 'Telhado': ('#fff6e4', '#8a5a32', '#cf6636', '#8a5a32', 7, 12), 'Arco': ('#f4f9ff', '#7fa6cc', None, '#ffffff', 7, 12)}
 def documento(estilo, n, p, ms=False):
     """Folha clara com um selo na cor do tipo; pouco mais alta que a pasta, para não pesar ao lado dela.
     Nos arquivos do Microsoft Office (ms), o selo tem a letra e a folha, o conteúdo na cor do tipo."""
-    papel, lin, cor_dobra, lin_selo = PAPEL[estilo]; w = 12 if p else 7
+    papel, lin, cor_dobra, lin_selo, w, wp = PAPEL[estilo]; selo = 9 if p else w; w = wp if p else w
     simbolo, a, b, suave = MS[n] if ms else (n, *COR[n], None)
     s = f'<path d="M66 28H156L204 76V214Q204 228 190 228H66Q52 228 52 214V42Q52 28 66 28Z" fill="{papel}" stroke="{lin}" stroke-width="{w}" stroke-linejoin="round"/>'
     borda = f' stroke="{lin}" stroke-width="{w}" stroke-linejoin="round"' if cor_dobra else ''
@@ -297,7 +324,7 @@ def documento(estilo, n, p, ms=False):
     elif n == 'planilha': s += f'<rect x="78" y="90" width="104" height="112" fill="#fff" stroke="{b}" stroke-width="6"/><path d="M78 90H182V114H78Z" fill="{b}"/><path d="M147 114V202M78 143H182M78 172H182" stroke="{b}" stroke-width="6"/>' + linhas(11, (76, 58, 132, suave))
     else: s += f'<path d="M132 88A50 50 0 1 0 182 138H132Z" fill="{suave}"/><path d="M142 78A50 50 0 0 1 192 128H142Z" fill="{b}"/>'
     x, y, q = ((20, 100, 140) if p else (22, 118, 108)) if ms else ((26, 116, 124) if p else (26, 126, 100))
-    s += f'<rect x="{x}" y="{y}" width="{q}" height="{q}" rx="{18 if ms else 20}" fill="url(#k)" stroke="{lin_selo}" stroke-width="{9 if p else 7}"/>'
+    s += f'<rect x="{x}" y="{y}" width="{q}" height="{q}" rx="{18 if ms else 20}" fill="url(#k)" stroke="{lin_selo}" stroke-width="{selo}"/>'
     return svg(lg('k', a, b), s + simb(simbolo, x+q/2, y+q/2, q*(.62 if ms else .6), '#ffffff'))
 
 # Nomes que os sistemas procuram; o primeiro é o arquivo, os outros viram links para ele.
@@ -338,25 +365,26 @@ PROGRAMAS = {
  'terminal': ['utilities-terminal', 'org.kde.konsole', 'konsole'],
  'configuracoes': ['preferences-system', 'systemsettings', 'org.kde.systemsettings'],
 }
+def desenhos_porta(s):
+    return {'pasta': lambda n, p: porta(s, n, p), 'gerenciador': lambda p: porta(s, 'pasta', p, True),
+      'loja': lambda p: porta_loja(s, p), 'terminal': lambda p: porta_term(s, p), 'configuracoes': lambda p: porta_conf(s, p),
+      'lixeira': lambda p: porta_lixo(s, p, False), 'lixeira-cheia': lambda p: porta_lixo(s, p, True), 'computador': lambda p: porta_pc(s, p)}
 DESENHOS = {
- porta: {'loja': porta_loja, 'terminal': porta_term, 'configuracoes': porta_conf,
-  'lixeira': lambda p: porta_lixo(p, False), 'lixeira-cheia': lambda p: porta_lixo(p, True), 'computador': porta_pc,
-  'documento': lambda n, p, ms: documento('porta', n, p, ms)},
- telhado: {'loja': telhado_loja, 'terminal': telhado_term, 'configuracoes': telhado_conf,
-  'lixeira': lambda p: telhado_lixo(p, False), 'lixeira-cheia': lambda p: telhado_lixo(p, True), 'computador': telhado_pc,
-  'documento': lambda n, p, ms: documento('telhado', n, p, ms)},
- arco: {'loja': arco_loja, 'terminal': arco_term, 'configuracoes': arco_conf,
-  'lixeira': lambda p: arco_lixo(p, False), 'lixeira-cheia': lambda p: arco_lixo(p, True), 'computador': arco_pc,
-  'documento': lambda n, p, ms: documento('arco', n, p, ms)},
+ **{e: desenhos_porta(s) for e, s in PORTAS.items()},
+ 'Telhado': {'pasta': telhado, 'gerenciador': lambda p: gerenciador(telhado, p), 'loja': telhado_loja, 'terminal': telhado_term, 'configuracoes': telhado_conf,
+   'lixeira': lambda p: telhado_lixo(p, False), 'lixeira-cheia': lambda p: telhado_lixo(p, True), 'computador': telhado_pc},
+ 'Arco': {'pasta': arco, 'gerenciador': lambda p: gerenciador(arco, p), 'loja': arco_loja, 'terminal': arco_term, 'configuracoes': arco_conf,
+   'lixeira': lambda p: arco_lixo(p, False), 'lixeira-cheia': lambda p: arco_lixo(p, True), 'computador': arco_pc},
 }
 TAMANHOS = {'16': True, '22': True, '24': True, 'scalable': False}  # desenho simplificado?
 
 def indice(estilo, escuro):
     # O breeze aparece aqui para o icones-completar (alpendre-kde-tema) não precisar mexer no arquivo.
     herda = 'AlpendreEscuro,Mint-Y-Blue,Cosmic,Pop,breeze-dark,breeze' if escuro else 'Alpendre,Mint-Y-Blue,Cosmic,Pop,breeze'
-    l = ['[Icon Theme]', f'Name=Alpendre {estilo}' + (' Escuro' if escuro else ''),
-         f'Comment=Ícones do Alpendre OS, estilo {estilo}' + (' (para temas escuros)' if escuro else ''),
-         f'Inherits={herda},Adwaita,hicolor', 'Example=folder',
+    nome = estilo.replace('-', ' ')
+    l = ['[Icon Theme]', f'Name=Alpendre {nome}' + (' Escuro' if escuro else ''),
+         f'Comment=Ícones do Alpendre OS, estilo {nome}' + (' (para temas escuros)' if escuro else ''),
+         f'Inherits={herda},Adwaita,hicolor', 'Example=folder', *(['FollowsColorScheme=true'] if estilo in PORTAS else []),
          'Directories=' + ','.join(f'{g}/{d}' for g in GRUPOS for d in TAMANHOS) + ',scalable/preferences']
     for g, d, simples in [(g, d, s) for g in GRUPOS for d, s in TAMANHOS.items()]:
         l += ['', f'[{g}/{d}]', f'Context={GRUPOS[g]}']
@@ -369,12 +397,12 @@ def indice(estilo, escuro):
 if __name__ == '__main__':
     saida = os.path.join(sys.argv[1], 'packages/alpendre-icones/raiz/usr/share/icons')
     shutil.rmtree(saida, ignore_errors=True)
-    for estilo, desenhar in dict(Porta=porta, Telhado=telhado, Arco=arco).items():
+    for estilo, desenhos in DESENHOS.items():
         t = f'{saida}/Alpendre-{estilo}'
-        icones = [('places', nomes, lambda p, n=n: desenhar(n, p)) for n, nomes in NOMES.items()]
-        icones += [('apps', nomes, DESENHOS[desenhar].get(n) or (lambda p: gerenciador(desenhar, p))) for n, nomes in PROGRAMAS.items()]
-        icones += [('places', nomes, DESENHOS[desenhar][n]) for n, nomes in AREA.items()]
-        icones += [('mimetypes', nomes, lambda p, n=n, ms=ms: DESENHOS[desenhar]['documento'](n, p, ms))
+        icones = [('places', nomes, lambda p, n=n: desenhos['pasta'](n, p)) for n, nomes in NOMES.items()]
+        icones += [('apps', nomes, desenhos[n]) for n, nomes in PROGRAMAS.items()]
+        icones += [('places', nomes, desenhos[n]) for n, nomes in AREA.items()]
+        icones += [('mimetypes', nomes, lambda p, n=n, ms=ms: documento(estilo, n, p, ms))
                    for ms, grupo in ((False, DOCUMENTOS), (True, DOCUMENTOS_MS)) for n, nomes in grupo.items()]
         for d, simples in TAMANHOS.items():
             for g, (arquivo, *links), fazer in icones:

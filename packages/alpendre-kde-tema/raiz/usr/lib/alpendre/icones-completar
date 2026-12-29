@@ -58,7 +58,7 @@ completar_alpendre() {  # completar_alpendre TEMA "TEMAS-DO-ELEMENTARY" BREEZE
 completar_alpendre Alpendre "elementary-xfce" breeze
 completar_alpendre AlpendreEscuro "elementary-xfce-dark elementary-xfce" breeze-dark
 
-# Temas Alpendre Porta, Telhado e Arco (alpendre-icones): eles têm "preferences-system" (Configurações),
+# Temas Alpendre Porta, Porta Suave, Telhado e Arco (alpendre-icones): eles têm "preferences-system" (Configurações),
 # "utilities-terminal" (Konsole), "folder", "computer" e "user-trash" (a "user-trash-full" é nossa). Pelo mesmo corte de nomes, "preferences-system-network" e
 # os outros derivados virariam a engrenagem. Cria em cada tema um link para o ícone exato que já valia
 # antes: o do tema Alpendre (acima), senão o do elementary, senão o do Breeze.
@@ -80,7 +80,7 @@ completar_estilo() {  # completar_estilo TEMA TEMA-ALPENDRE "TEMAS-DO-ELEMENTARY
          END { for (nome in a) print nome, a[nome] }' \
   | while read -r nome arq; do ln -sf "$arq" "$dest/$nome.${arq##*.}"; done
 }
-for e in Porta Telhado Arco; do
+for e in Porta Porta-Suave Telhado Arco; do
   completar_estilo "Alpendre-$e" Alpendre "elementary-xfce" breeze
   completar_estilo "Alpendre-$e-Escuro" AlpendreEscuro "elementary-xfce-dark elementary-xfce" breeze-dark
 done
