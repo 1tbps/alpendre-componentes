@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera os temas de ícones das pastas do Alpendre OS (pacote alpendre-icones).
+"""Gera os temas de ícones do Alpendre OS: pastas e gerenciador de arquivos (pacote alpendre-icones).
 
 Uso: python3 -I arte/gerar-icones.py <repo alpendre-componentes>
 Só usa a biblioteca padrão do Python.
@@ -7,7 +7,7 @@ Só usa a biblioteca padrão do Python.
 Três estilos, desenhados do zero com as cores do logo: Porta (o padrão), Telhado e Arco. Cada um sai
 em dois temas, iguais nas pastas: o normal herda o resto dos ícones do tema Alpendre e o "Escuro"
 herda do Alpendre Escuro (KDE). Onde eles não existem (Mint, Pop!_OS), herdam do tema da
-distribuição. Cada pasta tem dois desenhos: o normal, de 32 pixels para cima, e um simplificado
+distribuição. Cada ícone tem dois desenhos: o normal, de 32 pixels para cima, e um simplificado
 para 16, 22 e 24.
 """
 import os, re, shutil, sys
@@ -105,6 +105,19 @@ def arco(n, p):
         b += simb(n,128,155,78 if not p else 100,'#174c80')
     return svg(d, b)
 
+def gerenciador(desenhar, p):
+    """Gerenciador de arquivos (Dolphin, Nemo...): a pasta do estilo com folhas saindo de dentro."""
+    # onde começa a frente da pasta (as folhas entram logo atrás) e a cor do contorno das folhas
+    frente, cor = {porta: ('<rect x="20" y="92"', '#2a1b10'), telhado: ('<path d="M22 96H234V204', '#8a351f'),
+                   arco: ('<path d="M20 108Q20 90', '#5b86ad')}[desenhar]
+    c = f'stroke="{cor}" stroke-width="{10 if p else 7}" stroke-linejoin="round"'
+    folhas = f'<rect x="124" y="26" width="84" height="110" rx="8" fill="#ffd166" transform="rotate(7 166 80)" {c}/>'
+    folhas += f'<rect x="50" y="18" width="96" height="120" rx="8" fill="#fbfdff" transform="rotate(-6 100 80)" {c}/>'
+    if not p: folhas += '<path d="M66 40H112M66 56H100" stroke="#9fb4c8" stroke-width="6" stroke-linecap="round" transform="rotate(-6 100 80)"/>'
+    s = desenhar('pasta', p).replace('<rect x="36" y="74" width="184" height="60" rx="8" fill="#f4f8fc"/>', '')  # papel do Arco
+    assert s.count(frente) == 1
+    return s.replace(frente, folhas + frente)
+
 # Nomes que os sistemas procuram; o primeiro é o arquivo, os outros viram links para ele.
 NOMES = {
  'pasta': ['folder', 'inode-directory'], 'documentos': ['folder-documents'],
@@ -113,17 +126,18 @@ NOMES = {
  'pessoal': ['user-home', 'folder-home'], 'area-de-trabalho': ['user-desktop', 'folder-desktop'],
  'modelos': ['folder-templates'], 'publico': ['folder-publicshare', 'folder-public'],
 }
-PASTAS = {'16': True, '22': True, '24': True, 'scalable': False}  # pasta: desenho simplificado?
+GERENCIADOR = ['system-file-manager', 'org.kde.dolphin', 'dolphin', 'nemo', 'org.gnome.Nautilus', 'com.system76.CosmicFiles']
+TAMANHOS = {'16': True, '22': True, '24': True, 'scalable': False}  # desenho simplificado?
 
 def indice(estilo, escuro):
     # O breeze aparece aqui para o icones-completar (alpendre-kde-tema) não precisar mexer no arquivo.
     herda = 'AlpendreEscuro,Mint-Y-Blue,Cosmic,Pop,breeze-dark,breeze' if escuro else 'Alpendre,Mint-Y-Blue,Cosmic,Pop,breeze'
     l = ['[Icon Theme]', f'Name=Alpendre {estilo}' + (' Escuro' if escuro else ''),
-         f'Comment=Pastas do Alpendre OS, estilo {estilo}' + (' (para temas escuros)' if escuro else ''),
+         f'Comment=Ícones do Alpendre OS, estilo {estilo}' + (' (para temas escuros)' if escuro else ''),
          f'Inherits={herda},Adwaita,hicolor', 'Example=folder',
-         'Directories=' + ','.join(f'places/{d}' for d in PASTAS)]
-    for d, simples in PASTAS.items():
-        l += ['', f'[places/{d}]', 'Context=Places']
+         'Directories=' + ','.join(f'{g}/{d}' for g in ('places', 'apps') for d in TAMANHOS)]
+    for g, d, simples in [(g, d, s) for g in ('places', 'apps') for d, s in TAMANHOS.items()]:
+        l += ['', f'[{g}/{d}]', 'Context=' + ('Places' if g == 'places' else 'Applications')]
         l += [f'Size={d}', 'Type=Fixed'] if simples else ['Size=64', 'MinSize=32', 'MaxSize=512', 'Type=Scalable']
     return '\n'.join(l) + '\n'
 
@@ -132,12 +146,14 @@ if __name__ == '__main__':
     shutil.rmtree(saida, ignore_errors=True)
     for estilo, desenhar in dict(Porta=porta, Telhado=telhado, Arco=arco).items():
         t = f'{saida}/Alpendre-{estilo}'
-        for d, simples in PASTAS.items():
-            os.makedirs(f'{t}/places/{d}')
-            for n, (arquivo, *links) in NOMES.items():
-                with open(f'{t}/places/{d}/{arquivo}.svg', 'w') as f: f.write(desenhar(n, simples))
-                for i in links: os.symlink(f'{arquivo}.svg', f'{t}/places/{d}/{i}.svg')
+        icones = [('places', nomes, lambda p, n=n: desenhar(n, p)) for n, nomes in NOMES.items()]
+        icones += [('apps', GERENCIADOR, lambda p: gerenciador(desenhar, p))]
+        for d, simples in TAMANHOS.items():
+            for g, (arquivo, *links), fazer in icones:
+                os.makedirs(f'{t}/{g}/{d}', exist_ok=True)
+                with open(f'{t}/{g}/{d}/{arquivo}.svg', 'w') as f: f.write(fazer(simples))
+                for i in links: os.symlink(f'{arquivo}.svg', f'{t}/{g}/{d}/{i}.svg')
         with open(f'{t}/index.theme', 'w') as f: f.write(indice(estilo, False))
         os.makedirs(f'{t}-Escuro')
-        os.symlink(f'../Alpendre-{estilo}/places', f'{t}-Escuro/places')
+        for g in ('places', 'apps'): os.symlink(f'../Alpendre-{estilo}/{g}', f'{t}-Escuro/{g}')
         with open(f'{t}-Escuro/index.theme', 'w') as f: f.write(indice(estilo, True))
