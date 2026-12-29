@@ -272,41 +272,20 @@ S.update({
  'planilha':'<path d="M10 14H90V86H10ZM10 40H90M40 14V86" fill="none" stroke="{c}" stroke-width="11" stroke-linejoin="round"/><path d="M40 63H90" stroke="{c}" stroke-width="9"/>',
  'apresentacao':'<path d="M45 20A35 35 0 1 0 80 55H45Z" fill="{c}"/><path d="M58 8A34 34 0 0 1 92 42H58Z" fill="{c}"/>',
 })
-# tipo: claro, escuro, contorno, tábuas, brilho
-COR={'texto':('#4cabf0','#2b7cc4','#16324d','#1b5287','#9ad6ff'),
-     'planilha':('#56c07c','#2a8a52','#123d25','#1c6339','#b0f0c4'),
-     'apresentacao':('#f7a04f','#d56a20','#4d230b','#9a4712','#ffd9ae')}
-def folha(x0,y0,x1,y1,d,r): return f'M{x0+r} {y0}H{x1-d}L{x1} {y0+d}V{y1-r}Q{x1} {y1} {x1-r} {y1}H{x0+r}Q{x0} {y1} {x0} {y1-r}V{y0+r}Q{x0} {y0} {x0+r} {y0}Z'
-def linhas(ys,x0,x1,cor,w=7): return ''.join(f'<path d="M{x0} {y}H{b}" stroke="{cor}" stroke-width="{w}" stroke-linecap="round"/>' for y,b in zip(ys,(x1-50,x1-50,x1)))
-def porta_doc(n,p):
-    a,b_,c,t,h=COR[n]; w=13 if p else 9
-    s=f'<path d="{folha(40,14,216,242,52,14)}" fill="#fbfdff" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/><path d="M164 14V56Q164 66 174 66H216Z" fill="url(#m)" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/>'
-    if not p: s+=linhas((44,64),66,194,'#9fb4c8')
-    y=88 if p else 96
-    s+=f'<path d="M40 {y}H216V228Q216 242 202 242H54Q40 242 40 228Z" fill="url(#k)" stroke="{c}" stroke-width="{w}" stroke-linejoin="round"/>'
-    if not p:
-        s+=f'<path d="M84 101V237M128 101V237M172 101V237" stroke="{t}" stroke-width="5"/><path d="M52 112V214M94 108V136M182 108V150M204 150V214" stroke="{h}" stroke-width="5" stroke-linecap="round" opacity=".6"/>'
-    z=96 if p else 84; cy=165 if p else 169
-    return svg(MAD+lg('k',a,b_),s+contorno(n,128,cy,z,'#4a3210',7)+simb(n,128,cy,z,'#ffe08a'))
-def telhado_doc(n,p):
-    a,b_,c,t,h=COR[n]
-    s='<path d="M40 40H216V226Q216 242 200 242H56Q40 242 40 226Z" fill="url(#c)"/>'
-    s+=f'<path d="M40 214H216V226Q216 242 200 242H56Q40 242 40 226Z" fill="url(#k)"/>'
-    s+=f'<path d="M40 40H216V226Q216 242 200 242H56Q40 242 40 226Z" fill="none" stroke="#8a5a32" stroke-width="{10 if p else 5}"/>'
-    if not p: s+='<path d="M42 78H214V92H42Z" fill="#7a4a22" opacity=".22"/>'
-    if p: s+=telhas(24,232,18,72,4,p)
-    else: s+=telhas(24,232,48,82,8,p)+telhas(34,222,26,60,8,p)+f'<rect x="30" y="14" width="196" height="15" rx="7" fill="#c9602f" stroke="{VER}" stroke-width="3.5"/>'
-    return svg(TEL+CAL+lg('k',a,b_),s+simb(n,128,146 if p else 149,100 if p else 92,{'texto':'#1f5c96','planilha':'#217a45','apresentacao':'#c4561a'}[n]))
-def arco_doc(n,p):
-    a,b_,c,t,h=COR[n]
-    f=folha(40,14,216,242,54,20)
-    s=f'<clipPath id="f"><path d="{f}"/></clipPath><path d="{f}" fill="#eaf5ff"/>'
-    if not p: s+=f'<path d="{f}" fill="none" stroke="#a9c8e4" stroke-width="4"/>'
-    else: s+=f'<path d="{f}" fill="none" stroke="#8fb4d6" stroke-width="8"/>'
-    s+=f'<g clip-path="url(#f)"><path d="M40 242V168A88 88 0 0 1 216 168V242Z" fill="url(#k)"/></g>'
-    s+=f'<path d="M162 14L216 68H176Q162 68 162 54Z" fill="{b_}"/>'
-    if not p: s+=linhas((42,62),64,190,'#a9c8e4')
-    return svg(lg('k',a,b_),s+simb(n,128,170,88 if p else 78,'#ffffff'))
+COR = {'texto': ('#4cabf0', '#2b7cc4'), 'planilha': ('#56c07c', '#2a8a52'), 'apresentacao': ('#f7a04f', '#d56a20')}
+PAPEL = {  # papel, contorno, dobra (no Arco, a dobra tem a cor do tipo) e contorno do selo
+ 'porta': ('#fffdf8', '#4a3018', '#a86f40', '#4a3018'), 'telhado': ('#fff6e4', '#8a5a32', '#cf6636', '#8a5a32'),
+ 'arco': ('#f4f9ff', '#7fa6cc', None, '#ffffff')}
+def documento(estilo, n, p):
+    """Folha clara com um selo na cor do tipo; pouco mais alta que a pasta, para não pesar ao lado dela."""
+    papel, lin, cor_dobra, lin_selo = PAPEL[estilo]; a, b = COR[n]; w = 12 if p else 7
+    s = f'<path d="M66 28H156L204 76V214Q204 228 190 228H66Q52 228 52 214V42Q52 28 66 28Z" fill="{papel}" stroke="{lin}" stroke-width="{w}" stroke-linejoin="round"/>'
+    borda = f' stroke="{lin}" stroke-width="{w}" stroke-linejoin="round"' if cor_dobra else ''
+    s += f'<path d="M156 28V66Q156 76 166 76H204Z" fill="{cor_dobra or b}"{borda}/>'
+    if not p: s += ''.join(f'<path d="M76 {y}H{x}" stroke="#b9c4cf" stroke-width="9" stroke-linecap="round"/>' for y, x in ((62, 134), (88, 180), (112, 180)))
+    q, y = (124, 116) if p else (100, 126)
+    s += f'<rect x="26" y="{y}" width="{q}" height="{q}" rx="20" fill="url(#k)" stroke="{lin_selo}" stroke-width="{9 if p else 7}"/>'
+    return svg(lg('k', a, b), s + simb(n, 26+q/2, y+q/2, q*.6, '#ffffff'))
 
 # Nomes que os sistemas procuram; o primeiro é o arquivo, os outros viram links para ele.
 NOMES = {
@@ -347,13 +326,13 @@ PROGRAMAS = {
 DESENHOS = {
  porta: {'loja': porta_loja, 'terminal': porta_term, 'configuracoes': porta_conf,
   'lixeira': lambda p: porta_lixo(p, False), 'lixeira-cheia': lambda p: porta_lixo(p, True), 'computador': porta_pc,
-  'documento': porta_doc},
+  'documento': lambda n, p: documento('porta', n, p)},
  telhado: {'loja': telhado_loja, 'terminal': telhado_term, 'configuracoes': telhado_conf,
   'lixeira': lambda p: telhado_lixo(p, False), 'lixeira-cheia': lambda p: telhado_lixo(p, True), 'computador': telhado_pc,
-  'documento': telhado_doc},
+  'documento': lambda n, p: documento('telhado', n, p)},
  arco: {'loja': arco_loja, 'terminal': arco_term, 'configuracoes': arco_conf,
   'lixeira': lambda p: arco_lixo(p, False), 'lixeira-cheia': lambda p: arco_lixo(p, True), 'computador': arco_pc,
-  'documento': arco_doc},
+  'documento': lambda n, p: documento('arco', n, p)},
 }
 TAMANHOS = {'16': True, '22': True, '24': True, 'scalable': False}  # desenho simplificado?
 
