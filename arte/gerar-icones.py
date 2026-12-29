@@ -410,12 +410,15 @@ MENU = {
  'system-switch-user':(anel(9,8,3.5)+risco('M3 19.500Q3 13.500 9 13.500Q12 13.500 13.500 15'),risco('M15 17.500H21M18.500 15L21 17.500L18.500 20')),
  'system-save-session':(risco('M4 4H16.500L20 7.500V20H4Z'),risco('M8 4V8.500H15V4M8 20V13.500H16V20')),
 }
+ESCURECER = .5
 def icone_menu(n, escuro):
     t, d = ('#eef1f4', '#5fb4f2') if escuro else ('#26313c', '#2f78b5')  # valem fora do KDE; no KDE, o KIconLoader troca o <style>
     g = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><style id="current-color-scheme" type="text/css">'
             f'.ColorScheme-Text{{color:{t}}}.ColorScheme-Accent{{color:{d}}}</style></defs>'
-            + ''.join(f'<g class="ColorScheme-{c}" {g}>{x}</g>' for c, x in zip(('Text', 'Accent'), MENU[n]) if x) + '</svg>\n')
+            + ''.join(f'<g class="ColorScheme-{c}" {g}>{x}</g>' for c, x in zip(('Text', 'Accent'), MENU[n]) if x)
+            # No tema claro, uma cor de destaque viva some no fundo: o detalhe é repetido por cima com a cor do texto, em parte transparente, e escurece.
+            + (f'<g class="ColorScheme-Text" opacity="{ESCURECER}" {g}>{MENU[n][1]}</g>' if MENU[n][1] and not escuro else '') + '</svg>\n')
 
 # ---- Ícones das Configurações do KDE: mesmo traço dos do menu e na mesma pasta.
 JANELA = caixa(3,4.5,18,15,2)+risco('M3 9H21'); MONITOR = caixa(3,4,18,12.5,2)+risco('M12 16.500V20M8 20H16'); GLOBO = anel(12,12,9)
