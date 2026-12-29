@@ -34,4 +34,8 @@ for par in Alpendre:breeze AlpendreEscuro:breeze-dark; do
     D=/usr/share/alpendre/kde-menu/icons/$t/$dir; mkdir -p "$D"
     cp -L "$O/$dir"/*-symbolic.svg "$D/" 2>/dev/null || true
   done
+  # O nome exato venceria o desenho do Alpendre (applications-all, view-more...): esses saem.
+  for i in /usr/share/icons/$t/scalable/menu/*.svg; do
+    n=${i##*/}; rm -f /usr/share/alpendre/kde-menu/icons/$t/*/*/"${n%.svg}-symbolic.svg"
+  done
 done

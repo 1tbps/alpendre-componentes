@@ -30,6 +30,15 @@ for idx in /usr/share/icons/*/index.theme; do
   fi
 done
 
+# Lê "PRIORIDADE ARQUIVO" e cria em DEST um link por nome: a menor prioridade vence, no melhor tamanho.
+ligar() {  # ligar DEST
+  awk '{ ar = substr($0, length($1) + 2); k = split(ar, c, "/"); nome = c[k]; sub(/\.[^.]*$/, "", nome)
+           tam = c[k-1] + 0; nota = tam == 48 ? 1000 : tam == 32 ? 999 : tam   # 48, senão 32, senão o maior
+           if (!(nome in de) || (de[nome] == $1 && nota > no[nome])) { de[nome] = $1; no[nome] = nota; a[nome] = ar } }
+         END { for (nome in a) print nome, a[nome] }' \
+  | while read -r nome arq; do ln -sf "$arq" "$1/$nome.${arq##*.}"; done
+}
+
 # Temas Alpendre e Alpendre Escuro: o KDE, quando o elementary não tem o ícone exato, corta o nome
 # no último "-" e procura de novo no mesmo tema ANTES de olhar o Breeze. Assim
 # "preferences-desktop-animations", "preferences-desktop-search" e outros viram todos o
@@ -54,6 +63,15 @@ completar_alpendre() {  # completar_alpendre TEMA "TEMAS-DO-ELEMENTARY" BREEZE
            while ((i = match(n, /-[^-]*$/)) > 0) { n = substr(n, 1, i - 1); if (n in e) { print $1, $2; break } } }' "$nomes" - \
   | while read -r nome arq; do ln -sf "$arq" "$dest/$nome.svg"; done
   rm -f "$nomes"
+  # Ícones do menu (scalable/menu): o mesmo corte faria "configure-shortcuts" virar o nosso "configure".
+  n=0
+  for dir in $2 $3; do
+    n=$((n + 1))
+    [ -d "/usr/share/icons/$dir" ] || continue
+    find "/usr/share/icons/$dir" \( -name 'configure-*' -o -name 'bookmarks-*' -o -name 'applications-education-*' ! -name 'applications-education-symbolic.*' \
+            -o -name 'system-log-out-*' -o -name 'system-shutdown-*' ! -name 'system-shutdown-symbolic.*' \) \
+         \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
+  done | ligar "$dest"
 }
 completar_alpendre Alpendre "elementary-xfce" breeze
 completar_alpendre AlpendreEscuro "elementary-xfce-dark elementary-xfce" breeze-dark
@@ -74,11 +92,7 @@ completar_estilo() {  # completar_estilo TEMA TEMA-ALPENDRE "TEMAS-DO-ELEMENTARY
             -o -name 'computer-*' -o -name 'user-trash-*' ! -name 'user-trash-full.*' \) \
          \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
   done \
-  | awk '{ ar = substr($0, length($1) + 2); k = split(ar, c, "/"); nome = c[k]; sub(/\.[^.]*$/, "", nome)
-           tam = c[k-1] + 0; nota = tam == 48 ? 1000 : tam == 32 ? 999 : tam   # 48, senão 32, senão o maior
-           if (!(nome in de) || (de[nome] == $1 && nota > no[nome])) { de[nome] = $1; no[nome] = nota; a[nome] = ar } }
-         END { for (nome in a) print nome, a[nome] }' \
-  | while read -r nome arq; do ln -sf "$arq" "$dest/$nome.${arq##*.}"; done
+  | ligar "$dest"
 }
 for e in Porta Porta-Suave Telhado Arco; do
   completar_estilo "Alpendre-$e" Alpendre "elementary-xfce" breeze

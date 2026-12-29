@@ -3,6 +3,7 @@ Name=Alpendre Telhado Escuro
 Comment=Ícones do Alpendre OS, estilo Telhado (para temas escuros)
 Inherits=AlpendreEscuro,Mint-Y-Blue,Cosmic,Pop,breeze-dark,breeze,Adwaita,hicolor
 Example=folder
+FollowsColorScheme=true
 Directories=places/16,places/22,places/24,places/scalable,apps/16,apps/22,apps/24,apps/scalable,mimetypes/16,mimetypes/22,mimetypes/24,mimetypes/scalable,scalable/preferences
 
 [places/16]
