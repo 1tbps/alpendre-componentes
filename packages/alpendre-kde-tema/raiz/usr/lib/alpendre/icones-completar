@@ -59,7 +59,7 @@ completar_alpendre Alpendre "elementary-xfce" breeze
 completar_alpendre AlpendreEscuro "elementary-xfce-dark elementary-xfce" breeze-dark
 
 # Temas Alpendre Porta, Telhado e Arco (alpendre-icones): eles têm "preferences-system" (Configurações),
-# "utilities-terminal" (Konsole) e "folder". Pelo mesmo corte de nomes, "preferences-system-network" e
+# "utilities-terminal" (Konsole), "folder", "computer" e "user-trash" (a "user-trash-full" é nossa). Pelo mesmo corte de nomes, "preferences-system-network" e
 # os outros derivados virariam a engrenagem. Cria em cada tema um link para o ícone exato que já valia
 # antes: o do tema Alpendre (acima), senão o do elementary, senão o do Breeze.
 completar_estilo() {  # completar_estilo TEMA TEMA-ALPENDRE "TEMAS-DO-ELEMENTARY" BREEZE
@@ -70,7 +70,8 @@ completar_estilo() {  # completar_estilo TEMA TEMA-ALPENDRE "TEMAS-DO-ELEMENTARY
   for dir in "$2/scalable/preferences" $3 $4; do
     n=$((n + 1))
     [ -d "/usr/share/icons/$dir" ] || continue
-    find "/usr/share/icons/$dir" \( -name 'preferences-system-*' -o -name 'utilities-terminal-*' -o -name 'folder-new.*' \) \
+    find "/usr/share/icons/$dir" \( -name 'preferences-system-*' -o -name 'utilities-terminal-*' -o -name 'folder-new.*' \
+            -o -name 'computer-*' -o -name 'user-trash-*' ! -name 'user-trash-full.*' \) \
          \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
   done \
   | awk '{ ar = substr($0, length($1) + 2); k = split(ar, c, "/"); nome = c[k]; sub(/\.[^.]*$/, "", nome)

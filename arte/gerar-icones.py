@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera os temas de ícones do Alpendre OS: pastas e programas do sistema (pacote alpendre-icones).
+"""Gera os temas de ícones do Alpendre OS: pastas, programas do sistema, lixeira e computador (pacote alpendre-icones).
 
 Uso: python3 -I arte/gerar-icones.py <repo alpendre-componentes>
 Só usa a biblioteca padrão do Python.
@@ -202,6 +202,70 @@ def arco_conf(p):
     b+=f'<circle cx="128" cy="128" r="{34 if p else 31}" fill="#174c80"/><circle cx="128" cy="128" r="{15 if p else 12}" fill="#f6cf6a"/>'
     return svg(CEU+ESCU,b)
 
+# Área de trabalho: Lixeira (vazia e cheia) e Meu computador
+CORPO='M44 90H212L197 222Q195 238 180 238H76Q61 238 59 222Z'
+def papel_lixo(cor,p):
+    c=f'stroke="{cor}" stroke-width="{10 if p else 7}" stroke-linejoin="round"'
+    b=f'<path d="M140 110L150 34L206 44L196 110Z" fill="#ffd166" {c}/><path d="M58 110L50 46L104 30L124 110Z" fill="#fbfdff" {c}/><path d="M98 110L92 62L118 40L152 54L160 110Z" fill="#dfeaf4" {c}/>'
+    if not p: b+='<path d="M66 60L94 52M69 74L90 68" stroke="#9fb4c8" stroke-width="6" stroke-linecap="round"/><path d="M118 42L124 72L150 58" fill="none" stroke="#9fb4c8" stroke-width="5" stroke-linejoin="round"/>'
+    return b
+def porta_lixo(p,cheia):
+    w=13 if p else 9
+    b=papel_lixo(ESC,p) if cheia else ''
+    b+=f'<path d="{CORPO}" fill="url(#a)" stroke="{AZ}" stroke-width="{w}" stroke-linejoin="round"/>'
+    if not p:
+        b+='<path d="M86 122L94 232M128 122V232M170 122L162 232" stroke="#1b5287" stroke-width="5"/><path d="M62 128L72 214M100 128L105 178M182 128L175 200" stroke="#9ad6ff" stroke-width="5" stroke-linecap="round" opacity=".6"/>'
+        b+='<path d="M54 178H202L200 194H56Z" fill="#5b6470" stroke="#1a1d22" stroke-width="5" stroke-linejoin="round"/>'+''.join(f'<circle cx="{x}" cy="186" r="3.500" fill="#1a1d22"/>' for x in (72,107,149,184))
+    b+=f'<rect x="32" y="{84}" width="192" height="30" rx="9" fill="url(#m)" stroke="{ESC}" stroke-width="{w}"/>'
+    if not cheia:
+        b+=f'<path d="M48 84Q52 50 88 50H168Q204 50 208 84Z" fill="url(#m)" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/>'
+        if not p: b+='<path d="M78 66H122M142 72H182" stroke="#5e3a1d" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
+        b+=f'<circle cx="128" cy="36" r="{17 if p else 15}" fill="url(#l)" stroke="#4a3210" stroke-width="{10 if p else 7}"/>'
+    return svg(MAD+PAZ+LAT,b)
+def telhado_lixo(p,cheia):
+    w=11 if p else 6
+    b=papel_lixo(VER,p) if cheia else ''
+    b+=f'<path d="{CORPO}" fill="url(#c)" stroke="#8a5a32" stroke-width="{w}" stroke-linejoin="round"/><path d="M55 192H201L197 222Q195 238 180 238H76Q61 238 59 222Z" fill="url(#z)" stroke="#8a5a32" stroke-width="{w}" stroke-linejoin="round"/>'
+    b+='<path d="M96 134L101 178M128 134V178M160 134L155 178" stroke="#1f5c96" stroke-width="%d" stroke-linecap="round"/>'%(14 if p else 10)
+    if cheia: b+=telhas(24,232,88,118,5 if p else 9,p)
+    else:
+        b+=telhas(24,232,72 if not p else 62,114,5 if p else 9,p)
+        if not p: b+=telhas(44,212,48,84,7,p)
+        b+=f'<rect x="{38 if not p else 34}" y="{40 if not p else 44}" width="{180 if not p else 188}" height="{14 if not p else 22}" rx="7" fill="#c9602f" stroke="{VER}" stroke-width="{4 if not p else 8}"/><circle cx="128" cy="28" r="{12 if not p else 14}" fill="#3f97de" stroke="#8a5a32" stroke-width="{5 if not p else 8}"/>'
+    return svg(TEL+CAL+ZUL,b)
+def arco_lixo(p,cheia):
+    b=papel_lixo('#5b86ad',p) if cheia else ''
+    b+=f'<path d="{CORPO}" fill="url(#g)"/>'
+    b+='<path d="M94 136L100 206M128 136V206M162 136L156 206" stroke="#174c80" stroke-width="%d" stroke-linecap="round"/>'%(18 if p else 13)
+    if not cheia: b+=f'<path d="M50 84A78 60 0 0 1 206 84Z" fill="url(#v)"/><circle cx="128" cy="56" r="{12 if p else 9}" fill="#f6cf6a"/>'
+    b+='<rect x="32" y="82" width="192" height="26" rx="13" fill="#1f5c96"/>'
+    if not p: b+='<path d="M46 90H210" stroke="#8fd0ff" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
+    return svg(CEU+ESCU,b)
+CEUZ=lg('q','#bfe4ff','#6db9f0')
+def portinha(x,y,h,fundo,bat,p):
+    """Porta em arco de altura h com base centrada em x,y."""
+    l=h*.36
+    b=f'<path d="M{x-l:.1f} {y}V{y-h+l:.1f}A{l:.1f} {l:.1f} 0 0 1 {x+l:.1f} {y-h+l:.1f}V{y}Z" fill="{fundo}"'+(f' stroke="{bat}" stroke-width="{11 if p else 9}" stroke-linejoin="round"' if bat else '')+'/>'
+    if not p and bat: b+=f'<path d="M{x-l*.33:.1f} {y-h+l*.5:.1f}V{y-3}M{x+l*.33:.1f} {y-h+l*.5:.1f}V{y-3}" stroke="#1b5287" stroke-width="3.5"/>'
+    return b+f'<circle cx="{x+l*.5:.1f}" cy="{y-h*.42:.1f}" r="{8 if p else 5.5}" fill="#f6cf6a"/>'
+def porta_pc(p):
+    w=13 if p else 9
+    b=f'<path d="M106 178H150L158 216H98Z" fill="#a86f40" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/><rect x="66" y="212" width="124" height="24" rx="8" fill="#a86f40" stroke="{ESC}" stroke-width="{w}"/>'
+    b+=f'<rect x="14" y="24" width="228" height="162" rx="16" fill="url(#m)" stroke="{ESC}" stroke-width="{w}"/><rect x="38" y="47" width="180" height="116" rx="7" fill="url(#q)" stroke="{AZ}" stroke-width="{8 if p else 6}"/>'
+    if not p: b+='<path d="M50 74L70 58M50 94L90 60" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>'
+    return svg(MAD+PAZ+CEUZ,b+portinha(128,159,88,'url(#a)','#7d4f2b',p))
+def telhado_pc(p):
+    b='<path d="M108 184H148L156 218H100Z" fill="url(#c)" stroke="#8a5a32" stroke-width="%d"/><rect x="70" y="214" width="116" height="22" rx="8" fill="url(#z)" stroke="#8a5a32" stroke-width="%d"/>'%((9,9) if p else (5,5))
+    b+=f'<rect x="24" y="60" width="208" height="130" rx="12" fill="url(#c)" stroke="#8a5a32" stroke-width="{10 if p else 5}"/><rect x="42" y="82" width="172" height="92" rx="6" fill="url(#q)" stroke="#1f5c96" stroke-width="{8 if p else 5}"/>'
+    if not p: b+='<path d="M54 118L72 102M54 136L82 111" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>'
+    b+=portinha(128,171,68 if not p else 72,'url(#z)','#8a5a32',p)+telhado_topo(p,18)
+    return svg(TEL+CAL+ZUL+CEUZ,b)
+def arco_pc(p):
+    b='<path d="M104 180H152L160 222H96Z" fill="#1f5c96"/><rect x="68" y="214" width="120" height="22" rx="11" fill="#2a72b5"/>'
+    b+='<rect x="14" y="24" width="228" height="166" rx="22" fill="url(#g)"/><rect x="32" y="42" width="192" height="130" rx="10" fill="#e6f4ff"/>'
+    b+=portinha(128,172,96,'url(#v)','',p)
+    return svg(CEU+ESCU,b)
+
 # Nomes que os sistemas procuram; o primeiro é o arquivo, os outros viram links para ele.
 NOMES = {
  'pasta': ['folder', 'inode-directory'], 'documentos': ['folder-documents'],
@@ -210,6 +274,9 @@ NOMES = {
  'pessoal': ['user-home', 'folder-home'], 'area-de-trabalho': ['user-desktop', 'folder-desktop'],
  'modelos': ['folder-templates'], 'publico': ['folder-publicshare', 'folder-public'],
 }
+# "user-trash" e "computer" são nomes curtos: os derivados (computer-laptop, user-trash-symbolic...)
+# precisam dos links do icones-completar, como a engrenagem.
+AREA = {'lixeira': ['user-trash'], 'lixeira-cheia': ['user-trash-full'], 'computador': ['computer']}
 PROGRAMAS = {
  'gerenciador': ['system-file-manager', 'org.kde.dolphin', 'dolphin', 'nemo', 'org.gnome.Nautilus', 'com.system76.CosmicFiles'],
  'loja': ['plasmadiscover', 'org.kde.discover'],
@@ -217,9 +284,12 @@ PROGRAMAS = {
  'configuracoes': ['preferences-system', 'systemsettings', 'org.kde.systemsettings'],
 }
 DESENHOS = {
- porta: {'loja': porta_loja, 'terminal': porta_term, 'configuracoes': porta_conf},
- telhado: {'loja': telhado_loja, 'terminal': telhado_term, 'configuracoes': telhado_conf},
- arco: {'loja': arco_loja, 'terminal': arco_term, 'configuracoes': arco_conf},
+ porta: {'loja': porta_loja, 'terminal': porta_term, 'configuracoes': porta_conf,
+  'lixeira': lambda p: porta_lixo(p, False), 'lixeira-cheia': lambda p: porta_lixo(p, True), 'computador': porta_pc},
+ telhado: {'loja': telhado_loja, 'terminal': telhado_term, 'configuracoes': telhado_conf,
+  'lixeira': lambda p: telhado_lixo(p, False), 'lixeira-cheia': lambda p: telhado_lixo(p, True), 'computador': telhado_pc},
+ arco: {'loja': arco_loja, 'terminal': arco_term, 'configuracoes': arco_conf,
+  'lixeira': lambda p: arco_lixo(p, False), 'lixeira-cheia': lambda p: arco_lixo(p, True), 'computador': arco_pc},
 }
 TAMANHOS = {'16': True, '22': True, '24': True, 'scalable': False}  # desenho simplificado?
 
@@ -245,6 +315,7 @@ if __name__ == '__main__':
         t = f'{saida}/Alpendre-{estilo}'
         icones = [('places', nomes, lambda p, n=n: desenhar(n, p)) for n, nomes in NOMES.items()]
         icones += [('apps', nomes, DESENHOS[desenhar].get(n) or (lambda p: gerenciador(desenhar, p))) for n, nomes in PROGRAMAS.items()]
+        icones += [('places', nomes, DESENHOS[desenhar][n]) for n, nomes in AREA.items()]
         for d, simples in TAMANHOS.items():
             for g, (arquivo, *links), fazer in icones:
                 os.makedirs(f'{t}/{g}/{d}', exist_ok=True)
