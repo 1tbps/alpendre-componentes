@@ -6,7 +6,8 @@
 
 // Alpendre OS: cópia do Main.qml do tema Breeze (Plasma 6.7.5) que usa AlpendreLogin no lugar
 // de Login. Sem lista de usuários (computador no domínio) e na tela "Outro...", mostra a foto
-// do usuário digitado; a do último que entrou já aparece. O resto é igual ao Breeze.
+// do usuário digitado; a do último que entrou já aparece. A imagem de fundo é procurada na pasta deste
+// tema. O resto é igual ao Breeze.
 
 import QtQuick
 import QtQuick.Layouts
@@ -53,7 +54,10 @@ Item {
                 x: geometry.x; y: geometry.y; width: geometry.width; height: geometry.height
                 sceneBackgroundType: config.type
                 sceneBackgroundColor: config.color
-                sceneBackgroundImage: config.background
+                // Alpendre OS: a imagem escolhida nas Configurações é copiada para a pasta deste tema e
+                // vem só com o nome; sem o caminho, o Background do Breeze a procura na pasta do
+                // Breeze, não acha, e a tela fica branca
+                sceneBackgroundImage: Qt.resolvedUrl(String(config.background).split("/").map(encodeURIComponent).join("/"))
             }
         }
     }
