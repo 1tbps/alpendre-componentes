@@ -1,0 +1,11 @@
+Package: alpendre-kwin-vidro
+Version: 2026.12.29
+Architecture: amd64
+Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
+Section: kde
+Priority: optional
+Homepage: https://github.com/xarblu/kwin-effects-better-blur-dx
+Description: efeito de vidro no painel e nos menus (Alpendre OS)
+ Efeito do KWin "Better Blur DX" (de Xarblu, taj_ny e colaboradores). Desfoca de
+ leve o que está atrás do painel e dos menus e curva a imagem nas bordas, como
+ vidro. Entra no lugar do desfoque comum do KWin.

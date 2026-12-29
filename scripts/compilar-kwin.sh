@@ -38,6 +38,7 @@ compilar() {  # nome
     && cmake --build "$T/b" -j"$(nproc)" >/dev/null \
     && DESTDIR="$T/pkg" cmake --install "$T/b" >/dev/null || return 1
   if [ "$nome" = alpendre-kwin-botoes ]; then botoes_conferir "$T/pkg" || return 1; fi
+  if [ -d "$R/packages/$nome/raiz" ]; then cp -a "$R/packages/$nome/raiz/." "$T/pkg/" || return 1; fi
   mkdir -p "$T/pkg/DEBIAN" "$T/pkg/usr/share/doc/$nome"
   cp "$R/packages/$nome/fonte/LICENSE" "$T/pkg/usr/share/doc/$nome/copyright"
   {
@@ -51,7 +52,7 @@ compilar() {  # nome
   rm -rf "$T"; echo "OK: $OUT/${nome}_${VER}_amd64.deb"
 }
 falhou=0
-for p in alpendre-kwin-cantos alpendre-kwin-botoes; do
+for p in alpendre-kwin-cantos alpendre-kwin-botoes alpendre-kwin-vidro; do
   compilar "$p" || { echo "AVISO: $p não compilou para o KWin $kwin"; falhou=1; }
 done
 exit $falhou

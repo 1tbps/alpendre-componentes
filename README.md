@@ -21,7 +21,7 @@ dists/<suíte>/   índice assinado de cada distribuição = comum + a pasta dela
 | `packages/alpendre-grub-tema` | menu do GRUB (gerado por `arte/gerar-grub.py`) |
 | `packages/alpendre-kde-tema` | Alpendre Claro e Alpendre Escuro, tela de login, padrões do KWin e teclado (ç nos apps do Chrome, último layout usado) |
 | `packages/alpendre-cinnamon-tema` | Alpendre Claro e Alpendre Escuro no Cinnamon (Mint), botão do menu, tela de login e lista de papéis de parede |
-| `packages/alpendre-kwin-cantos`, `packages/alpendre-kwin-botoes` | cantos arredondados e botões redondos (compilados por distribuição) |
+| `packages/alpendre-kwin-cantos`, `packages/alpendre-kwin-botoes`, `packages/alpendre-kwin-vidro` | cantos arredondados, botões redondos e vidro do painel e dos menus (compilados por distribuição) |
 | `packages/alpendre-cursores` | cursores próprios: Porta, Telhado e Arco, cada um nas cores Clara, Latão e Noite (gerados por `arte/gerar-cursores.py`) |
 | `packages/alpendre-icones` | pastas e programas do sistema (Dolphin, Discover, Konsole, Configurações), lixeira, computador e documentos do Office em 4 estilos: Porta (padrão), Porta Suave, Telhado e Arco; no KDE, as pastas das duas Portas seguem a cor de destaque (geradas por `arte/gerar-icones.py`, que também desenha os ícones do menu, das Configurações e dos botões do KDE no `alpendre-kde-tema`) |
 | `packages/alpendre-icones-extras` | temas de ícones Kora e Colloid (baixados em versão fixa) |

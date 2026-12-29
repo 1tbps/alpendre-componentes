@@ -1,4 +1,6 @@
-Alpendre OS: estilo do Plasma "Alpendre". Só traz as versões translúcidas do painel, das janelas
-de menu/diálogo e das dicas do Breeze (libplasma 6.7.5), com o preenchimento a 70% em vez de 85%:
-o desfoque do KWin aparece mais (efeito de vidro). Todo o resto vem do Breeze ("default").
+Alpendre OS: estilo do Plasma "Alpendre Escuro" (a pasta e o Id seguem "alpendre"). O painel e as janelas de menu/diálogo são de vidro: desenho
+próprio, com fundo a 20% (painel) e 24% (menus), brilho e borda clara, e cantos de 14 px. O tema claro usa o estilo
+"Alpendre Claro" (pasta alpendre-claro), mais fechado. As dicas são as do Breeze (libplasma 6.7.5) a 70%. Todo o resto vem do Breeze ("default").
+O desfoque é do KWin; com o pacote alpendre-kwin-vidro, a imagem também se curva nas bordas.
+Ao mudar um desenho, suba o "Version" do metadata.json: o Plasma guarda os desenhos em cache por versão.
 Sem desfoque/3D o Plasma usa as versões opacas do Breeze, como sempre.
