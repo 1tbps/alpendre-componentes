@@ -2,7 +2,7 @@
 set -e
 # criados no computador pelo postinst (o dpkg não conhece estes arquivos)
 if [ "$1" = remove ] || [ "$1" = purge ]; then
-  for e in Porta Telhado Arco; do
+  for e in Porta Porta-Suave Telhado Arco; do
     for t in "/usr/share/icons/Alpendre-$e" "/usr/share/icons/Alpendre-$e-Escuro"; do
       rm -f "$t/icon-theme.cache"; rm -rf "$t/scalable"; rmdir "$t" 2>/dev/null || true
     done
