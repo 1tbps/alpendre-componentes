@@ -34,6 +34,7 @@
 #endif
 #include <window.h>
 
+#include <KConfigWatcher>
 #include <QList>
 
 #include <optional>
@@ -207,6 +208,11 @@ private:
     RenderView *m_currentView = nullptr;
 
     QMatrix4x4 m_colorMatrix;
+
+    // Alpendre: Brightness só com cores escuras
+    KConfigWatcher::Ptr m_colorSchemeWatcher;
+    bool m_colorSchemeDark{false};
+    bool isColorSchemeDark() const;
     size_t m_iterationCount; // number of times the texture will be downsized to half size
     int m_offset;
     int m_expandSize;

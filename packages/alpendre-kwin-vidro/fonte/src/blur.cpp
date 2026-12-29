@@ -220,6 +220,16 @@ BlurEffect::BlurEffect()
     }
 
     initBlurStrengthValues();
+
+    // Alpendre: Brightness só vale com cores escuras; refaz quando a pessoa troca o esquema de cores
+    m_colorSchemeWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
+    connect(m_colorSchemeWatcher.data(), &KConfigWatcher::configChanged, this, [this]() {
+        if (isColorSchemeDark() != m_colorSchemeDark) {
+            reconfigure(ReconfigureAll);
+            effects->addRepaintFull();
+        }
+    });
+
     reconfigure(ReconfigureAll);
 
     if (effects->xcbConnection()) {
@@ -353,6 +363,13 @@ void BlurEffect::initBlurStrengthValues()
     }
 }
 
+// Alpendre: sem cores gravadas, vale o padrão do KDE, que é claro
+bool BlurEffect::isColorSchemeDark() const
+{
+    const QColor background = m_colorSchemeWatcher->config()->group(QStringLiteral("Colors:Window")).readEntry("BackgroundNormal", QColor(Qt::white));
+    return qGray(background.rgb()) < 128;
+}
+
 void BlurEffect::reconfigure(ReconfigureFlags flags)
 {
     Q_UNUSED(flags);
@@ -367,9 +384,10 @@ void BlurEffect::reconfigure(ReconfigureFlags flags)
     m_offset = blurStrengthValues[blurStrength].offset;
     m_expandSize = blurOffsets[m_iterationCount - 1].expandSize;
     m_noiseStrength = BlurConfig::noiseStrength();
+    m_colorSchemeDark = isColorSchemeDark();
     m_colorMatrix = colorTransformMatrix(BlurConfig::saturation() / 100.0,
                                          BlurConfig::contrast() / 100.0,
-                                         BlurConfig::brightness() / 100.0);
+                                         m_colorSchemeDark ? BlurConfig::brightness() / 100.0 : 1.0);
 #if KWIN_VERSION >= KWIN_VERSION_CODE(6, 6, 4)
     for (auto &[window, data] : m_windows) {
         data.blurItem->setPixelsToExpandRepaintsBelowOpaqueRegions(m_expandSize);

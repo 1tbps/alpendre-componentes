@@ -9,7 +9,7 @@ better_blur_dxEnabled=true
 BlurStrength=4
 NoiseStrength=0
 Saturation=125
-# escurece o que está atrás, na proporção do brilho: sem isto, letra branca some sobre página branca
+# só com cores escuras: escurece o que está atrás, senão a letra branca some sobre página branca
 Brightness=55
 RefractionMode=0
 RefractionStrength=8
