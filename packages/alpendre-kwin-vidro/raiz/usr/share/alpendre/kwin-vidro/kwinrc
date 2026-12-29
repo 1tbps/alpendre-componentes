@@ -6,7 +6,7 @@ blurEnabled=false
 better_blur_dxEnabled=true
 
 [Effect-better-blur-dx]
-BlurStrength=3
+BlurStrength=4
 NoiseStrength=0
 Saturation=125
 RefractionMode=0
