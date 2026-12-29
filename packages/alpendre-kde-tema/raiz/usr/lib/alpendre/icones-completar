@@ -30,6 +30,15 @@ for idx in /usr/share/icons/*/index.theme; do
   fi
 done
 
+# Lê "PRIORIDADE ARQUIVO" e cria em DEST um link por nome: a menor prioridade vence, no melhor tamanho.
+ligar() {  # ligar DEST
+  awk '{ ar = substr($0, length($1) + 2); k = split(ar, c, "/"); nome = c[k]; sub(/\.[^.]*$/, "", nome)
+           tam = c[k-1] + 0; nota = tam == 48 ? 1000 : tam == 32 ? 999 : tam   # 48, senão 32, senão o maior
+           if (!(nome in de) || (de[nome] == $1 && nota > no[nome])) { de[nome] = $1; no[nome] = nota; a[nome] = ar } }
+         END { for (nome in a) print nome, a[nome] }' \
+  | while read -r nome arq; do ln -sf "$arq" "$1/$nome.${arq##*.}"; done
+}
+
 # Temas Alpendre e Alpendre Escuro: o KDE, quando o elementary não tem o ícone exato, corta o nome
 # no último "-" e procura de novo no mesmo tema ANTES de olhar o Breeze. Assim
 # "preferences-desktop-animations", "preferences-desktop-search" e outros viram todos o
@@ -53,7 +62,26 @@ completar_alpendre() {  # completar_alpendre TEMA "TEMAS-DO-ELEMENTARY" BREEZE
          !($1 in e) { n = $1
            while ((i = match(n, /-[^-]*$/)) > 0) { n = substr(n, 1, i - 1); if (n in e) { print $1, $2; break } } }' "$nomes" - \
   | while read -r nome arq; do ln -sf "$arq" "$dest/$nome.svg"; done
+  # Ícones do menu e das Configurações (scalable/menu): o mesmo corte faria "configure-shortcuts" virar o
+  # nosso "configure". Cria um link para o ícone exato de cada nome derivado dos nossos.
+  menu=/usr/share/icons/$1/scalable/menu
+  ls "$menu" | sed 's/\.svg$//' > "$nomes"
+  n=0
+  for dir in $2 $3; do
+    n=$((n + 1))
+    [ -d "/usr/share/icons/$dir" ] || continue
+    find "/usr/share/icons/$dir" \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
+  done \
+  | awk 'NR == FNR { m[$1] = 1; next }
+         { n = $0; sub(/.*\//, "", n); sub(/\.[^.]*$/, "", n); b = n; sub(/-symbolic$/, "", b)
+           if ((n in m) || (b in m)) next
+           while ((i = match(b, /-[^-]*$/)) > 0) { b = substr(b, 1, i - 1); if (b in m) { print; break } } }' "$nomes" - \
+  | ligar "$dest"
   rm -f "$nomes"
+  # O nome exato do Breeze ou a versão "-symbolic" dele venceriam o nosso desenho (applications-all-symbolic...).
+  for i in "$menu"/*.svg; do
+    i=${i##*/}; i=${i%.svg}; rm -f "$dest/$i.svg" "$dest/$i.png" "$dest/$i-symbolic.svg" "$dest/$i-symbolic.png"
+  done
 }
 completar_alpendre Alpendre "elementary-xfce" breeze
 completar_alpendre AlpendreEscuro "elementary-xfce-dark elementary-xfce" breeze-dark
@@ -61,24 +89,20 @@ completar_alpendre AlpendreEscuro "elementary-xfce-dark elementary-xfce" breeze-
 # Temas Alpendre Porta, Porta Suave, Telhado e Arco (alpendre-icones): eles têm "preferences-system" (Configurações),
 # "utilities-terminal" (Konsole), "folder", "computer" e "user-trash" (a "user-trash-full" é nossa). Pelo mesmo corte de nomes, "preferences-system-network" e
 # os outros derivados virariam a engrenagem. Cria em cada tema um link para o ícone exato que já valia
-# antes: o do tema Alpendre (acima), senão o do elementary, senão o do Breeze.
+# antes: o do tema Alpendre (acima; primeiro os nossos, de scalable/menu), senão o do elementary, senão o do Breeze.
 completar_estilo() {  # completar_estilo TEMA TEMA-ALPENDRE "TEMAS-DO-ELEMENTARY" BREEZE
   [ -f "/usr/share/icons/$1/index.theme" ] || return 0
   dest=/usr/share/icons/$1/scalable/preferences
   rm -rf "$dest"; mkdir -p "$dest"
   n=0
-  for dir in "$2/scalable/preferences" $3 $4; do
+  for dir in "$2/scalable/menu" "$2/scalable/preferences" $3 $4; do
     n=$((n + 1))
     [ -d "/usr/share/icons/$dir" ] || continue
     find "/usr/share/icons/$dir" \( -name 'preferences-system-*' -o -name 'utilities-terminal-*' -o -name 'folder-new.*' \
             -o -name 'computer-*' -o -name 'user-trash-*' ! -name 'user-trash-full.*' \) \
          \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
   done \
-  | awk '{ ar = substr($0, length($1) + 2); k = split(ar, c, "/"); nome = c[k]; sub(/\.[^.]*$/, "", nome)
-           tam = c[k-1] + 0; nota = tam == 48 ? 1000 : tam == 32 ? 999 : tam   # 48, senão 32, senão o maior
-           if (!(nome in de) || (de[nome] == $1 && nota > no[nome])) { de[nome] = $1; no[nome] = nota; a[nome] = ar } }
-         END { for (nome in a) print nome, a[nome] }' \
-  | while read -r nome arq; do ln -sf "$arq" "$dest/$nome.${arq##*.}"; done
+  | ligar "$dest"
 }
 for e in Porta Porta-Suave Telhado Arco; do
   completar_estilo "Alpendre-$e" Alpendre "elementary-xfce" breeze

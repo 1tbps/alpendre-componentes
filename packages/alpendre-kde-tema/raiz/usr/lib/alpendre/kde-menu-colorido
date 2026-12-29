@@ -20,10 +20,10 @@ done
 # do elementary). Alpendre (claro) recebe os do Breeze (traço escuro); Alpendre Escuro, os do Breeze
 # escuro (traço claro). O Plasma ainda recolore pela classe ColorScheme-Text.
 # Pastas copiadas: listadas também em Directories= dos index.theme de /usr/share/icons/Alpendre*.
-rm -rf /usr/share/alpendre/kde-menu/icons
 for par in Alpendre:breeze AlpendreEscuro:breeze-dark; do
   t=${par%%:*}; O=/usr/share/icons/${par#*:}
-  [ -d "$O" ] || continue
+  [ -d "$O" ] || continue  # sem o Breeze, fica a cópia que já existe
+  rm -rf "/usr/share/alpendre/kde-menu/icons/$t"
   for dir in status/16 status/22 status/24; do  # status: todos
     [ -d "$O/$dir" ] || continue
     D=/usr/share/alpendre/kde-menu/icons/$t/$dir; mkdir -p "$D"
@@ -34,4 +34,17 @@ for par in Alpendre:breeze AlpendreEscuro:breeze-dark; do
     D=/usr/share/alpendre/kde-menu/icons/$t/$dir; mkdir -p "$D"
     cp -L "$O/$dir"/*-symbolic.svg "$D/" 2>/dev/null || true
   done
+  # O nome exato venceria o desenho do Alpendre (applications-all, view-more...): esses saem.
+  for i in /usr/share/icons/$t/scalable/menu/*.svg; do
+    n=${i##*/}; rm -f /usr/share/alpendre/kde-menu/icons/$t/*/*/"${n%.svg}-symbolic.svg"
+  done
+done
+
+# Breeze e Breeze Dark ficam fora da lista de temas de ícones das Configurações, mas continuam instalados:
+# o KDE depende deles. A cópia do index.theme com Hidden=true vem antes da original no XDG_DATA_DIRS do
+# Plasma; os arquivos do pacote do Breeze não são alterados.
+for t in breeze breeze-dark; do
+  [ -f "/usr/share/icons/$t/index.theme" ] || continue
+  D=/usr/share/alpendre/kde-menu/icons/$t; mkdir -p "$D"
+  sed -e '/^Hidden=/d' -e 's/^\[Icon Theme\]\r*$/&\nHidden=true/' "/usr/share/icons/$t/index.theme" > "$D/index.theme"
 done
