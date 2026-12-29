@@ -1,4 +1,6 @@
 [Icon Theme]
+# Base dos estilos (Porta, Porta Suave, Telhado, Arco): fica fora da lista de temas do KDE.
+Hidden=true
 Name=Alpendre Escuro
 Comment=Ícones do Alpendre OS (elementary-xfce, os mesmos do Xubuntu)
 Inherits=elementary-xfce-dark,elementary-xfce,breeze-dark,breeze,Adwaita,hicolor
