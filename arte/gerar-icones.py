@@ -405,89 +405,88 @@ def icone_menu(n, escuro):
             f'.ColorScheme-Text{{color:{t}}}.ColorScheme-Accent{{color:{d}}}</style></defs>'
             + ''.join(f'<g class="ColorScheme-{c}" {g}>{x}</g>' for c, x in zip(('Text', 'Accent'), MENU[n]) if x) + '</svg>\n')
 
-# ---- Ícones das Configurações do KDE, 24x24: quadradinho com a cor do assunto e símbolo branco (assunto, traço, detalhe).
-# Vão junto dos ícones do menu. Ficam de fora os nomes que a bandeja e os menus dos programas também usam
-# (redshift-status-on, system-run, smartphone, network-wireless-hotspot, drive-removable-media, tools-check-spelling).
-AZULEJO = {'entrada': ('#4ca3e6', '#2f78b5'), 'dispositivos': ('#5b8def', '#3a62bd'), 'rede': ('#3fae8c', '#23806a'),
- 'aparencia': ('#e58a5a', '#b9562c'), 'janelas': ('#e9b64f', '#c08a22'), 'sistema': ('#a4805c', '#7a5836')}
+# ---- Ícones das Configurações do KDE: mesmo traço dos do menu e na mesma pasta.
 JANELA = caixa(3,4.5,18,15,2)+risco('M3 9H21'); MONITOR = caixa(3,4,18,12.5,2)+risco('M12 16.500V20M8 20H16'); GLOBO = anel(12,12,9)
 CONFIG = {
  # entrada e saída
- 'preferences-desktop-mouse': ('entrada', caixa(6.5,3,11,18,5.5),risco('M12 6.500V10.500')),
- 'preferences-desktop-touchpad': ('entrada', caixa(3,5,18,14,2),risco('M3 15H21M12 15V19')),
- 'preferences-desktop-keyboard': ('entrada', caixa(2.5,6,19,12,2),ponto(6.5,10)+ponto(10.2,10)+ponto(13.8,10)+ponto(17.5,10)+risco('M8 14.500H16')),
- 'input-keyboard-virtual': ('entrada', caixa(2.5,4,19,10,2)+ponto(6.5,8)+ponto(10.2,8)+ponto(13.8,8)+ponto(17.5,8),risco('M8 17.500L12 21L16 17.500')),
- 'preferences-desktop-keyboard-shortcut': ('entrada', caixa(3,3,8,8,2)+caixa(13,13,8,8,2),risco('M14.500 7H20M17.200 4.300V9.800M4.500 17H9.500')),
- 'preferences-desktop-sound': ('entrada', risco('M4 9.500V14.500H7.500L12.500 19V5L7.500 9.500Z'),risco('M15.500 9Q17.500 12 15.500 15M18.300 6.500Q22 12 18.300 17.500')),
- 'preferences-desktop-display': ('entrada', MONITOR,risco('M6.500 12.500L10 8.500')),
- 'preferences-desktop-display-randr': ('entrada', MONITOR,risco('M8 10.200H16M10 8L7.800 10.200L10 12.400M14 8L16.200 10.200L14 12.400')),
- 'preferences-desktop-gestures-screenedges': ('entrada', caixa(3,4.5,18,15,2),risco('M7 12H15M12 9L15 12L12 15M18 7.500V16.500')),
- 'preferences-desktop-accessibility': ('entrada', anel(12,12,9),ponto(12,7.3,1.5)+risco('M7.500 10L12 11L16.500 10M12 11V14L9.500 18M12 14L14.500 18')),
- 'preferences-desktop-touchscreen': ('entrada', caixa(3,3.5,18,13,2),risco('M12 21V11.500M12 11.500A1.500 1.500 0 0 1 14 12V16L17 17V21')),
- 'preferences-desktop-gestures-touch': ('entrada', risco('M9 20V9A1.700 1.700 0 0 1 12.400 9V14L17 15.200V20'),risco('M4.500 5H16.500M14 2.500L16.500 5L14 7.500')),
- 'preferences-desktop-tablet': ('entrada', caixa(3,5,15,14,2),risco('M12 14L13 11L19 5L21 7L15 13Z')),
+ 'preferences-desktop-mouse': (caixa(6.5,3,11,18,5.5),risco('M12 6.500V10.500')),
+ 'preferences-desktop-touchpad': (caixa(3,5,18,14,2),risco('M3 15H21M12 15V19')),
+ 'preferences-desktop-keyboard': (caixa(2.5,6,19,12,2),ponto(6.5,10)+ponto(10.2,10)+ponto(13.8,10)+ponto(17.5,10)+risco('M8 14.500H16')),
+ 'input-keyboard-virtual': (caixa(2.5,4,19,10,2)+ponto(6.5,8)+ponto(10.2,8)+ponto(13.8,8)+ponto(17.5,8),risco('M8 17.500L12 21L16 17.500')),
+ 'preferences-desktop-keyboard-shortcut': (caixa(3,3,8,8,2)+caixa(13,13,8,8,2),risco('M14.500 7H20M17.200 4.300V9.800M4.500 17H9.500')),
+ 'preferences-desktop-sound': (risco('M4 9.500V14.500H7.500L12.500 19V5L7.500 9.500Z'),risco('M15.500 9Q17.500 12 15.500 15M18.300 6.500Q22 12 18.300 17.500')),
+ 'preferences-desktop-display': (MONITOR,risco('M6.500 12.500L10 8.500')),
+ 'preferences-desktop-display-randr': (MONITOR,risco('M8 10.200H16M10 8L7.800 10.200L10 12.400M14 8L16.200 10.200L14 12.400')),
+ 'preferences-desktop-gestures-screenedges': (caixa(3,4.5,18,15,2),risco('M7 12H15M12 9L15 12L12 15M18 7.500V16.500')),
+ 'preferences-desktop-accessibility': (anel(12,12,9),ponto(12,7.3,1.5)+risco('M7.500 10L12 11L16.500 10M12 11V14L9.500 18M12 14L14.500 18')),
+ 'preferences-desktop-touchscreen': (caixa(3,3.5,18,13,2),risco('M12 21V11.500M12 11.500A1.500 1.500 0 0 1 14 12V16L17 17V21')),
+ 'preferences-desktop-gestures-touch': (risco('M9 20V9A1.700 1.700 0 0 1 12.400 9V14L17 15.200V20'),risco('M4.500 5H16.500M14 2.500L16.500 5L14 7.500')),
+ 'preferences-desktop-tablet': (caixa(3,5,15,14,2),risco('M12 14L13 11L19 5L21 7L15 13Z')),
  # dispositivos
- 'preferences-system-bluetooth': ('dispositivos', risco('M7 7.500L17 16.500L12 21V3L17 7.500L7 16.500'),''),
- 'preferences-system-disks': ('dispositivos', caixa(3,12.5,18,7.5,2)+risco('M3.300 13.500L6.500 5H17.500L20.700 13.500'),ponto(17,16.300,1.4)+risco('M7 16.300H11')),
- 'preferences-devices-printer': ('dispositivos', risco('M7 9V3.500H17V9M7 17H4.500A1.500 1.500 0 0 1 3 15.500V10.500A1.500 1.500 0 0 1 4.500 9H19.500A1.500 1.500 0 0 1 21 10.500V15.500A1.500 1.500 0 0 1 19.500 17H17'),caixa(7,14,10,6.5,1)+ponto(17.5,11.800,1)),
- 'preferences-desktop-thunderbolt': ('dispositivos', '',risco('M13 3L5.500 13.500H11L10 21L18.500 10H12.500Z')),
+ 'preferences-system-bluetooth': (risco('M7 7.500L17 16.500L12 21V3L17 7.500L7 16.500'),''),
+ 'preferences-system-disks': (caixa(3,12.5,18,7.5,2)+risco('M3.300 13.500L6.500 5H17.500L20.700 13.500'),ponto(17,16.300,1.4)+risco('M7 16.300H11')),
+ 'preferences-devices-printer': (risco('M7 9V3.500H17V9M7 17H4.500A1.500 1.500 0 0 1 3 15.500V10.500A1.500 1.500 0 0 1 4.500 9H19.500A1.500 1.500 0 0 1 21 10.500V15.500A1.500 1.500 0 0 1 19.500 17H17'),caixa(7,14,10,6.5,1)+ponto(17.5,11.800,1)),
+ 'preferences-desktop-thunderbolt': ('',risco('M13 3L5.500 13.500H11L10 21L18.500 10H12.500Z')),
  # rede
- 'preferences-system-network': ('rede', risco('M2.500 9.500Q12 1.500 21.500 9.500M6 13.200Q12 8 18 13.200'),risco('M9.300 16.500Q12 14.500 14.700 16.500')+ponto(12,19.500,1.4)),
- 'preferences-system-network-connection': ('rede', caixa(3,4,7,6,1.5)+caixa(14,14,7,6,1.5),risco('M10 7H17.500V14')),
- 'preferences-system-network-proxy': ('rede', anel(5,12,2.5)+anel(19,12,2.5)+caixa(9,8.5,6,7,1.5),risco('M7.500 12H9M15 12H16.500')),
- 'preferences-system-network-remote': ('rede', MONITOR,risco('M8 12.500L15 7.500M11.300 7.500H15V11')),
- 'preferences-security-firewall': ('rede', caixa(3,5,18,14,1.5)+risco('M3 9.700H21M3 14.300H21'),risco('M12 5V9.700M7.500 9.700V14.300M16.500 9.700V14.300M12 14.300V19')),
+ 'preferences-system-network': (risco('M2.500 9.500Q12 1.500 21.500 9.500M6 13.200Q12 8 18 13.200'),risco('M9.300 16.500Q12 14.500 14.700 16.500')+ponto(12,19.500,1.4)),
+ 'preferences-system-network-connection': (caixa(3,4,7,6,1.5)+caixa(14,14,7,6,1.5),risco('M10 7H17.500V14')),
+ 'preferences-system-network-proxy': (anel(5,12,2.5)+anel(19,12,2.5)+caixa(9,8.5,6,7,1.5),risco('M7.500 12H9M15 12H16.500')),
+ 'preferences-system-network-remote': (MONITOR,risco('M8 12.500L15 7.500M11.300 7.500H15V11')),
+ 'preferences-security-firewall': (caixa(3,5,18,14,1.5)+risco('M3 9.700H21M3 14.300H21'),risco('M12 5V9.700M7.500 9.700V14.300M16.500 9.700V14.300M12 14.300V19')),
  # aparência
- 'preferences-desktop-wallpaper': ('aparencia', caixa(3,4.5,18,15,2)+risco('M3.500 17.500L9 11L13 15.500L15.500 13L20.500 18'),anel(16,8.700,1.600)),
- 'preferences-desktop-theme-global': ('aparencia', risco('M4 4H17V9.500H4ZM17 6.500H20.500V12.500H11.500V15'),caixa(9.7,15,3.6,6,1)),
- 'preferences-desktop-color': ('aparencia', risco('M12 3Q18.500 10 18.500 14.500A6.500 6.500 0 0 1 5.500 14.500Q5.500 10 12 3Z'),risco('M12 18A3.500 3.500 0 0 1 8.500 14.500')),
- 'preferences-desktop-theme-applications': ('aparencia', JANELA,risco('M7 13H12M7 16H10')+caixa(14.5,12.5,3.5,3.5,1)),
- 'preferences-desktop-plasma-theme': ('aparencia', caixa(3,4.5,18,15,2),risco('M6 16.300H8.500M11 16.300H13M15.500 16.300H18M3 13H21')),
- 'preferences-desktop-theme-windowdecorations': ('aparencia', caixa(3,4.5,18,15,2),risco('M3 10H21')+ponto(12.5,7.300,1)+ponto(15.5,7.300,1)+ponto(18.3,7.300,1)),
- 'preferences-desktop-icons': ('aparencia', caixa(4,4,6.5,6.5,1.5)+anel(16.8,7.300,3.300)+risco('M7.200 13.500L10.700 20H3.700Z'),caixa(13.5,13.5,6.5,6.5,1.5)),
- 'preferences-desktop-cursors': ('aparencia', risco('M6 3.500V18L10 14.500H16Z'),risco('M12 16L14 20.500')),
- 'emblem-music': ('aparencia', risco('M9 17.500V5.500L19 3.500V15.500'),anel(6.5,17.500,2.500)+anel(16.5,15.500,2.500)),
- 'preferences-system-splash': ('aparencia', caixa(3,4.5,18,15,2),risco('M12 7.500L13.300 10.700L16.500 12L13.300 13.300L12 16.500L10.700 13.300L7.500 12L10.700 10.700Z')),
- 'preferences-system-login': ('aparencia', risco('M6 21V6Q6 3 9 3H15Q18 3 18 6V21M3.500 21H20.500'),ponto(14.8,12.500,1.4)),
- 'preferences-desktop-font': ('aparencia', risco('M3 18.500L8 5.500L13 18.500M4.800 14H11.200'),anel(17.3,15.300,3.200)+risco('M20.500 12V18.500')),
- 'preferences-desktop-font-installer': ('aparencia', risco('M3.500 19L9.500 4L15.500 19M5.700 13.700H13.300'),risco('M18.500 5V11M15.500 8H21.500')),
- 'preferences-desktop-animations': ('aparencia', anel(16,12,5),risco('M3 8H8.500M2.500 12H7.500M3 16H8.500')),
+ 'preferences-desktop-wallpaper': (caixa(3,4.5,18,15,2)+risco('M3.500 17.500L9 11L13 15.500L15.500 13L20.500 18'),anel(16,8.700,1.600)),
+ 'preferences-desktop-theme-global': (risco('M4 4H17V9.500H4ZM17 6.500H20.500V12.500H11.500V15'),caixa(9.7,15,3.6,6,1)),
+ 'preferences-desktop-color': (risco('M12 3Q18.500 10 18.500 14.500A6.500 6.500 0 0 1 5.500 14.500Q5.500 10 12 3Z'),risco('M12 18A3.500 3.500 0 0 1 8.500 14.500')),
+ 'preferences-desktop-theme-applications': (JANELA,risco('M7 13H12M7 16H10')+caixa(14.5,12.5,3.5,3.5,1)),
+ 'preferences-desktop-plasma-theme': (caixa(3,4.5,18,15,2),risco('M6 16.300H8.500M11 16.300H13M15.500 16.300H18M3 13H21')),
+ 'preferences-desktop-theme-windowdecorations': (caixa(3,4.5,18,15,2),risco('M3 10H21')+ponto(12.5,7.300,1)+ponto(15.5,7.300,1)+ponto(18.3,7.300,1)),
+ 'preferences-desktop-icons': (caixa(4,4,6.5,6.5,1.5)+anel(16.8,7.300,3.300)+risco('M7.200 13.500L10.700 20H3.700Z'),caixa(13.5,13.5,6.5,6.5,1.5)),
+ 'preferences-desktop-cursors': (risco('M6 3.500V18L10 14.500H16Z'),risco('M12 16L14 20.500')),
+ 'emblem-music': (risco('M9 17.500V5.500L19 3.500V15.500'),anel(6.5,17.500,2.500)+anel(16.5,15.500,2.500)),
+ 'preferences-system-splash': (caixa(3,4.5,18,15,2),risco('M12 7.500L13.300 10.700L16.500 12L13.300 13.300L12 16.500L10.700 13.300L7.500 12L10.700 10.700Z')),
+ 'preferences-system-login': (risco('M6 21V6Q6 3 9 3H15Q18 3 18 6V21M3.500 21H20.500'),ponto(14.8,12.500,1.4)),
+ 'preferences-desktop-font': (risco('M3 18.500L8 5.500L13 18.500M4.800 14H11.200'),anel(17.3,15.300,3.200)+risco('M20.500 12V18.500')),
+ 'preferences-desktop-font-installer': (risco('M3.500 19L9.500 4L15.500 19M5.700 13.700H13.300'),risco('M18.500 5V11M15.500 8H21.500')),
+ 'preferences-desktop-animations': (anel(16,12,5),risco('M3 8H8.500M2.500 12H7.500M3 16H8.500')),
  # aplicativos e janelas
- 'preferences-desktop-default-applications': ('janelas', risco('M12 3.500L14.600 9L20.700 9.700L16.200 13.800L17.400 19.800L12 16.800L6.600 19.800L7.800 13.800L3.300 9.700L9.400 9Z'),''),
- 'preferences-desktop-filetype-association': ('janelas', risco('M13 21H5.500V3H13L18 8V10.500'),risco('M12 16H20.500M17.500 13L20.500 16L17.500 19')),
- 'preferences-desktop-notification-bell': ('janelas', risco('M5 17Q7 15 7 10.500A5 5 0 0 1 17 10.500Q17 15 19 17ZM12 3V5.500'),risco('M10 20Q12 21.500 14 20')),
- 'preferences-system-windows': ('janelas', risco('M8 8V4.500H21V14.500H16'),caixa(3,8,13,11.5,1.5)+risco('M3 11.500H16')),
- 'preferences-system-windows-actions': ('janelas', JANELA,risco('M9 14.300H16M13.500 11.800L16 14.300L13.500 16.800')),
- 'preferences-system-tabbox': ('janelas', caixa(7.5,5,9,14,1.5),risco('M4 8V16M20 8V16')),
- 'preferences-desktop-effects': ('janelas', risco('M4 20L14 10'),risco('M17 3V8M14.500 5.500H19.500M19.500 12V15M18 13.500H21M9.500 3.500V6.500M8 5H11')),
- 'preferences-desktop-virtual': ('janelas', caixa(3,4.5,18,15,2),risco('M12 4.500V19.500M3 12H21')),
- 'preferences-desktop-activities': ('janelas', anel(12,5.700,2.700)+anel(5.7,17,2.700)+anel(18.3,17,2.700),risco('M10.500 8.200L7.200 14.500M13.500 8.200L16.800 14.500M8.500 17H15.500')),
+ 'preferences-desktop-default-applications': (risco('M12 3.500L14.600 9L20.700 9.700L16.200 13.800L17.400 19.800L12 16.800L6.600 19.800L7.800 13.800L3.300 9.700L9.400 9Z'),''),
+ 'preferences-desktop-filetype-association': (risco('M13 21H5.500V3H13L18 8V10.500'),risco('M12 16H20.500M17.500 13L20.500 16L17.500 19')),
+ 'preferences-desktop-notification-bell': (risco('M5 17Q7 15 7 10.500A5 5 0 0 1 17 10.500Q17 15 19 17ZM12 3V5.500'),risco('M10 20Q12 21.500 14 20')),
+ 'preferences-system-windows': (risco('M8 8V4.500H21V14.500H16'),caixa(3,8,13,11.5,1.5)+risco('M3 11.500H16')),
+ 'preferences-system-windows-actions': (JANELA,risco('M9 14.300H16M13.500 11.800L16 14.300L13.500 16.800')),
+ 'preferences-system-tabbox': (caixa(7.5,5,9,14,1.5),risco('M4 8V16M20 8V16')),
+ 'preferences-desktop-effects': (risco('M4 20L14 10'),risco('M17 3V8M14.500 5.500H19.500M19.500 12V15M18 13.500H21M9.500 3.500V6.500M8 5H11')),
+ 'preferences-desktop-virtual': (caixa(3,4.5,18,15,2),risco('M12 4.500V19.500M3 12H21')),
+ 'preferences-desktop-activities': (anel(12,5.700,2.700)+anel(5.7,17,2.700)+anel(18.3,17,2.700),risco('M10.500 8.200L7.200 14.500M13.500 8.200L16.800 14.500M8.500 17H15.500')),
  # espaço de trabalho, segurança, idioma, sistema
- 'preferences-desktop': ('sistema', caixa(3,4.5,18,6,3)+caixa(3,13.5,18,6,3),ponto(18,7.500,1.7)+ponto(6,16.500,1.7)),
- 'preferences-desktop-search': ('sistema', anel(10.5,10.5,6.5),risco('M15.500 15.500L20.500 20.500')),
- 'preferences-desktop-baloo': ('sistema', risco('M11 21H5V3H13L18 8V9.500'),anel(15,15,3.500)+risco('M17.700 17.700L20.500 20.500')),
- 'plasma-search': ('sistema', caixa(3,4.5,18,7,3.5)+risco('M6 15.500H14M6 19H11'),risco('M7 8H12')),
- 'preferences-security': ('sistema', risco('M12 3L19.500 6V11.500Q19.500 18 12 21Q4.500 18 4.500 11.500V6Z'),risco('M8.700 12L11.200 14.500L15.500 9.700')),
- 'preferences-desktop-user-password': ('sistema', caixa(5,10.5,14,10,2)+risco('M8 10.500V7.500A4 4 0 0 1 16 7.500V10.500'),ponto(12,15.500,1.6)),
- 'kwalletmanager': ('sistema', risco('M18 7.500V5H5.500A2 2 0 0 0 5.500 9H20.500V20H5.500A2 2 0 0 1 3.500 18V7'),ponto(16.5,14.500,1.5)),
- 'preferences-system-time': ('sistema', anel(12,12,9),risco('M12 7V12L15.500 14')),
- 'preferences-desktop-feedback': ('sistema', risco('M3.500 5H20.500V16.500H11L6.500 20.500V16.500H3.500Z'),risco('M7.500 9H16.500M7.500 12.500H13')),
- 'xorg': ('sistema', GLOBO,risco('M8.500 8L15.500 16M15.500 8L8.500 16')),
- 'preferences-desktop-locale': ('sistema', risco('M5.500 21V3.500'),risco('M5.500 4.500Q9 2.500 12.500 4.500T19.500 4.500V13.500Q16 15.500 12.500 13.500T5.500 13.500')),
- 'lighttable': ('sistema', risco('M2.500 18H21.500M6.500 18A5.500 5.500 0 0 1 17.500 18'),risco('M12 5V8.500M4.500 9.500L6.700 11.500M19.500 9.500L17.300 11.500')),
- 'preferences-system-power-management': ('sistema', caixa(2.5,7,16.5,10,2)+risco('M21.500 10.500V13.500'),risco('M11.700 8.800L8.700 12.300H12.700L9.700 15.300')),
- 'system-software-update': ('sistema', risco('M19.800 9A8.500 8.500 0 0 0 4.200 9M4.200 15A8.500 8.500 0 0 0 19.800 15'),risco('M20.500 4.500V9H16M3.500 19.500V15H8')),
- 'preferences-system-users': ('sistema', anel(9,8,3.500)+risco('M2.500 20Q2.500 13.800 9 13.800Q15.500 13.800 15.500 20'),risco('M15.500 5A3.200 3.200 0 0 1 15.500 11.200M18 14.500Q21.500 15.800 21.500 20')),
- 'preferences-desktop-user': ('sistema', anel(12,8,4),risco('M4.500 20.500Q4.500 14.500 12 14.500Q19.500 14.500 19.500 20.500')),
- 'ktip': ('sistema', anel(12,12,9),risco('M12 11.200V16.500')+ponto(12,7.800,1.2)),
- 'preferences-web-browser-shortcuts': ('sistema', risco('M20.900 11A9 9 0 1 0 11 20.900M3.500 12H11M12 3Q7.500 7 7.500 12T10 19M12 3Q15 6 16 9.500'),anel(16,16,3.200)+risco('M18.400 18.400L21 21')),
- 'preferences-system-session-services': ('sistema', caixa(3.5,4,17,6.5,1.8)+caixa(3.5,13.5,17,6.5,1.8),ponto(7.2,7.300,1.2)+ponto(7.2,16.800,1.2)+risco('M11 7.300H17M11 16.800H17')),
+ 'preferences-desktop': (caixa(3,4.5,18,6,3)+caixa(3,13.5,18,6,3),ponto(18,7.500,1.7)+ponto(6,16.500,1.7)),
+ 'preferences-desktop-search': (anel(10.5,10.5,6.5),risco('M15.500 15.500L20.500 20.500')),
+ 'preferences-desktop-baloo': (risco('M11 21H5V3H13L18 8V9.500'),anel(15,15,3.500)+risco('M17.700 17.700L20.500 20.500')),
+ 'plasma-search': (caixa(3,4.5,18,7,3.5)+risco('M6 15.500H14M6 19H11'),risco('M7 8H12')),
+ 'preferences-security': (risco('M12 3L19.500 6V11.500Q19.500 18 12 21Q4.500 18 4.500 11.500V6Z'),risco('M8.700 12L11.200 14.500L15.500 9.700')),
+ 'preferences-desktop-user-password': (caixa(5,10.5,14,10,2)+risco('M8 10.500V7.500A4 4 0 0 1 16 7.500V10.500'),ponto(12,15.500,1.6)),
+ 'kwalletmanager': (risco('M18 7.500V5H5.500A2 2 0 0 0 5.500 9H20.500V20H5.500A2 2 0 0 1 3.500 18V7'),ponto(16.5,14.500,1.5)),
+ 'preferences-system-time': (anel(12,12,9),risco('M12 7V12L15.500 14')),
+ 'preferences-desktop-feedback': (risco('M3.500 5H20.500V16.500H11L6.500 20.500V16.500H3.500Z'),risco('M7.500 9H16.500M7.500 12.500H13')),
+ 'xorg': (GLOBO,risco('M8.500 8L15.500 16M15.500 8L8.500 16')),
+ 'preferences-desktop-locale': (risco('M5.500 21V3.500'),risco('M5.500 4.500Q9 2.500 12.500 4.500T19.500 4.500V13.500Q16 15.500 12.500 13.500T5.500 13.500')),
+ 'lighttable': (risco('M2.500 18H21.500M6.500 18A5.500 5.500 0 0 1 17.500 18'),risco('M12 5V8.500M4.500 9.500L6.700 11.500M19.500 9.500L17.300 11.500')),
+ 'preferences-system-power-management': (caixa(2.5,7,16.5,10,2)+risco('M21.500 10.500V13.500'),risco('M11.700 8.800L8.700 12.300H12.700L9.700 15.300')),
+ 'system-software-update': (risco('M19.800 9A8.500 8.500 0 0 0 4.200 9M4.200 15A8.500 8.500 0 0 0 19.800 15'),risco('M20.500 4.500V9H16M3.500 19.500V15H8')),
+ 'preferences-system-users': (anel(9,8,3.500)+risco('M2.500 20Q2.500 13.800 9 13.800Q15.500 13.800 15.500 20'),risco('M15.500 5A3.200 3.200 0 0 1 15.500 11.200M18 14.500Q21.500 15.800 21.500 20')),
+ 'preferences-desktop-user': (anel(12,8,4),risco('M4.500 20.500Q4.500 14.500 12 14.500Q19.500 14.500 19.500 20.500')),
+ 'ktip': (anel(12,12,9),risco('M12 11.200V16.500')+ponto(12,7.800,1.2)),
+ 'preferences-web-browser-shortcuts': (risco('M20.900 11A9 9 0 1 0 11 20.900M3.500 12H11M12 3Q7.500 7 7.500 12T10 19M12 3Q15 6 16 9.500'),anel(16,16,3.200)+risco('M18.400 18.400L21 21')),
+ 'preferences-system-session-services': (caixa(3.5,4,17,6.5,1.8)+caixa(3.5,13.5,17,6.5,1.8),ponto(7.2,7.300,1.2)+ponto(7.2,16.800,1.2)+risco('M11 7.300H17M11 16.800H17')),
+ # usados também na bandeja e nos menus dos programas
+ 'redshift-status-on': (risco('M19.500 14.500A8.500 8.500 0 1 1 10 4A7 7 0 0 0 19.500 14.500Z'),risco('M17 3.500V8.500M14.500 6H19.500')),
+ 'drive-removable-media': (caixa(7,9,10,12,2)+risco('M9 9V3.500H15V9'),risco('M12 13V17')),
+ 'smartphone': (caixa(7,2.5,10,19,2.2),risco('M10.500 18.500H13.500')),
+ 'network-wireless-hotspot': (risco('M7.500 16.500A6.500 6.500 0 1 1 16.500 16.500'),anel(12,12,2)+risco('M12 14V20.500')),
+ 'system-run': (anel(12,12,9),risco('M10 8.200L16 12L10 15.800Z')),
+ 'tools-check-spelling': (risco('M3 13L6.500 4L10 13M4.200 10H8.800M13 4V13H16A2.500 2.500 0 0 0 16 8.300H13M13 4H15.500A2.200 2.200 0 0 1 15.500 8.300'),risco('M8.500 17.500L11.500 20.500L18.500 15.500')),
 }
-def icone_config(n):
-    assunto, a, b = CONFIG[n]
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs>' + lg('g', *AZULEJO[assunto])
-            + '</defs><rect x="1" y="1" width="22" height="22" rx="5.5" fill="url(#g)"/><g transform="translate(4.2 4.2) scale(.65)" color="#ffffff" '
-              f'fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">{a}{b}</g></svg>\n')
+MENU.update(CONFIG)
 
 GRUPOS = {'places': 'Places', 'apps': 'Applications', 'mimetypes': 'MimeTypes'}
 PROGRAMAS = {
@@ -549,7 +548,3 @@ if __name__ == '__main__':
         shutil.rmtree(t, ignore_errors=True); os.makedirs(t)
         for n in MENU:
             with open(f'{t}/{n}.svg', 'w') as f: f.write(icone_menu(n, tema == 'AlpendreEscuro'))
-        for n in CONFIG:  # iguais nos dois temas
-            if tema == 'Alpendre':
-                with open(f'{t}/{n}.svg', 'w') as f: f.write(icone_config(n))
-            else: os.symlink(f'../../../Alpendre/scalable/menu/{n}.svg', f'{t}/{n}.svg')
