@@ -39,3 +39,12 @@ for par in Alpendre:breeze AlpendreEscuro:breeze-dark; do
     n=${i##*/}; rm -f /usr/share/alpendre/kde-menu/icons/$t/*/*/"${n%.svg}-symbolic.svg"
   done
 done
+
+# Breeze e Breeze Dark ficam fora da lista de temas de ícones das Configurações, mas continuam instalados:
+# o KDE depende deles. A cópia do index.theme com Hidden=true vem antes da original no XDG_DATA_DIRS do
+# Plasma; os arquivos do pacote do Breeze não são alterados.
+for t in breeze breeze-dark; do
+  [ -f "/usr/share/icons/$t/index.theme" ] || continue
+  D=/usr/share/alpendre/kde-menu/icons/$t; mkdir -p "$D"
+  sed -e '/^Hidden=/d' -e 's/^\[Icon Theme\]\r*$/&\nHidden=true/' "/usr/share/icons/$t/index.theme" > "$D/index.theme"
+done
