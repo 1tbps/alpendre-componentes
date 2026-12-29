@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Gera os temas de ícones do Alpendre OS: pastas, programas do sistema, lixeira, computador e documentos do Office (pacote alpendre-icones).
+"""Gera os temas de ícones do Alpendre OS: pastas, programas do sistema, lixeira, computador e documentos do Office
+(pacote alpendre-icones) e os ícones pequenos do menu do KDE (pacote alpendre-kde-tema).
 
 Uso: python3 -I arte/gerar-icones.py <repo alpendre-componentes>
 Só usa a biblioteca padrão do Python.
@@ -358,6 +359,52 @@ DOCUMENTOS_MS = {
  'apresentacao': _ox('presentation', 'presentation', 'slideshow', 'slide', 'template') + ['application-vnd.ms-powerpoint']
    + _ms('powerpoint', 'presentation', 'slideshow', 'slide', 'template', 'addin') + _wps('ppt', 'pptx', 'pot', 'potx'),
 }
+# ---- Ícones pequenos do menu do KDE, 24x24: (traço na cor do texto, detalhe na cor de destaque).
+# Vão no pacote alpendre-kde-tema, nos temas Alpendre e Alpendre Escuro, de onde todos os estilos herdam: no
+# Mint e no Pop!_OS, que não trocam a cor na hora, ficariam escuros em cima de um menu escuro.
+risco=lambda d:f'<path d="{d}"/>'
+anel=lambda x,y,r:f'<circle cx="{x}" cy="{y}" r="{r}"/>'
+ponto=lambda x,y,r=1.2:f'<circle cx="{x}" cy="{y}" r="{r}" fill="currentColor" stroke="none"/>'
+caixa=lambda x,y,w,h,r=2:f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"/>'
+MENU = {
+ 'help-about':(anel(12,12,9),risco('M9.500 9.500A2.600 2.600 0 1 1 12.800 12Q12 12.400 12 13.500')+ponto(12,16.800)),
+ 'applications-development':(risco('M8 7L3 12L8 17M16 7L21 12L16 17'),risco('M13.500 5L10.500 19')),
+ 'applications-education':(risco('M2.500 9L12 4.500L21.500 9L12 13.500ZM6.500 11.500V16.500Q12 20.500 17.500 16.500V11.500'),risco('M21.500 9V15')),
+ 'applications-office':(risco('M6 3H14L19 8V21H6Z'),risco('M9.500 12.500H15.500M9.500 16.500H15.500')),
+ 'applications-graphics':(risco('M12 3A9 9 0 1 0 12 21Q14 21 14 19.200Q14 16 17 16H18.500Q21 16 21 12.500A9 9 0 0 0 12 3Z'),ponto(8,9.500,1.400)+ponto(12.500,7.300,1.400)+ponto(16.500,10,1.400)+ponto(7.500,14,1.400)),
+ 'applications-internet':(anel(12,12,9),risco('M3.500 12H20.500M12 3Q7.500 7 7.500 12T12 21Q16.500 17 16.500 12T12 3')),
+ 'applications-multimedia':(caixa(3,5,18,14,2.5),risco('M10 9L15 12L10 15Z')),
+ 'applications-system':(caixa(4,4,16,16,2.5),risco('M8 9L11 12L8 15M13 15H16')),
+ 'applications-utilities':(risco('M4 9H20V19H4ZM8.500 9V5.500H15.500V9'),risco('M4 13.500H20M12 12V15.500')),
+ 'applications-games':(risco('M7.500 7H16.500Q21 7 21.500 14Q21.700 18 19 18Q17.500 18 15.500 15H8.500Q6.500 18 5 18Q2.300 18 2.500 14Q3 7 7.500 7Z'),risco('M8.500 9.500V12.500M7 11H10')+ponto(15.500,9.900)+ponto(17,12)),
+ 'applications-science':(risco('M9.500 3H14.500M10.500 3V9L5 18.500Q4 21 6.500 21H17.500Q20 21 19 18.500L13.500 9V3'),risco('M8 15.500H16')),
+ 'applications-network':(caixa(9,3,6,5,1.2)+caixa(3,16,6,5,1.2)+caixa(15,16,6,5,1.2),risco('M12 8V12M6 16V12H18V16')),
+ 'applications-other':(anel(12,12,9),ponto(8,12)+ponto(12,12)+ponto(16,12)),
+ 'applications-all':(caixa(4,4,6.5,6.5,1.5)+caixa(4,13.5,6.5,6.5,1.5)+caixa(13.5,13.5,6.5,6.5,1.5),caixa(13.5,4,6.5,6.5,1.5)),
+ 'bookmarks':(risco('M6.500 3.500H17.500V20.500L12 16L6.500 20.500Z'),risco('M10 8.500H14')),
+ 'compass':(anel(12,12,9),risco('M15.500 8.500L13.500 13.500L8.500 15.500L10.500 10.500Z')),
+ 'configure':(risco('M4 7H20M4 17H20'),'<circle cx="15" cy="7" r="2.600" fill="currentColor" stroke="none"/><circle cx="9" cy="17" r="2.600" fill="currentColor" stroke="none"/>'),
+ 'window-pin':(risco('M9 3.500H15L14.500 10L17.500 13.500H6.500L9.500 10Z'),risco('M12 13.500V20.500')),
+ 'kmenuedit':(risco('M4 6H20M4 12H11M4 18H9'),risco('M12.500 19.500L13 16.500L18.500 11L21 13.500L15.500 19Z')),
+ 'search':(anel(10.5,10.5,6.5),risco('M15.500 15.500L20.500 20.500')),
+ 'view-more':('',ponto(5,12,1.8)+ponto(12,12,1.8)+ponto(19,12,1.8)),
+ 'view-history':(anel(12,12,9),risco('M12 7V12L15.500 14')),
+ 'system-lock-screen':(caixa(5,10.5,14,10,2)+risco('M8 10.500V7.500A4 4 0 0 1 16 7.500V10.500'),ponto(12,15.500,1.6)),
+ 'system-log-out':(risco('M13 3.500H6V20.500H13'),risco('M10.500 12H20.500M17 8.500L20.500 12L17 15.500')),
+ 'system-reboot':(risco('M19.500 12A7.500 7.500 0 1 1 16.500 6'),risco('M17.500 2.500V6.800H13.200')),
+ 'system-shutdown':(risco('M7.500 6.500A8 8 0 1 0 16.500 6.500'),risco('M12 3V11.500')),
+ 'system-suspend':(risco('M19.500 14.500A8.500 8.500 0 1 1 10 4A7 7 0 0 0 19.500 14.500Z'),risco('M15 4.500H19L15 8.500H19')),
+ 'system-suspend-hibernate':(risco('M12 3V21M4.200 7.500L19.800 16.500M19.800 7.500L4.200 16.500'),risco('M9.500 4.500L12 7L14.500 4.500M9.500 19.500L12 17L14.500 19.500')),
+ 'system-switch-user':(anel(9,8,3.5)+risco('M3 19.500Q3 13.500 9 13.500Q12 13.500 13.500 15'),risco('M15 17.500H21M18.500 15L21 17.500L18.500 20')),
+ 'system-save-session':(risco('M4 4H16.500L20 7.500V20H4Z'),risco('M8 4V8.500H15V4M8 20V13.500H16V20')),
+}
+def icone_menu(n, escuro):
+    t, d = ('#eef1f4', '#5fb4f2') if escuro else ('#26313c', '#2f78b5')  # valem fora do KDE; no KDE, o KIconLoader troca o <style>
+    g = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><style id="current-color-scheme" type="text/css">'
+            f'.ColorScheme-Text{{color:{t}}}.ColorScheme-Accent{{color:{d}}}</style></defs>'
+            + ''.join(f'<g class="ColorScheme-{c}" {g}>{x}</g>' for c, x in zip(('Text', 'Accent'), MENU[n]) if x) + '</svg>\n')
+
 GRUPOS = {'places': 'Places', 'apps': 'Applications', 'mimetypes': 'MimeTypes'}
 PROGRAMAS = {
  'gerenciador': ['system-file-manager', 'org.kde.dolphin', 'dolphin', 'nemo', 'org.gnome.Nautilus', 'com.system76.CosmicFiles'],
@@ -384,7 +431,7 @@ def indice(estilo, escuro):
     nome = estilo.replace('-', ' ')
     l = ['[Icon Theme]', f'Name=Alpendre {nome}' + (' Escuro' if escuro else ''),
          f'Comment=Ícones do Alpendre OS, estilo {nome}' + (' (para temas escuros)' if escuro else ''),
-         f'Inherits={herda},Adwaita,hicolor', 'Example=folder', *(['FollowsColorScheme=true'] if estilo in PORTAS else []),
+         f'Inherits={herda},Adwaita,hicolor', 'Example=folder', 'FollowsColorScheme=true',
          'Directories=' + ','.join(f'{g}/{d}' for g in GRUPOS for d in TAMANHOS) + ',scalable/preferences']
     for g, d, simples in [(g, d, s) for g in GRUPOS for d, s in TAMANHOS.items()]:
         l += ['', f'[{g}/{d}]', f'Context={GRUPOS[g]}']
@@ -413,3 +460,8 @@ if __name__ == '__main__':
         os.makedirs(f'{t}-Escuro')
         for g in GRUPOS: os.symlink(f'../Alpendre-{estilo}/{g}', f'{t}-Escuro/{g}')
         with open(f'{t}-Escuro/index.theme', 'w') as f: f.write(indice(estilo, True))
+    for tema in ('Alpendre', 'AlpendreEscuro'):
+        t = os.path.join(sys.argv[1], f'packages/alpendre-kde-tema/raiz/usr/share/icons/{tema}/scalable/menu')
+        shutil.rmtree(t, ignore_errors=True); os.makedirs(t)
+        for n in MENU:
+            with open(f'{t}/{n}.svg', 'w') as f: f.write(icone_menu(n, tema == 'AlpendreEscuro'))

@@ -13,7 +13,7 @@ de lá (`packages/alpendre-os/artwork/...`, `config/...`). Servem de referência
 precisam ser apontados para `packages/alpendre-papeis-de-parede`, `packages/alpendre-plymouth` etc.
 Os papéis de parede prontos já estão em `packages/alpendre-papeis-de-parede`.
 
-`gerar-icones.py` desenha as pastas do Alpendre (Porta, Porta Suave, Telhado e Arco) direto no pacote `alpendre-icones`.
+`gerar-icones.py` desenha as pastas do Alpendre (Porta, Porta Suave, Telhado e Arco) direto no pacote `alpendre-icones` e os ícones pequenos do menu do KDE no `alpendre-kde-tema`.
 
 `gerar-ventoy.py` gera os temas do Ventoy do Alpendre (um por papel de parede); os ícones que faltam
 no distro-grub-themes ficam em `fontes/icones-ventoy/`. Instruções no cabeçalho do script.
