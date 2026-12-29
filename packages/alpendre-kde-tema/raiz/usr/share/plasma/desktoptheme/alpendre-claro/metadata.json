@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "KDE Visual Design Group e Alpendre OS" } ],
+        "Category": "",
+        "Description": "Painel e menus de vidro mais branco e fechado, para o tema claro; o resto vem do Breeze e segue o esquema de cores",
+        "EnabledByDefault": true,
+        "Id": "alpendre-claro",
+        "License": "LGPL",
+        "Name": "Alpendre Claro",
+        "Version": "2026.12.29",
+        "Website": "https://github.com/1tbps/alpendre-componentes"
+    },
+    "X-Plasma-API": "5.0"
+}
