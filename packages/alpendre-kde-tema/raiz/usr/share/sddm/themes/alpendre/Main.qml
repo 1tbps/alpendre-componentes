@@ -6,7 +6,9 @@
 
 // Alpendre OS: cópia do Main.qml do tema Breeze (Plasma 6.7.5) que usa AlpendreLogin no lugar
 // de Login. Sem lista de usuários (computador no domínio) e na tela "Outro...", mostra a foto
-// do usuário digitado; a do último que entrou já aparece. O resto é igual ao Breeze.
+// do usuário digitado; a do último que entrou já aparece. A imagem de fundo é procurada na pasta deste
+// tema, e um véu e sombras mantêm os textos e botões legíveis sobre imagens claras. O resto é
+// igual ao Breeze.
 
 import QtQuick
 import QtQuick.Layouts
@@ -35,6 +37,19 @@ Item {
 
     property string notificationMessage
 
+    // Alpendre OS: leitura sobre imagens claras. O Breeze desenha os botões a 85%, o que parece
+    // "desativado"; aqui o ativo fica inteiro e só o desativado fica apagado.
+    component BotaoAcao: ActionButton {
+        opacity: enabled ? 1 : 0.5
+    }
+    component Sombra: DropShadow {
+        radius: 8
+        samples: 17
+        spread: 0.3
+        verticalOffset: 1
+        color: Qt.rgba(0, 0, 0, 0.75)
+    }
+
     LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
@@ -53,7 +68,10 @@ Item {
                 x: geometry.x; y: geometry.y; width: geometry.width; height: geometry.height
                 sceneBackgroundType: config.type
                 sceneBackgroundColor: config.color
-                sceneBackgroundImage: config.background
+                // Alpendre OS: a imagem escolhida nas Configurações é copiada para a pasta deste tema e
+                // vem só com o nome; sem o caminho, o Background do Breeze a procura na pasta do
+                // Breeze, não acha, e a tela fica branca
+                sceneBackgroundImage: Qt.resolvedUrl(String(config.background).split("/").map(encodeURIComponent).join("/"))
             }
         }
     }
@@ -117,6 +135,20 @@ Item {
             clock: clock
         }
 
+        // Alpendre OS: véu escuro entre a imagem e a tela, só enquanto os campos aparecem
+        Rectangle {
+            visible: config.type === "image"
+            anchors.fill: parent
+            color: "black"
+            opacity: loginScreenRoot.uiVisible ? 0.2 : 0
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Kirigami.Units.veryLongDuration * 2
+                    easing.type: Easing.InOutQuad
+                }
+            }
+        }
+
         DropShadow {
             id: clockShadow
             anchors.fill: clock
@@ -139,6 +171,8 @@ Item {
         Clock {
             id: clock
             property Item shadow: clockShadow
+            layer.enabled: !root.softwareRendering
+            layer.effect: Sombra {}
             visible: y > 0 && config.showClock === "true"
             anchors.horizontalCenter: parent.horizontalCenter
             y: (userListComponent.userList.y + mainStack.y)/2 - height/2
@@ -147,6 +181,8 @@ Item {
 
         QQC2.StackView {
             id: mainStack
+            layer.enabled: !root.softwareRendering
+            layer.effect: Sombra {}
             anchors {
                 left: parent.left
                 right: parent.right
@@ -218,31 +254,31 @@ Item {
 
                 actionItemsVisible: !inputPanel.keyboardActive
                 actionItems: [
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-hibernate"
                         text: i18ndc("plasma-desktop-sddm-theme", "Suspend to disk", "Hibernate")
                         onClicked: sddm.hibernate()
                         enabled: sddm.canHibernate
                     },
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-suspend"
                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button Suspend to RAM", "Sleep")
                         onClicked: sddm.suspend()
                         enabled: sddm.canSuspend
                     },
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-reboot"
                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Restart")
                         onClicked: sddm.reboot()
                         enabled: sddm.canReboot
                     },
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-shutdown"
                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Shut Down")
                         onClicked: sddm.powerOff()
                         enabled: sddm.canPowerOff
                     },
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-user-prompt"
                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button For switching to a username and password prompt", "Other…")
                         onClicked: mainStack.push(userPromptComponent)
@@ -353,25 +389,25 @@ Item {
 
                 actionItemsVisible: !inputPanel.keyboardActive
                 actionItems: [
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-suspend"
                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button Suspend to RAM", "Sleep")
                         onClicked: sddm.suspend()
                         enabled: sddm.canSuspend
                     },
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-reboot"
                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Restart")
                         onClicked: sddm.reboot()
                         enabled: sddm.canReboot
                     },
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-shutdown"
                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Shut Down")
                         onClicked: sddm.powerOff()
                         enabled: sddm.canPowerOff
                     },
-                    ActionButton {
+                    BotaoAcao {
                         icon.name: "system-user-list"
                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "List Users")
                         onClicked: mainStack.pop()
@@ -430,6 +466,8 @@ Item {
         // Note for contributors: Keep this in sync with LockScreenUi.qml footer.
         RowLayout {
             id: footer
+            layer.enabled: !root.softwareRendering
+            layer.effect: Sombra {}
             anchors {
                 bottom: parent.bottom
                 left: parent.left
