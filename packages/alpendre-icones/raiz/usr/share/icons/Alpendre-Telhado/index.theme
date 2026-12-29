@@ -3,7 +3,7 @@ Name=Alpendre Telhado
 Comment=Ícones do Alpendre OS, estilo Telhado
 Inherits=Alpendre,Mint-Y-Blue,Cosmic,Pop,breeze,Adwaita,hicolor
 Example=folder
-Directories=places/16,places/22,places/24,places/scalable,apps/16,apps/22,apps/24,apps/scalable
+Directories=places/16,places/22,places/24,places/scalable,apps/16,apps/22,apps/24,apps/scalable,scalable/preferences
 
 [places/16]
 Context=Places
@@ -46,5 +46,12 @@ Type=Fixed
 Context=Applications
 Size=64
 MinSize=32
+MaxSize=512
+Type=Scalable
+
+[scalable/preferences]
+Context=Applications
+Size=32
+MinSize=8
 MaxSize=512
 Type=Scalable

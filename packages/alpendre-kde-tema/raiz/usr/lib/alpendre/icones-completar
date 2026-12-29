@@ -8,7 +8,7 @@ set -u
 for idx in /usr/share/icons/*/index.theme; do
   dir=${idx%/index.theme}; nome=${dir##*/}
   case "$nome" in
-    breeze|breeze-dark|hicolor|locolor|Adwaita|AdwaitaLegacy|default|gnome|Alpendre|AlpendreEscuro) continue ;;
+    breeze|breeze-dark|hicolor|locolor|Adwaita|AdwaitaLegacy|default|gnome|Alpendre|AlpendreEscuro|Alpendre-*) continue ;;
   esac
   grep -q '^\[Icon Theme\]' "$idx" || continue
   grep -q '^Directories=' "$idx" || continue          # só cursores: ignora
@@ -57,4 +57,30 @@ completar_alpendre() {  # completar_alpendre TEMA "TEMAS-DO-ELEMENTARY" BREEZE
 }
 completar_alpendre Alpendre "elementary-xfce" breeze
 completar_alpendre AlpendreEscuro "elementary-xfce-dark elementary-xfce" breeze-dark
+
+# Temas Alpendre Porta, Telhado e Arco (alpendre-icones): eles têm "preferences-system" (Configurações),
+# "utilities-terminal" (Konsole) e "folder". Pelo mesmo corte de nomes, "preferences-system-network" e
+# os outros derivados virariam a engrenagem. Cria em cada tema um link para o ícone exato que já valia
+# antes: o do tema Alpendre (acima), senão o do elementary, senão o do Breeze.
+completar_estilo() {  # completar_estilo TEMA TEMA-ALPENDRE "TEMAS-DO-ELEMENTARY" BREEZE
+  [ -f "/usr/share/icons/$1/index.theme" ] || return 0
+  dest=/usr/share/icons/$1/scalable/preferences
+  rm -rf "$dest"; mkdir -p "$dest"
+  n=0
+  for dir in "$2/scalable/preferences" $3 $4; do
+    n=$((n + 1))
+    [ -d "/usr/share/icons/$dir" ] || continue
+    find "/usr/share/icons/$dir" \( -name 'preferences-system-*' -o -name 'utilities-terminal-*' -o -name 'folder-new.*' \) \
+         \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
+  done \
+  | awk '{ ar = substr($0, length($1) + 2); k = split(ar, c, "/"); nome = c[k]; sub(/\.[^.]*$/, "", nome)
+           tam = c[k-1] + 0; nota = tam == 48 ? 1000 : tam == 32 ? 999 : tam   # 48, senão 32, senão o maior
+           if (!(nome in de) || (de[nome] == $1 && nota > no[nome])) { de[nome] = $1; no[nome] = nota; a[nome] = ar } }
+         END { for (nome in a) print nome, a[nome] }' \
+  | while read -r nome arq; do ln -sf "$arq" "$dest/$nome.${arq##*.}"; done
+}
+for e in Porta Telhado Arco; do
+  completar_estilo "Alpendre-$e" Alpendre "elementary-xfce" breeze
+  completar_estilo "Alpendre-$e-Escuro" AlpendreEscuro "elementary-xfce-dark elementary-xfce" breeze-dark
+done
 exit 0
