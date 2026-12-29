@@ -78,8 +78,8 @@ completar_alpendre() {  # completar_alpendre TEMA "TEMAS-DO-ELEMENTARY" BREEZE
            while ((i = match(b, /-[^-]*$/)) > 0) { b = substr(b, 1, i - 1); if (b in m) { print; break } } }' "$nomes" - \
   | ligar "$dest"
   rm -f "$nomes"
-  # O nome exato do Breeze ou a versão "-symbolic" dele venceriam o nosso desenho das Configurações.
-  for i in "$menu"/preferences-*.svg; do
+  # O nome exato do Breeze ou a versão "-symbolic" dele venceriam o nosso desenho (applications-all-symbolic...).
+  for i in "$menu"/*.svg; do
     i=${i##*/}; i=${i%.svg}; rm -f "$dest/$i.svg" "$dest/$i.png" "$dest/$i-symbolic.svg" "$dest/$i-symbolic.png"
   done
 }
