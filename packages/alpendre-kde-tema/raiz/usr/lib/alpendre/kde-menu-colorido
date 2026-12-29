@@ -45,12 +45,13 @@ for par in Alpendre:breeze AlpendreEscuro:breeze-dark; do
   done
 done
 
-# Breeze e Breeze Dark ficam fora da lista de temas de ícones das Configurações (o KDE também traz
-# uma cópia embutida, que o alpendre-sem-breeze não tira). A cópia do index.theme com Hidden=true vem
-# antes da original no XDG_DATA_DIRS do Plasma; os arquivos do pacote do Breeze não são alterados.
-for t in breeze breeze-dark; do
-  O=$B/$t/index.theme
+# Só os estilos do Alpendre (Porta, Porta Suave e Arco) aparecem na lista de temas de ícones das
+# Configurações. Os outros que precisam continuar instalados saem só da lista: o Breeze (o KDE também traz
+# uma cópia embutida, que o alpendre-sem-breeze não tira), o elementary (completa os nossos) e o Telhado
+# (vem no alpendre-icones, que também serve ao Mint e ao Pop). A cópia do index.theme com Hidden=true vem
+# antes da original no XDG_DATA_DIRS do Plasma; os arquivos dos pacotes não são alterados.
+for O in "$B"/breeze/index.theme "$B"/breeze-dark/index.theme /usr/share/icons/elementary-xfce*/index.theme /usr/share/icons/Alpendre-Telhado*/index.theme; do
   [ -f "$O" ] || continue
-  D=/usr/share/alpendre/kde-menu/icons/$t; mkdir -p "$D"
+  t=${O%/index.theme}; D=/usr/share/alpendre/kde-menu/icons/${t##*/}; mkdir -p "$D"
   sed -e '/^Hidden=/d' -e 's/^\[Icon Theme\]\r*$/&\nHidden=true/' "$O" > "$D/index.theme"
 done
