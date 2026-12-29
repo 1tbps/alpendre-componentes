@@ -26,6 +26,12 @@ S = {
  'area-de-trabalho': '<rect x="9" y="14" width="82" height="54" rx="8" fill="none" stroke="{c}" stroke-width="11"/><path d="M50 70V86M30 88H70" stroke="{c}" stroke-width="11" stroke-linecap="round"/>',
  'modelos': '<path d="M46 90H26V10H60L78 28V44" fill="none" stroke="{c}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M72 58V90M56 74H88" stroke="{c}" stroke-width="12" stroke-linecap="round"/>',
  'publico': '<circle cx="50" cy="28" r="18" fill="{c}"/><path d="M16 88C16 64 30 54 50 54C70 54 84 64 84 88Z" fill="{c}" stroke="{c}" stroke-width="8" stroke-linejoin="round"/>',
+ 'rede': '<circle cx="50" cy="50" r="40" fill="none" stroke="{c}" stroke-width="10"/><path d="M11 50H89M50 10Q28 30 28 50T50 90Q72 70 72 50T50 10" fill="none" stroke="{c}" stroke-width="8"/>',
+ 'recentes': '<circle cx="50" cy="50" r="40" fill="none" stroke="{c}" stroke-width="11"/><path d="M50 26V52L68 62" fill="none" stroke="{c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>',
+ 'nuvem': '<path d="M28 80A20 20 0 0 1 26 41A26 26 0 0 1 75 38A21 21 0 0 1 74 80Z" fill="{c}"/>',
+ 'favoritos': '<path d="M50 8L62 37L92 39L69 59L77 90L50 73L23 90L31 59L8 39L38 37Z" fill="{c}"/>',
+ 'jogos': '<path d="M30 28H70Q92 28 95 62Q96 82 83 82Q75 82 66 68H34Q25 82 17 82Q4 82 5 62Q8 28 30 28Z" fill="{c}"/>',
+ 'codigo': '<path d="M32 22L8 50L32 78M68 22L92 50L68 78" fill="none" stroke="{c}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>',
 }
 def simb(n, cx, cy, t, cor, extra=''):
     return f'<g transform="translate({cx-t/2} {cy-t/2}) scale({t/100})" {extra}>{S[n].format(c=cor)}</g>'
@@ -335,6 +341,12 @@ NOMES = {
  'musica': ['folder-music', 'folder-sound'], 'videos': ['folder-videos', 'folder-video'],
  'pessoal': ['user-home', 'folder-home'], 'area-de-trabalho': ['user-desktop', 'folder-desktop'],
  'modelos': ['folder-templates'], 'publico': ['folder-publicshare', 'folder-public'],
+ 'rede': ['folder-network', 'folder-remote'],
+ 'recentes': ['folder-open-recent', 'folder-recent'],
+ 'nuvem': ['folder-cloud', 'folder-nextcloud', 'folder-owncloud'],
+ 'favoritos': ['folder-favorites'],
+ 'jogos': ['folder-games'],
+ 'codigo': ['folder-development', 'folder-code'],
 }
 # "user-trash" e "computer" são nomes curtos: os derivados (computer-laptop, user-trash-symbolic...)
 # precisam dos links do icones-completar, como a engrenagem.
@@ -488,6 +500,71 @@ CONFIG = {
 }
 MENU.update(CONFIG)
 
+# ---- Botões e menus do Dolphin, do Konsole e dos outros programas do KDE, também em scalable/menu.
+DOC = risco('M6 3H14L19 8V21H6Z'); PASTA = risco('M3 19V5.500H9L11 8H21V19Z'); LUPA = anel(10.5,10.5,6.5)+risco('M15.500 15.500L20.500 20.500')
+DOLPHIN = {
+ 'go-previous': (risco('M14.500 5L7.500 12L14.500 19'),''),'go-next': (risco('M9.500 5L16.500 12L9.500 19'),''),
+ 'go-up': (risco('M5 14.500L12 7.500L19 14.500'),''),'go-down': (risco('M5 9.500L12 16.500L19 9.500'),''),
+ 'go-home': (risco('M3.500 11.500L12 4L20.500 11.500M6 9.500V20H18V9.500'),risco('M10 20V14H14V20')),
+ 'application-menu': (risco('M4 7H20M4 17H20'),risco('M4 12H20')),
+ 'view-list-icons': (caixa(4,4,6.5,6.5,1.5)+caixa(13.5,13.5,6.5,6.5,1.5)+caixa(4,13.5,6.5,6.5,1.5),caixa(13.5,4,6.5,6.5,1.5)),
+ 'view-list-details': (risco('M9 6H20M9 12H20M9 18H20'),ponto(4.8,6,1.4)+ponto(4.8,12,1.4)+ponto(4.8,18,1.4)),
+ 'view-list-tree': (risco('M5 4V18H11M5 10H11'),risco('M14 10H20M14 18H20M8 4H17')),
+ 'view-split-left-right': (caixa(3,4.5,18,15,2),risco('M12 4.500V19.500')),
+ 'view-sort': (risco('M4 6H13M4 12H10M4 18H7'),risco('M17 5V19M13.500 15.500L17 19L20.500 15.500')),
+ 'view-filter': (risco('M3.500 5H20.500L14 13V19.500L10 17V13Z'),''),
+ 'view-preview': (risco('M2.500 12Q12 1.500 21.500 12Q12 22.500 2.500 12Z'),anel(12,12,3)),
+ 'view-refresh': (risco('M19.500 12A7.500 7.500 0 1 1 16.500 6'),risco('M17.500 2.500V6.800H13.200')),
+ 'view-fullscreen': (risco('M4 9V4H9M20 15V20H15'),risco('M15 4H20V9M9 20H4V15')),
+ 'zoom-in': (LUPA,risco('M10.500 7.800V13.200M7.800 10.500H13.200')),'zoom-out': (LUPA,risco('M7.800 10.500H13.200')),
+ 'list-add': (risco('M12 4.500V19.500M4.500 12H19.500'),''),'list-remove': (risco('M4.500 12H19.500'),''),
+ 'document-new': (DOC,risco('M12.500 11V17M9.500 14H15.500')),
+ 'folder-new': (PASTA,risco('M12 10.500V16.500M9 13.500H15')),
+ 'document-open': (risco('M3 19V5.500H9L11 8H18.500V11'),risco('M3 19L6.500 11H21.500L18 19Z')),
+ 'document-edit': (risco('M4 20L5 15.500L16 4.500L19.500 8L8.500 19Z'),risco('M13.500 7L17 10.500')),
+ 'document-save': (risco('M4 4H16.500L20 7.500V20H4Z'),risco('M8 4V8.500H15V4M8 20V13.500H16V20')),
+ 'document-save-as': (risco('M12 20H4V4H16.500L20 7.500V10.500M8 4V8.500H15V4'),risco('M13.500 20.500L14.300 17.500L19 12.800L21.200 15L16.500 19.700Z')),
+ 'document-properties': (DOC,risco('M12.500 11.500V17')+ponto(12.5,8.700,1.1)),
+ 'document-open-recent': (risco('M11 21H6V3H14L19 8V10.500'),anel(16.5,16.5,4.2)+risco('M16.500 14.500V16.700H18')),
+ 'document-revert': (DOC,risco('M9.500 12.500H14A2.200 2.200 0 0 1 14 17H11M11.500 10.500L9.500 12.500L11.500 14.500')),
+ 'document-print': (risco('M7 9V3.500H17V9M7 17H4.500A1.500 1.500 0 0 1 3 15.500V10.500A1.500 1.500 0 0 1 4.500 9H19.500A1.500 1.500 0 0 1 21 10.500V15.500A1.500 1.500 0 0 1 19.500 17H17'),caixa(7,14,10,6.5,1)),
+ 'edit-copy': (caixa(8,8,12,13,2),risco('M5 16H4V3H15V5')),
+ 'edit-cut': (risco('M8 15.500L17 3.500M16 15.500L7 3.500'),anel(6.3,17.8,2.700)+anel(17.7,17.8,2.700)),
+ 'edit-paste': (risco('M9 5H5V21H19V5H15'),caixa(9,3,6,4,1)+risco('M9 12H15M9 16H15')),
+ 'edit-delete': (risco('M4.500 6.500H19.500M6.500 6.500L7.500 21H16.500L17.500 6.500M9 6.500V3.500H15V6.500'),risco('M10.300 10.500V17M13.700 10.500V17')),
+ 'edit-rename': (risco('M9 6H3V18H9M16 6H21V18H16'),risco('M12.500 3.500V20.500M10.500 3.500H14.500M10.500 20.500H14.500')),
+ 'edit-undo': (risco('M5 9H14.500A5 5 0 0 1 14.500 19H8'),risco('M8.500 5L4.500 9L8.500 13')),
+ 'edit-redo': (risco('M19 9H9.500A5 5 0 0 0 9.500 19H16'),risco('M15.500 5L19.500 9L15.500 13')),
+ 'edit-find': (anel(10.5,10.5,6.5),risco('M15.500 15.500L20.500 20.500')),
+ 'edit-clear': (risco('M9 5H21V19H9L2.500 12Z'),risco('M12 9L17.500 15M17.500 9L12 15')),
+ 'edit-select-all': (risco('M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16'),caixa(8,8,8,8,1)),
+ 'window-close': (risco('M6 6L18 18M18 6L6 18'),''),
+ 'window-new': (risco('M20 12V5.500H3V19.500H12M3 9.500H20'),risco('M17.500 15V21M14.500 18H20.500')),
+ 'tab-new': (risco('M2.500 19.500H21.500M5 19.500V7Q5 5 7 5H17Q19 5 19 7V19.500'),risco('M12 9V15M9 12H15')),
+ 'dialog-ok': (risco('M4.500 12.500L10 18L19.500 6.500'),''),
+ 'dialog-cancel': (anel(12,12,9),risco('M6 6L18 18')),
+ 'dialog-information': (anel(12,12,9),risco('M12 11.200V16.500')+ponto(12,7.800,1.2)),
+ 'help-contents': (anel(12,12,9)+anel(12,12,3.5),risco('M5.700 5.700L9.500 9.500M18.300 5.700L14.500 9.500M5.700 18.300L9.500 14.500M18.300 18.300L14.500 14.500')),
+ 'get-hot-new-stuff': (risco('M4 16V20.500H20V16'),risco('M12 3.500V15M7.500 10.500L12 15L16.500 10.500')),
+ 'tag-new': (risco('M3 4H11.500L20 12.500L12.500 20L3 11.500Z'),ponto(7.3,8.200,1.5)),
+ 'rating': ('', risco('M12 3.500L14.600 9L20.700 9.700L16.200 13.800L17.400 19.800L12 16.800L6.600 19.800L7.800 13.800L3.300 9.700L9.400 9Z').replace('/>', ' fill="currentColor"/>')), 'rating-unrated': (risco('M12 3.500L14.600 9L20.700 9.700L16.200 13.800L17.400 19.800L12 16.800L6.600 19.800L7.800 13.800L3.300 9.700L9.400 9Z'), ''),
+ 'drive-harddisk': (caixa(3,12.5,18,7.5,2)+risco('M3.300 13.500L6.500 5H17.500L20.700 13.500'),ponto(17,16.300,1.4)+risco('M7 16.300H11')),
+ 'media-optical': (anel(12,12,9),anel(12,12,2.500)),
+ 'media-eject': (risco('M12 5L20 14H4Z'),risco('M4 18.500H20')),
+ 'media-playback-start': (risco('M7 4.500L19 12L7 19.500Z'),''),'media-playback-pause': (risco('M8 5V19M16 5V19'),''),
+ 'bookmark-new': (risco('M14 3.500H6.500V20.500L12 16L17.500 20.500V11'),risco('M18 3V9M15 6H21')),
+ 'application-exit': (risco('M13 3.500H6V20.500H13'),risco('M10.500 12H20.500M17 8.500L20.500 12L17 15.500')),
+ 'dialog-scripts': (caixa(3,4.5,18,15,2),risco('M7 9.500L10 12L7 14.500M12.500 15H16.500')),  # "Abrir o terminal", no Dolphin
+}
+MENU.update(DOLPHIN)
+MENU_IGUAIS = {  # outros nomes do mesmo desenho
+ 'application-menu': ['open-menu', 'overflow-menu', 'overflow-menu-left'], 'dialog-ok': ['dialog-ok-apply'], 'dialog-cancel': ['process-stop'],
+ 'window-close': ['dialog-close', 'tab-close'], 'document-open': ['document-open-folder'], 'configure': ['settings-configure'],
+ 'edit-delete': ['trash-empty'], 'document-properties': ['documentinfo'], 'edit-clear': ['edit-clear-all', 'edit-clear-locationbar-ltr', 'edit-clear-locationbar-rtl'],
+ 'drive-harddisk': ['drive-harddisk-root'], 'tag-new': ['tag'],
+ 'go-previous': ['arrow-left'], 'go-next': ['arrow-right'], 'go-up': ['arrow-up'], 'go-down': ['arrow-down'],
+}
+
 GRUPOS = {'places': 'Places', 'apps': 'Applications', 'mimetypes': 'MimeTypes'}
 PROGRAMAS = {
  'gerenciador': ['system-file-manager', 'org.kde.dolphin', 'dolphin', 'nemo', 'org.gnome.Nautilus', 'com.system76.CosmicFiles'],
@@ -548,3 +625,4 @@ if __name__ == '__main__':
         shutil.rmtree(t, ignore_errors=True); os.makedirs(t)
         for n in MENU:
             with open(f'{t}/{n}.svg', 'w') as f: f.write(icone_menu(n, tema == 'AlpendreEscuro'))
+            for i in MENU_IGUAIS.get(n, ()): os.symlink(f'{n}.svg', f'{t}/{i}.svg')
