@@ -272,20 +272,33 @@ S.update({
  'planilha':'<path d="M10 14H90V86H10ZM10 40H90M40 14V86" fill="none" stroke="{c}" stroke-width="11" stroke-linejoin="round"/><path d="M40 63H90" stroke="{c}" stroke-width="9"/>',
  'apresentacao':'<path d="M45 20A35 35 0 1 0 80 55H45Z" fill="{c}"/><path d="M58 8A34 34 0 0 1 92 42H58Z" fill="{c}"/>',
 })
+S.update({'W':'<path d="M6 18L28 84L50 30L72 84L94 18" fill="none" stroke="{c}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>',
+ 'X':'<path d="M20 14L80 86M80 14L20 86" stroke="{c}" stroke-width="17" stroke-linecap="round"/>',
+ 'P':'<path d="M28 88V14H54A23 23 0 0 1 54 60H28" fill="none" stroke="{c}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>'})
+# Microsoft Office: letra do selo, claro, escuro e tom suave. Desenho nosso: lembra o Office sem copiar o logotipo.
+MS = {'texto': ('W', '#3f94e6', '#1d5cab', '#8fbcec'), 'planilha': ('X', '#36a868', '#17713c', '#8fd0aa'),
+      'apresentacao': ('P', '#f07f4a', '#c4431c', '#f6b596')}
 COR = {'texto': ('#4cabf0', '#2b7cc4'), 'planilha': ('#56c07c', '#2a8a52'), 'apresentacao': ('#f7a04f', '#d56a20')}
 PAPEL = {  # papel, contorno, dobra (no Arco, a dobra tem a cor do tipo) e contorno do selo
  'porta': ('#fffdf8', '#4a3018', '#a86f40', '#4a3018'), 'telhado': ('#fff6e4', '#8a5a32', '#cf6636', '#8a5a32'),
  'arco': ('#f4f9ff', '#7fa6cc', None, '#ffffff')}
-def documento(estilo, n, p):
-    """Folha clara com um selo na cor do tipo; pouco mais alta que a pasta, para não pesar ao lado dela."""
-    papel, lin, cor_dobra, lin_selo = PAPEL[estilo]; a, b = COR[n]; w = 12 if p else 7
+def documento(estilo, n, p, ms=False):
+    """Folha clara com um selo na cor do tipo; pouco mais alta que a pasta, para não pesar ao lado dela.
+    Nos arquivos do Microsoft Office (ms), o selo tem a letra e a folha, o conteúdo na cor do tipo."""
+    papel, lin, cor_dobra, lin_selo = PAPEL[estilo]; w = 12 if p else 7
+    simbolo, a, b, suave = MS[n] if ms else (n, *COR[n], None)
     s = f'<path d="M66 28H156L204 76V214Q204 228 190 228H66Q52 228 52 214V42Q52 28 66 28Z" fill="{papel}" stroke="{lin}" stroke-width="{w}" stroke-linejoin="round"/>'
     borda = f' stroke="{lin}" stroke-width="{w}" stroke-linejoin="round"' if cor_dobra else ''
     s += f'<path d="M156 28V66Q156 76 166 76H204Z" fill="{cor_dobra or b}"{borda}/>'
-    if not p: s += ''.join(f'<path d="M76 {y}H{x}" stroke="#b9c4cf" stroke-width="9" stroke-linecap="round"/>' for y, x in ((62, 134), (88, 180), (112, 180)))
-    q, y = (124, 116) if p else (100, 126)
-    s += f'<rect x="26" y="{y}" width="{q}" height="{q}" rx="20" fill="url(#k)" stroke="{lin_selo}" stroke-width="{9 if p else 7}"/>'
-    return svg(lg('k', a, b), s + simb(n, 26+q/2, y+q/2, q*.6, '#ffffff'))
+    def linhas(g, *ls): return ''.join(f'<path d="M{x0} {y}H{x}" stroke="{c}" stroke-width="{g}" stroke-linecap="round"/>' for x0, y, x, c in ls)
+    if p: pass  # nos tamanhos pequenos, só o selo
+    elif not ms: s += linhas(9, *((76, y, x, '#b9c4cf') for y, x in ((62, 134), (88, 180), (112, 180))))
+    elif n == 'texto': s += linhas(11, (76, 58, 132, b), (76, 84, 136, suave), (76, 108, 182, suave), *((150, y, 182, suave) for y in (134, 160, 186)))
+    elif n == 'planilha': s += f'<rect x="78" y="90" width="104" height="112" fill="#fff" stroke="{b}" stroke-width="6"/><path d="M78 90H182V114H78Z" fill="{b}"/><path d="M147 114V202M78 143H182M78 172H182" stroke="{b}" stroke-width="6"/>' + linhas(11, (76, 58, 132, suave))
+    else: s += f'<path d="M132 88A50 50 0 1 0 182 138H132Z" fill="{suave}"/><path d="M142 78A50 50 0 0 1 192 128H142Z" fill="{b}"/>'
+    x, y, q = ((20, 100, 140) if p else (22, 118, 108)) if ms else ((26, 116, 124) if p else (26, 126, 100))
+    s += f'<rect x="{x}" y="{y}" width="{q}" height="{q}" rx="{18 if ms else 20}" fill="url(#k)" stroke="{lin_selo}" stroke-width="{9 if p else 7}"/>'
+    return svg(lg('k', a, b), s + simb(simbolo, x+q/2, y+q/2, q*(.62 if ms else .6), '#ffffff'))
 
 # Nomes que os sistemas procuram; o primeiro é o arquivo, os outros viram links para ele.
 NOMES = {
@@ -306,15 +319,17 @@ def _od(b, *f): return [f'application-vnd.oasis.opendocument.{b}{x}' for x in ('
 def _lo(b): return [f'libreoffice-{o}{b}{x}' for o in ('', 'oasis-') for x in ('', '-template')]
 def _wps(*f): return [f'application-wps-office.{x}' for x in f]
 DOCUMENTOS = {
+ 'texto': _od('text', '-master') + _lo('text') + ['application-vnd.sun.xml.writer', 'application-vnd.sun.xml.writer.template', 'application-rtf', 'text-rtf'],
+ 'planilha': _od('spreadsheet') + _lo('spreadsheet') + ['application-vnd.sun.xml.calc', 'application-vnd.sun.xml.calc.template', 'text-csv', 'x-office-spreadsheet'],
+ 'apresentacao': _od('presentation') + _lo('presentation') + ['application-vnd.sun.xml.impress', 'application-vnd.sun.xml.impress.template', 'x-office-presentation'],
+}
+DOCUMENTOS_MS = {
  'texto': _ox('wordprocessing', 'document', 'template') + ['application-msword', 'application-msword-template', 'application-vnd.ms-word']
-   + _ms('word', 'document', 'template') + _od('text', '-master') + _lo('text') + _wps('doc', 'docx', 'dot', 'dotx')
-   + ['application-vnd.sun.xml.writer', 'application-vnd.sun.xml.writer.template', 'application-rtf', 'text-rtf'],
+   + _ms('word', 'document', 'template') + _wps('doc', 'docx', 'dot', 'dotx'),
  'planilha': _ox('spreadsheet', 'sheet', 'template') + ['application-vnd.ms-excel']
-   + _ms('excel', 'sheet', 'sheet.binary', 'template', 'addin') + _od('spreadsheet') + _lo('spreadsheet') + _wps('xls', 'xlsx', 'xlt', 'xltx')
-   + ['application-vnd.sun.xml.calc', 'application-vnd.sun.xml.calc.template', 'text-csv', 'x-office-spreadsheet'],
+   + _ms('excel', 'sheet', 'sheet.binary', 'template', 'addin') + _wps('xls', 'xlsx', 'xlt', 'xltx'),
  'apresentacao': _ox('presentation', 'presentation', 'slideshow', 'slide', 'template') + ['application-vnd.ms-powerpoint']
-   + _ms('powerpoint', 'presentation', 'slideshow', 'slide', 'template', 'addin') + _od('presentation') + _lo('presentation') + _wps('ppt', 'pptx', 'pot', 'potx')
-   + ['application-vnd.sun.xml.impress', 'application-vnd.sun.xml.impress.template', 'x-office-presentation'],
+   + _ms('powerpoint', 'presentation', 'slideshow', 'slide', 'template', 'addin') + _wps('ppt', 'pptx', 'pot', 'potx'),
 }
 GRUPOS = {'places': 'Places', 'apps': 'Applications', 'mimetypes': 'MimeTypes'}
 PROGRAMAS = {
@@ -326,13 +341,13 @@ PROGRAMAS = {
 DESENHOS = {
  porta: {'loja': porta_loja, 'terminal': porta_term, 'configuracoes': porta_conf,
   'lixeira': lambda p: porta_lixo(p, False), 'lixeira-cheia': lambda p: porta_lixo(p, True), 'computador': porta_pc,
-  'documento': lambda n, p: documento('porta', n, p)},
+  'documento': lambda n, p, ms: documento('porta', n, p, ms)},
  telhado: {'loja': telhado_loja, 'terminal': telhado_term, 'configuracoes': telhado_conf,
   'lixeira': lambda p: telhado_lixo(p, False), 'lixeira-cheia': lambda p: telhado_lixo(p, True), 'computador': telhado_pc,
-  'documento': lambda n, p: documento('telhado', n, p)},
+  'documento': lambda n, p, ms: documento('telhado', n, p, ms)},
  arco: {'loja': arco_loja, 'terminal': arco_term, 'configuracoes': arco_conf,
   'lixeira': lambda p: arco_lixo(p, False), 'lixeira-cheia': lambda p: arco_lixo(p, True), 'computador': arco_pc,
-  'documento': lambda n, p: documento('arco', n, p)},
+  'documento': lambda n, p, ms: documento('arco', n, p, ms)},
 }
 TAMANHOS = {'16': True, '22': True, '24': True, 'scalable': False}  # desenho simplificado?
 
@@ -359,7 +374,8 @@ if __name__ == '__main__':
         icones = [('places', nomes, lambda p, n=n: desenhar(n, p)) for n, nomes in NOMES.items()]
         icones += [('apps', nomes, DESENHOS[desenhar].get(n) or (lambda p: gerenciador(desenhar, p))) for n, nomes in PROGRAMAS.items()]
         icones += [('places', nomes, DESENHOS[desenhar][n]) for n, nomes in AREA.items()]
-        icones += [('mimetypes', nomes, lambda p, n=n: DESENHOS[desenhar]['documento'](n, p)) for n, nomes in DOCUMENTOS.items()]
+        icones += [('mimetypes', nomes, lambda p, n=n, ms=ms: DESENHOS[desenhar]['documento'](n, p, ms))
+                   for ms, grupo in ((False, DOCUMENTOS), (True, DOCUMENTOS_MS)) for n, nomes in grupo.items()]
         for d, simples in TAMANHOS.items():
             for g, (arquivo, *links), fazer in icones:
                 os.makedirs(f'{t}/{g}/{d}', exist_ok=True)
