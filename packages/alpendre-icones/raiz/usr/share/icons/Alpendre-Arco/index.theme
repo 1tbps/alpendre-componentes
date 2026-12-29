@@ -3,7 +3,7 @@ Name=Alpendre Arco
 Comment=Ícones do Alpendre OS, estilo Arco
 Inherits=Alpendre,Mint-Y-Blue,Cosmic,Pop,breeze,Adwaita,hicolor
 Example=folder
-Directories=places/16,places/22,places/24,places/scalable,apps/16,apps/22,apps/24,apps/scalable,scalable/preferences
+Directories=places/16,places/22,places/24,places/scalable,apps/16,apps/22,apps/24,apps/scalable,mimetypes/16,mimetypes/22,mimetypes/24,mimetypes/scalable,scalable/preferences
 
 [places/16]
 Context=Places
@@ -44,6 +44,28 @@ Type=Fixed
 
 [apps/scalable]
 Context=Applications
+Size=64
+MinSize=32
+MaxSize=512
+Type=Scalable
+
+[mimetypes/16]
+Context=MimeTypes
+Size=16
+Type=Fixed
+
+[mimetypes/22]
+Context=MimeTypes
+Size=22
+Type=Fixed
+
+[mimetypes/24]
+Context=MimeTypes
+Size=24
+Type=Fixed
+
+[mimetypes/scalable]
+Context=MimeTypes
 Size=64
 MinSize=32
 MaxSize=512

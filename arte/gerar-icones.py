@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera os temas de ícones do Alpendre OS: pastas, programas do sistema, lixeira e computador (pacote alpendre-icones).
+"""Gera os temas de ícones do Alpendre OS: pastas, programas do sistema, lixeira, computador e documentos do Office (pacote alpendre-icones).
 
 Uso: python3 -I arte/gerar-icones.py <repo alpendre-componentes>
 Só usa a biblioteca padrão do Python.
@@ -266,6 +266,48 @@ def arco_pc(p):
     b+=portinha(128,172,96,'url(#v)','',p)
     return svg(CEU+ESCU,b)
 
+# Documentos de escritório: texto, planilha e apresentação
+S.update({
+ 'texto':'<path d="M12 20H88M12 50H88M12 80H56" stroke="{c}" stroke-width="14" stroke-linecap="round"/>',
+ 'planilha':'<path d="M10 14H90V86H10ZM10 40H90M40 14V86" fill="none" stroke="{c}" stroke-width="11" stroke-linejoin="round"/><path d="M40 63H90" stroke="{c}" stroke-width="9"/>',
+ 'apresentacao':'<path d="M45 20A35 35 0 1 0 80 55H45Z" fill="{c}"/><path d="M58 8A34 34 0 0 1 92 42H58Z" fill="{c}"/>',
+})
+# tipo: claro, escuro, contorno, tábuas, brilho
+COR={'texto':('#4cabf0','#2b7cc4','#16324d','#1b5287','#9ad6ff'),
+     'planilha':('#56c07c','#2a8a52','#123d25','#1c6339','#b0f0c4'),
+     'apresentacao':('#f7a04f','#d56a20','#4d230b','#9a4712','#ffd9ae')}
+def folha(x0,y0,x1,y1,d,r): return f'M{x0+r} {y0}H{x1-d}L{x1} {y0+d}V{y1-r}Q{x1} {y1} {x1-r} {y1}H{x0+r}Q{x0} {y1} {x0} {y1-r}V{y0+r}Q{x0} {y0} {x0+r} {y0}Z'
+def linhas(ys,x0,x1,cor,w=7): return ''.join(f'<path d="M{x0} {y}H{b}" stroke="{cor}" stroke-width="{w}" stroke-linecap="round"/>' for y,b in zip(ys,(x1-50,x1-50,x1)))
+def porta_doc(n,p):
+    a,b_,c,t,h=COR[n]; w=13 if p else 9
+    s=f'<path d="{folha(40,14,216,242,52,14)}" fill="#fbfdff" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/><path d="M164 14V56Q164 66 174 66H216Z" fill="url(#m)" stroke="{ESC}" stroke-width="{w}" stroke-linejoin="round"/>'
+    if not p: s+=linhas((44,64),66,194,'#9fb4c8')
+    y=88 if p else 96
+    s+=f'<path d="M40 {y}H216V228Q216 242 202 242H54Q40 242 40 228Z" fill="url(#k)" stroke="{c}" stroke-width="{w}" stroke-linejoin="round"/>'
+    if not p:
+        s+=f'<path d="M84 101V237M128 101V237M172 101V237" stroke="{t}" stroke-width="5"/><path d="M52 112V214M94 108V136M182 108V150M204 150V214" stroke="{h}" stroke-width="5" stroke-linecap="round" opacity=".6"/>'
+    z=96 if p else 84; cy=165 if p else 169
+    return svg(MAD+lg('k',a,b_),s+contorno(n,128,cy,z,'#4a3210',7)+simb(n,128,cy,z,'#ffe08a'))
+def telhado_doc(n,p):
+    a,b_,c,t,h=COR[n]
+    s='<path d="M40 40H216V226Q216 242 200 242H56Q40 242 40 226Z" fill="url(#c)"/>'
+    s+=f'<path d="M40 214H216V226Q216 242 200 242H56Q40 242 40 226Z" fill="url(#k)"/>'
+    s+=f'<path d="M40 40H216V226Q216 242 200 242H56Q40 242 40 226Z" fill="none" stroke="#8a5a32" stroke-width="{10 if p else 5}"/>'
+    if not p: s+='<path d="M42 78H214V92H42Z" fill="#7a4a22" opacity=".22"/>'
+    if p: s+=telhas(24,232,18,72,4,p)
+    else: s+=telhas(24,232,48,82,8,p)+telhas(34,222,26,60,8,p)+f'<rect x="30" y="14" width="196" height="15" rx="7" fill="#c9602f" stroke="{VER}" stroke-width="3.5"/>'
+    return svg(TEL+CAL+lg('k',a,b_),s+simb(n,128,146 if p else 149,100 if p else 92,{'texto':'#1f5c96','planilha':'#217a45','apresentacao':'#c4561a'}[n]))
+def arco_doc(n,p):
+    a,b_,c,t,h=COR[n]
+    f=folha(40,14,216,242,54,20)
+    s=f'<clipPath id="f"><path d="{f}"/></clipPath><path d="{f}" fill="#eaf5ff"/>'
+    if not p: s+=f'<path d="{f}" fill="none" stroke="#a9c8e4" stroke-width="4"/>'
+    else: s+=f'<path d="{f}" fill="none" stroke="#8fb4d6" stroke-width="8"/>'
+    s+=f'<g clip-path="url(#f)"><path d="M40 242V168A88 88 0 0 1 216 168V242Z" fill="url(#k)"/></g>'
+    s+=f'<path d="M162 14L216 68H176Q162 68 162 54Z" fill="{b_}"/>'
+    if not p: s+=linhas((42,62),64,190,'#a9c8e4')
+    return svg(lg('k',a,b_),s+simb(n,128,170,88 if p else 78,'#ffffff'))
+
 # Nomes que os sistemas procuram; o primeiro é o arquivo, os outros viram links para ele.
 NOMES = {
  'pasta': ['folder', 'inode-directory'], 'documentos': ['folder-documents'],
@@ -277,6 +319,25 @@ NOMES = {
 # "user-trash" e "computer" são nomes curtos: os derivados (computer-laptop, user-trash-symbolic...)
 # precisam dos links do icones-completar, como a engrenagem.
 AREA = {'lixeira': ['user-trash'], 'lixeira-cheia': ['user-trash-full'], 'computador': ['computer']}
+# Tipos de arquivo do Microsoft Office, do LibreOffice e do WPS. O "x-office-document" fica de fora de
+# propósito: o Nemo e outros programas GTK o usam também para PDF, que viraria documento de texto.
+def _ms(b, *f): return [f'application-vnd.ms-{b}.{x}.{m}.12' for x in f for m in ('macroEnabled', 'macroenabled')]
+def _ox(b, *f): return [f'application-vnd.openxmlformats-officedocument.{b}ml.{x}' for x in f]
+def _od(b, *f): return [f'application-vnd.oasis.opendocument.{b}{x}' for x in ('', '-template', '-flat-xml') + f]
+def _lo(b): return [f'libreoffice-{o}{b}{x}' for o in ('', 'oasis-') for x in ('', '-template')]
+def _wps(*f): return [f'application-wps-office.{x}' for x in f]
+DOCUMENTOS = {
+ 'texto': _ox('wordprocessing', 'document', 'template') + ['application-msword', 'application-msword-template', 'application-vnd.ms-word']
+   + _ms('word', 'document', 'template') + _od('text', '-master') + _lo('text') + _wps('doc', 'docx', 'dot', 'dotx')
+   + ['application-vnd.sun.xml.writer', 'application-vnd.sun.xml.writer.template', 'application-rtf', 'text-rtf'],
+ 'planilha': _ox('spreadsheet', 'sheet', 'template') + ['application-vnd.ms-excel']
+   + _ms('excel', 'sheet', 'sheet.binary', 'template', 'addin') + _od('spreadsheet') + _lo('spreadsheet') + _wps('xls', 'xlsx', 'xlt', 'xltx')
+   + ['application-vnd.sun.xml.calc', 'application-vnd.sun.xml.calc.template', 'text-csv', 'x-office-spreadsheet'],
+ 'apresentacao': _ox('presentation', 'presentation', 'slideshow', 'slide', 'template') + ['application-vnd.ms-powerpoint']
+   + _ms('powerpoint', 'presentation', 'slideshow', 'slide', 'template', 'addin') + _od('presentation') + _lo('presentation') + _wps('ppt', 'pptx', 'pot', 'potx')
+   + ['application-vnd.sun.xml.impress', 'application-vnd.sun.xml.impress.template', 'x-office-presentation'],
+}
+GRUPOS = {'places': 'Places', 'apps': 'Applications', 'mimetypes': 'MimeTypes'}
 PROGRAMAS = {
  'gerenciador': ['system-file-manager', 'org.kde.dolphin', 'dolphin', 'nemo', 'org.gnome.Nautilus', 'com.system76.CosmicFiles'],
  'loja': ['plasmadiscover', 'org.kde.discover'],
@@ -285,11 +346,14 @@ PROGRAMAS = {
 }
 DESENHOS = {
  porta: {'loja': porta_loja, 'terminal': porta_term, 'configuracoes': porta_conf,
-  'lixeira': lambda p: porta_lixo(p, False), 'lixeira-cheia': lambda p: porta_lixo(p, True), 'computador': porta_pc},
+  'lixeira': lambda p: porta_lixo(p, False), 'lixeira-cheia': lambda p: porta_lixo(p, True), 'computador': porta_pc,
+  'documento': porta_doc},
  telhado: {'loja': telhado_loja, 'terminal': telhado_term, 'configuracoes': telhado_conf,
-  'lixeira': lambda p: telhado_lixo(p, False), 'lixeira-cheia': lambda p: telhado_lixo(p, True), 'computador': telhado_pc},
+  'lixeira': lambda p: telhado_lixo(p, False), 'lixeira-cheia': lambda p: telhado_lixo(p, True), 'computador': telhado_pc,
+  'documento': telhado_doc},
  arco: {'loja': arco_loja, 'terminal': arco_term, 'configuracoes': arco_conf,
-  'lixeira': lambda p: arco_lixo(p, False), 'lixeira-cheia': lambda p: arco_lixo(p, True), 'computador': arco_pc},
+  'lixeira': lambda p: arco_lixo(p, False), 'lixeira-cheia': lambda p: arco_lixo(p, True), 'computador': arco_pc,
+  'documento': arco_doc},
 }
 TAMANHOS = {'16': True, '22': True, '24': True, 'scalable': False}  # desenho simplificado?
 
@@ -299,9 +363,9 @@ def indice(estilo, escuro):
     l = ['[Icon Theme]', f'Name=Alpendre {estilo}' + (' Escuro' if escuro else ''),
          f'Comment=Ícones do Alpendre OS, estilo {estilo}' + (' (para temas escuros)' if escuro else ''),
          f'Inherits={herda},Adwaita,hicolor', 'Example=folder',
-         'Directories=' + ','.join(f'{g}/{d}' for g in ('places', 'apps') for d in TAMANHOS) + ',scalable/preferences']
-    for g, d, simples in [(g, d, s) for g in ('places', 'apps') for d, s in TAMANHOS.items()]:
-        l += ['', f'[{g}/{d}]', 'Context=' + ('Places' if g == 'places' else 'Applications')]
+         'Directories=' + ','.join(f'{g}/{d}' for g in GRUPOS for d in TAMANHOS) + ',scalable/preferences']
+    for g, d, simples in [(g, d, s) for g in GRUPOS for d, s in TAMANHOS.items()]:
+        l += ['', f'[{g}/{d}]', f'Context={GRUPOS[g]}']
         l += [f'Size={d}', 'Type=Fixed'] if simples else ['Size=64', 'MinSize=32', 'MaxSize=512', 'Type=Scalable']
     # Links criados no computador pelo icones-completar (alpendre-kde-tema): sem eles, o KDE corta
     # "preferences-system-network" para "preferences-system" e mostra a engrenagem no lugar.
@@ -316,6 +380,7 @@ if __name__ == '__main__':
         icones = [('places', nomes, lambda p, n=n: desenhar(n, p)) for n, nomes in NOMES.items()]
         icones += [('apps', nomes, DESENHOS[desenhar].get(n) or (lambda p: gerenciador(desenhar, p))) for n, nomes in PROGRAMAS.items()]
         icones += [('places', nomes, DESENHOS[desenhar][n]) for n, nomes in AREA.items()]
+        icones += [('mimetypes', nomes, lambda p, n=n: DESENHOS[desenhar]['documento'](n, p)) for n, nomes in DOCUMENTOS.items()]
         for d, simples in TAMANHOS.items():
             for g, (arquivo, *links), fazer in icones:
                 os.makedirs(f'{t}/{g}/{d}', exist_ok=True)
@@ -323,5 +388,5 @@ if __name__ == '__main__':
                 for i in links: os.symlink(f'{arquivo}.svg', f'{t}/{g}/{d}/{i}.svg')
         with open(f'{t}/index.theme', 'w') as f: f.write(indice(estilo, False))
         os.makedirs(f'{t}-Escuro')
-        for g in ('places', 'apps'): os.symlink(f'../Alpendre-{estilo}/{g}', f'{t}-Escuro/{g}')
+        for g in GRUPOS: os.symlink(f'../Alpendre-{estilo}/{g}', f'{t}-Escuro/{g}')
         with open(f'{t}-Escuro/index.theme', 'w') as f: f.write(indice(estilo, True))
