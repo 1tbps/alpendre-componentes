@@ -1,0 +1,17 @@
+# Alpendre OS: padrões do efeito de vidro (pacote alpendre-kwin-vidro). O que a pessoa escolher em
+# Configurações > Efeitos da área de trabalho vale mais do que isto.
+# Os dois desfoques não podem ficar ligados juntos: o comum sai e o Better Blur DX entra.
+[Plugins]
+blurEnabled=false
+better_blur_dxEnabled=true
+
+[Effect-better-blur-dx]
+BlurStrength=3
+NoiseStrength=0
+Saturation=125
+RefractionMode=0
+RefractionStrength=8
+# largura da faixa que curva: vezes 10, em pixels
+RefractionEdgeSize=2
+RefractionNormalPow=4
+RefractionRGBFringing=4
