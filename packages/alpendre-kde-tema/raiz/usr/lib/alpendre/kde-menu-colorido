@@ -20,10 +20,10 @@ done
 # do elementary). Alpendre (claro) recebe os do Breeze (traço escuro); Alpendre Escuro, os do Breeze
 # escuro (traço claro). O Plasma ainda recolore pela classe ColorScheme-Text.
 # Pastas copiadas: listadas também em Directories= dos index.theme de /usr/share/icons/Alpendre*.
-rm -rf /usr/share/alpendre/kde-menu/icons
 for par in Alpendre:breeze AlpendreEscuro:breeze-dark; do
   t=${par%%:*}; O=/usr/share/icons/${par#*:}
-  [ -d "$O" ] || continue
+  [ -d "$O" ] || continue  # sem o Breeze, fica a cópia que já existe
+  rm -rf "/usr/share/alpendre/kde-menu/icons/$t"
   for dir in status/16 status/22 status/24; do  # status: todos
     [ -d "$O/$dir" ] || continue
     D=/usr/share/alpendre/kde-menu/icons/$t/$dir; mkdir -p "$D"
