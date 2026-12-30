@@ -14,7 +14,7 @@ icon-theme='Alpendre-Porta'
 [org.gnome.desktop.interface]
 gtk-theme='Alpendre-Escuro'
 icon-theme='Alpendre-Porta'
-cursor-theme='Alpendre-Cursores-Porta-Clara'
+cursor-theme='Alpendre-Cursores-Sobrio-Escuro'
 color-scheme='prefer-dark'
 
 [org.x.apps.portal]

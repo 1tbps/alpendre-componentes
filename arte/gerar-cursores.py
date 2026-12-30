@@ -1,221 +1,184 @@
-#!/usr/bin/env python3
-"""Gera os cursores do Alpendre: 3 estilos (Porta, Telhado e Arco), cada um em 3 cores (Clara, Latão e Noite).
+"""Gera os cursores do Alpendre: Madeira, Tesouro, Sóbrio (Claro e Escuro) e Gelatina (em 8 cores). 12 temas, 27 formas.
 
 Uso (na raiz do alpendre-componentes):
-  python3 arte/gerar-cursores.py linux              refaz os temas em packages/alpendre-cursores
-  python3 arte/gerar-cursores.py windows <pasta>    esquemas .cur/.ani e instalar.inf, para Windows 10 e 11
-  python3 arte/gerar-cursores.py svg <pasta>        só os desenhos
+  python3 arte/gerar-cursores.py linux [estilo ...]             refaz os temas em packages/alpendre-cursores
+  python3 arte/gerar-cursores.py windows <pasta> [estilo ...]   esquemas .cur/.ani e instalar.inf, para Windows 10 e 11
+Sem estilo, faz todos. Exemplo de estilo: "Gelatina Azul".
 
-Precisa de python3-pil e, para transformar os desenhos em imagem, de node com playwright (Chromium).
-Os estilos combinam com os temas de pastas. Regra das cores: o cursor não pode sumir em cima das pastas
-do mesmo tema. O Telhado usa só duas cores, com as telhas riscadas no traço.
+Precisa de numpy, scipy, pillow e de node com playwright (Chromium).
+Cada forma vira um mapa de altura; o material (madeira, ouro com pedra, gelatina) é iluminado por cima.
+A mão é uma luva branca, com o punho no material do tema.
 """
-import base64
-import math
-import os
-import shutil
-import struct
-import subprocess
-import sys
-import tempfile
+import os, shutil, struct, subprocess, sys, tempfile
+from multiprocessing import Pool
+import numpy as np
 from PIL import Image, ImageChops
-
+from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as G
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICONES = f"{R}/packages/alpendre-cursores/raiz/usr/share/icons"
-
-# --- desenhos: grade de 64x64; "p" é a versão simplificada, para 24 pixels ---
-SETA = ('M11 7V49L21.500 39.500L29 56L37 52.500L29.500 36.500H43Z', 3)
-DUPLA = [('M16 32H48', 6), ('M18 20L6 32L18 44Z', 3), ('M46 20L58 32L46 44Z', 3)]
-def dedos(alt):
-    return [(f'M{x} {y}V42', 9) for x, y in zip((26, 35, 44, 52.5), alt)]
-PALMA = ('M22 38H56V44Q55 54 48 55H32Q27 54 22 46Z', 2)
-POLEGAR = ('M12.500 37L23 48', 9)
-
-# corpo: [(caminho, espessura)], ponto: onde o cursor clica
-C = {
- 'seta':         dict(corpo=[SETA], ponto=(10, 6)),
- 'mao':          dict(corpo=dedos((10, 26, 28, 31))+[POLEGAR, PALMA], punho=1, vincos=(30.5, 39.5, 48.5), ponto=(26, 6)),
- 'trabalhando':  dict(corpo=[SETA], giro=(49, 18, 9), ponto=(10, 6)),
- 'espera':       dict(corpo=[], giro=(32, 32, 19), ponto=(32, 32)),
- 'texto':        dict(corpo=[('M32 14V50', 4.5), ('M23 11Q30 11 32 15Q34 11 41 11', 4.5), ('M23 53Q30 53 32 49Q34 53 41 53', 4.5)], ponto=(32, 32), fino=1),
- 'mover':        dict(corpo=[('M32 14V50M14 32H50', 5), ('M25.500 13L32 6L38.500 13Z', 2.5), ('M25.500 51L32 58L38.500 51Z', 2.5), ('M13 25.500L6 32L13 38.500Z', 2.5), ('M51 25.500L58 32L51 38.500Z', 2.5)], pino=(32, 32), ponto=(32, 32)),
- 'agarrar':      dict(corpo=dedos((17, 12, 14, 20))+[('M11.500 33L23 47', 9), PALMA], punho=1, vincos=(30.5, 39.5, 48.5), ponto=(35, 32)),
- 'segurar':      dict(corpo=dedos((30, 27, 28, 31))+[('M17 42L24 47', 9), PALMA], punho=1, vincos=(30.5, 39.5, 48.5), ponto=(35, 36)),
- 'largura':      dict(corpo=DUPLA, ponto=(32, 32)),
- 'diagonal':     dict(corpo=DUPLA, gira=45, ponto=(32, 32)),
- 'precisao':     dict(corpo=[('M32 8V25M32 39V56M8 32H25M39 32H56', 4.5)], pino=(32, 32), ponto=(32, 32), fino=1),
- 'proibido':     dict(corpo=[], proibido=1, ponto=(32, 32)),
- 'ajuda':        dict(corpo=[SETA], ajuda=1, ponto=(10, 6)),
- 'altura':       dict(corpo=DUPLA, gira=90, ponto=(32, 32)),
- 'diagonal-2':   dict(corpo=DUPLA, gira=-45, ponto=(32, 32)),
- 'coluna':       dict(corpo=DUPLA+[('M32 12V52', 6)], ponto=(32, 32)),
- 'linha':        dict(corpo=DUPLA+[('M32 12V52', 6)], gira=90, ponto=(32, 32)),
- 'acima':        dict(corpo=[('M32 20V54', 9), ('M17 26L32 8L47 26Z', 3)], ponto=(32, 7)),
- 'caneta':       dict(corpo=[('M10 54L14 40L43 11L53 21L24 50Z', 3)], caneta=1, ponto=(9, 55)),
- 'texto-vertical': dict(corpo=[('M32 14V50', 4.5), ('M23 11Q30 11 32 15Q34 11 41 11', 4.5), ('M23 53Q30 53 32 49Q34 53 41 53', 4.5)], gira=90, ponto=(32, 32), fino=1),
- 'celula':       dict(corpo=[('M32 12V52M12 32H52', 8)], ponto=(32, 32)),
- 'copiar':       dict(corpo=[SETA], sinal=[('M50 9V27M41 18H59', 5)], ponto=(10, 6)),
- 'atalho':       dict(corpo=[SETA], sinal=[('M43 27Q43 15 53 15', 5), ('M51 8L59 15L51 22Z', 2)], ponto=(10, 6)),
- 'menu':         dict(corpo=[SETA], sinal=[('M42 9H58M42 18H58M42 27H58', 4.5)], ponto=(10, 6)),
- 'nao-soltar':   dict(corpo=[SETA], proibido=(49, 18, .5), ponto=(10, 6)),
- 'zoom-mais':    dict(corpo=[], lupa='M26 18V34M18 26H34', ponto=(26, 26)),
- 'zoom-menos':   dict(corpo=[], lupa='M18 26H34', ponto=(26, 26)),
+K = 8; N = 64*K          # desenho em 512x512, sobre uma grade de 64
+SETA=('M12 9V46L21 38.500L28.500 54.500L37.500 50.500L30.500 35L44 33Z',7)
+DUP=[('M18 32H46',7.5),('M18.500 22.500L9 32L18.500 41.500Z',6),('M45.500 22.500L55 32L45.500 41.500Z',6)]
+IB=[('M32 15V49',5.6),('M24 11.500Q30 11.500 32 15.500Q34 11.500 40 11.500',5.4),('M24 52.500Q30 52.500 32 48.500Q34 52.500 40 52.500',5.4)]
+AN=lambda x,y,r,w:(f'M{x-r} {y}A{r} {r} 0 1 1 {x+r} {y}A{r} {r} 0 1 1 {x-r} {y}',w)
+MAO=[('M24 41Q24 37 34 37Q46 37 47 43Q47 49 41 50H29Q24 48 24 41Z',9)]
+# camada: tipo (n material, r vermelho, g giro, w branco), partes (cada uma ganha volume separado) e extras
+def cam(tipo,*partes,**x): return dict(tipo=tipo,partes=partes,**x)
+PUNHO=cam('n',[('M26 57.200H44',7)]); S=cam('n',[SETA])
+def lupa(sinal): return [cam('w',[('M26 26V26.100',26)],risco=(sinal,4.6)),cam('n',[AN(26,26,15,6.5),('M39.500 39.500L52 52',9)])]
+# nome: (ponto de clique, camadas)
+F={
+ 'seta':((10,7),[S]),
+ 'mao':((26,6),[cam('w',[('M26 11.500V38',12)],[('M38 31V38',12)],[('M48 34V40',11)],[('M12.500 34.500Q16 41 24 45',11)],MAO,risco=('M32 40.500V46M39.500 41V46',1.5)),PUNHO]),
+ 'trabalhando':((10,7),[S,cam('g',[AN(50,16,7.5,5.4)],giro=(50,16,7.5))]),
+ 'espera':((32,32),[cam('g',[AN(32,32,18,10.5)],giro=(32,32,18))]),
+ 'texto':((32,32),[cam('n',IB)]),
+ 'texto-vertical':((32,32),[cam('n',IB,rot=90)]),
+ 'mover':((32,32),[cam('n',[('M32 16V48M16 32H48',6),('M25 14.500L32 8L39 14.500Z',5.5),('M25 49.500L32 56L39 49.500Z',5.5),('M14.500 25L8 32L14.500 39Z',5.5),('M49.500 25L56 32L49.500 39Z',5.5)])]),
+ 'agarrar':((35,32),[cam('w',[('M22 15.500L27 38',11.5)],[('M35.500 11.500V38',11.5)],[('M49 16.500L44.500 38',11.5)],[('M9.500 33.500Q14 41 24 45',11)],MAO,risco=('M29.500 39.500L30.500 45.500M35.800 39V45.500M42 39.500L41 45.500',1.5)),PUNHO]),
+ 'segurar':((35,36),[cam('w',[('M24.500 31.500V40',12)],[('M35.500 29.500V40',12)],[('M46.500 32V41',11.5)],MAO,[('M16 41.500Q20 45.500 28 45',10.5)],risco=('M36 40V45.500M42.500 40V45.500',1.5)),PUNHO]),
+ 'largura':((32,32),[cam('n',DUP)]),
+ 'altura':((32,32),[cam('n',DUP,rot=90)]),
+ 'diagonal':((32,32),[cam('n',DUP,rot=45)]),
+ 'diagonal-2':((32,32),[cam('n',DUP,rot=-45)]),
+ 'coluna':((32,32),[cam('n',DUP+[('M32 14V50',7.5)])]),
+ 'linha':((32,32),[cam('n',DUP+[('M32 14V50',7.5)],rot=90)]),
+ 'acima':((32,8),[cam('n',[('M32 24V53',9),('M20 26L32 11L44 26Z',6)])]),
+ 'caneta':((10.5,53.5),[cam('n',[('M23.500 40.500L47 17',12)]),cam('w',[('M11.500 52.500L16.500 38.500L25.500 47.500Z',3)],risco=('M11 53L13.500 50.500',4.5))]),
+ 'precisao':((32,32),[cam('n',[('M32 9V23M32 41V55M9 32H23M41 32H55M32 32V32.100',5.2)])]),
+ 'celula':((32,32),[cam('n',[('M32 14V50M14 32H50',9.5)])]),
+ 'proibido':((32,32),[cam('r',[AN(32,32,19,8.5),('M19 19L45 45',8.5)])]),
+ 'nao-soltar':((10,7),[S,cam('r',[AN(50,16,7.8,4.2),('M45 11L55 21',4.2)])]),
+ 'copiar':((10,7),[S,cam('n',[('M50 8.500V24.500M42 16.500H58',5.8)])]),
+ 'atalho':((10,7),[S,cam('n',[('M44 26Q44 15 52 15',5),('M51.500 9.500L57.500 15L51.500 20.500Z',4)])]),
+ 'menu':((10,7),[S,cam('n',[('M44 7.500H57M44 16H57M44 24.500H57',4.4)])]),
+ 'ajuda':((10,7),[S,cam('n',[('M44 13.500Q44.500 8 50.500 8Q57 8 57 14Q57 18.500 51 21V23.500',5.6),('M51 32V32.100',6.6)])]),
+ 'zoom-mais':((26,26),lupa('M26 19.500V32.500M19.500 26H32.500')),
+ 'zoom-menos':((26,26),lupa('M19.500 26H32.500')),
 }
-E = {
- 'porta':   dict(a='#5bb8f8', b='#2673bb', borda='#132c44', halo='#ffffff', punho=('#c98d58', '#80512c'), acento='#ffd766', acentob='#4a3210', o=3, h=1.5),
- 'telhado': dict(a='#fffaf0', b='#f3ddb6', borda='#8a351f', halo='#ffffff', punho=('#4aa0e6', '#2a72b5'), acento='#e07a4a', acentob='#8a351f', o=3, h=1.3),
- 'arco':    dict(a='#62bbf7', b='#2272ba', borda='#ffffff', halo='#123c63', punho=('#1d5e9d', '#174c80'), acento='#f6cf6a', acentob='#ffffff', o=3, h=1.1),
-}
-# cores dos detalhes de cada estilo
-for _e, _d in dict(
- porta=dict(tabua='#1b5287', luz='#b5e2ff', vinco='#132c44', fundo='#2f86cf', giro='#e0a93a', bola='#ffd766', bolab='#4a3210', macaneta='#ffd766', sinal='#ffd766', sinalb='#4a3210'),
- telhado=dict(telha='#d86f40', telhab='#8a351f', cauda='#3f97de', vinco='#8a351f', fundo='#fff3dc', giro='#d2622f', sinal='#3f97de', sinalb='#174c80'),
- arco=dict(luz='#ffffff', vinco='#174c80', fundo='#cfe6f8', giro='#2272ba', bola='#ffd766', bolab='#174c80', macaneta='#ffd766', sinal='#ffd766', sinalb='#174c80')).items():
-    E[_e].update(_d)
-# as 3 cores: só o que muda em relação à base do estilo
-CLARA = dict(a='#ffffff', b='#e3eaf1', halo='#ffffff', h=1.5)
-NOITE = dict(a='#33485e', b='#121d29', borda='#ffffff', halo='#0b131c', h=1.2, vinco='#ffffff')
-CORES = {
- 'clara': {
-  'porta':   dict(CLARA, tabua='#9fb2c4', luz='#ffffff', fundo='#ffffff'),
-  'telhado': dict(CLARA, borda='#123a63', telha='#3f97de', telhab='#123a63', cauda='#e07a4a', vinco='#123a63', punho=('#e07a4a', '#c4582c'), acento='#3f97de', acentob='#123a63', fundo='#ffffff', giro='#2f86cf'),
-  'arco':    dict(CLARA, borda='#174c80', vinco='#174c80', luz='#ffffff', acentob='#174c80', fundo='#ffffff'),
- },
- 'latao': {
-  'porta':   dict(a='#ffe08a', b='#e09a1c', borda='#3a2508', tabua='#a86a12', luz='#fff6d2', vinco='#3a2508', macaneta='#3f97de', bola='#3f97de', bolab='#3a2508', fundo='#fff0c2', giro='#e0a93a', acento='#3f97de', acentob='#3a2508', sinal='#5bb8f8', sinalb='#132c44'),
-  'telhado': dict(a='#ffdf80', b='#f0ac2c', borda='#4a2008', telha='#3f97de', telhab='#123a63', cauda='#3f97de', vinco='#4a2008', punho=('#4aa0e6', '#2a72b5'), acento='#3f97de', acentob='#4a2008', fundo='#fff0c2', giro='#e0951c'),
-  'arco':    dict(a='#ffdc78', b='#f2ab2e', borda='#ffffff', halo='#4a3210', vinco='#8a5a0c', macaneta='#174c80', bola='#174c80', acento='#174c80', fundo='#ffefc4', giro='#f0a830'),
- },
- 'noite': {
-  'porta':   dict(NOITE, tabua='#0a1219', luz='#8fa9c2', fundo='#33485e'),
-  'telhado': dict(NOITE, telha='#e07a4a', telhab='#121d29', cauda='#3f97de', punho=('#e07a4a', '#c4582c'), acento='#e07a4a', acentob='#ffffff', fundo='#33485e', giro='#f08a55'),
-  'arco':    dict(NOITE, fundo='#33485e', giro='#62bbf7', luz='#8fa9c2'),
- },
-}
-# Telhado com só duas cores, sem o barrado na cauda
-_T = dict(CLARA, cauda=None, fundo='#ffffff', acento='#ffffff')
-CORES['clara']['telhado'] = dict(_T, borda='#6b2413', vinco='#6b2413', telha='#ffffff', telhab='#b4532f', ponta='#f3ddd0', punho=('#ffffff', '#e3eaf1'), acentob='#6b2413', giro='#c9602f', sinal='#ffffff', sinalb='#6b2413')
-CORES['latao']['telhado'] = dict(CORES['latao']['telhado'], cauda=None, telha='#ffd163', telhab='#a8661a', ponta='#f7b93e', punho=('#ffdf80', '#f0ac2c'), acento='#ffdf80', sinal='#ffdf80', sinalb='#4a2008')
-CORES['noite']['telhado'] = dict(CORES['noite']['telhado'], cauda=None, telha='#33485e', telhab='#a9bccd', ponta='#4b6279', punho=('#33485e', '#121d29'), acento='#33485e', giro='#a9bccd', sinal='#33485e', sinalb='#ffffff')
-def tr(ps, cor, mais):
-    return ''.join(f'<path d="{d}" fill="{cor if "Z" in d else "none"}" stroke="{cor}" stroke-width="{w+mais}" stroke-linecap="round" stroke-linejoin="round"/>' for d, w in ps)
-def camadas(ps, e, cor, borda=None, o=None):
-    o = o or e['o']
-    return tr(ps, e['halo'], 2*(o+e['h'])) + tr(ps, borda or e['borda'], 2*o) + tr(ps, cor, 0)
-
-def cursor(nome, est, p, quadro=0, cor=None):
-    c, e = C[nome], dict(E[est])
-    if cor: e.update(CORES[cor][est])
-    if p: e['o'] += .5
-    o = 2.4 if c.get('fino') else e['o']
-    k = c['corpo']
-    defs = f'<linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="58"><stop offset="0" stop-color="{e["a"]}"/><stop offset="1" stop-color="{e["b"]}"/></linearGradient>'
-    defs += f'<linearGradient id="u" gradientUnits="userSpaceOnUse" x1="0" y1="52" x2="0" y2="61"><stop offset="0" stop-color="{e["punho"][0]}"/><stop offset="1" stop-color="{e["punho"][1]}"/></linearGradient>'
-    defs += f'<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">{tr(k, "#fff", 0)}</mask>'
-    b = ''
-    pun = [('M31 56.500H49', 5)] if c.get('punho') else []
-    if k:
-        todos = k + pun
-        b += tr(todos, e['halo'], 2*(o+e['h'])) + tr(todos, e['borda'], 2*o) + tr(k, 'url(#a)', 0)
-        d = ''
-        seta = k == [SETA]
-        if est == 'porta' and not p and not c.get('fino'):
-            if seta: d += '<path d="M20 8V60M30 8V60" stroke="'+e['tabua']+'" stroke-width="1.700"/><path d="M13.500 14V42M23.500 24V37" stroke="'+e['luz']+'" stroke-width="2" stroke-linecap="round" opacity=".8"/>'
-            elif pun: d += ''.join(f'<path d="M{x-2} {y}V{y+9}" stroke="{e["luz"]}" stroke-width="2" stroke-linecap="round" opacity=".8"/>' for x, y in [(26, 11)] if nome == 'mao')
-        if est == 'telhado' and seta:
-            # ponta de telha, corpo de parede clara e barrado azul na cauda
-            if p: d += '<path d="M0 0H64V22H0Z" fill="'+e.get('ponta', e['telha'])+'"/>'
-            else:
-                for y in (25, 17):
-                    for i in range(6):
-                        x = 6+i*6+(3 if y == 17 else 0)
-                        d += f'<path d="M{x} 0V{y-2}Q{x+3} {y+3} {x+6} {y-2}V0Z" fill="{e["telha"]}" stroke="{e["telhab"]}" stroke-width="1.300"/>'
-            if e['cauda']: d += '<path d="M18 53L46 40V64H18Z" fill="'+e['cauda']+'"/>'
-        if est == 'telhado' and not seta and not pun and not c.get('fino') and k[:3] == DUPLA or nome == 'mover' and est == 'telhado':
-            if not c.get('pino'): d += '<path d="M0 0H20V64H0ZM44 0H64V64H44Z" fill="'+e['telha']+'"/>'
-            else: d += '<path d="M0 0H15V64H0ZM49 0H64V64H49ZM0 0H64V15H0ZM0 49H64V64H0Z" fill="'+e['telha']+'"/>'
-        if est == 'arco' and seta and not p:
-            d += '<path d="M13 12V44" stroke="'+e['luz']+'" stroke-width="2" stroke-linecap="round" opacity=".45"/>'
-        b += f'<g mask="url(#m)">{d}</g>'
-        if pun:
-            b += tr(pun, 'url(#u)', 0)
-            v = ''.join(f'M{x} {34 if nome != "segurar" else 32}V43' for x in c['vincos'])
-            b += f'<path d="{v}" stroke="{e["vinco"]}" stroke-width="{2.6 if p else 2}" stroke-linecap="round"/>'
-            if est == 'porta': b += '<circle cx="40" cy="56.500" r="2" fill="#ffd766"/>'
-        if seta and est != 'telhado':
-            # maçaneta
-            b += f'<circle cx="21" cy="31" r="{4.2 if p else 3.6}" fill="{e["macaneta"]}" stroke="{e["bolab"]}" stroke-width="{1.8 if est == "porta" else 0}"/>'
-    if 'pino' in c:
-        x, y = c['pino']; r = 2 if c.get('fino') else 4.5
-        b += f'<circle cx="{x}" cy="{y}" r="{r}" fill="{e["acento"]}" stroke="{e["acentob"] if est != "arco" else "#174c80"}" stroke-width="1.600"/>'
-    if 'giro' in c:
-        x, y, r = c['giro']; g = r/19; w = 9*g+1
-        anel = [(f'M{x-r} {y}A{r} {r} 0 1 1 {x+r} {y}A{r} {r} 0 1 1 {x-r} {y}', w)]
-        ang = quadro*360/24-90
-        oo = 3*g+1
-        b += tr(anel, e['halo'], 2*(oo+e['h'])) + tr(anel, e['borda'], 2*oo)
-        P = lambda t, q=r: (x+q*math.cos(math.radians(t)), y+q*math.sin(math.radians(t)))
-        def arc(t0, t1):
-            (x0, y0), (x1, y1) = P(t0), P(t1)
-            return f'M{x0:.2f} {y0:.2f}A{r} {r} 0 {int(t1-t0 > 180)} 1 {x1:.2f} {y1:.2f}'
-        if est == 'porta':      # argola de latão com a bolinha girando
-            b += tr(anel, e['fundo'], 0) + tr([(arc(ang-130, ang), w)], e['giro'], 0)
-            bx, by = P(ang)
-            b += f'<circle cx="{bx:.2f}" cy="{by:.2f}" r="{7*g+1:.2f}" fill="{e["bola"]}" stroke="{e["bolab"]}" stroke-width="{2.5*g+.6:.2f}"/>'
-        elif est == 'telhado':  # roda de telhas acendendo uma a uma
-            b += tr(anel, e['fundo'], 0)
-            n = 8
-            for i in range(n):
-                t = ang-i*360/n
-                b += f'<path d="{arc(t-15, t+15)}" fill="none" stroke="{e["giro"]}" stroke-width="{w}" opacity="{max(.12, 1-i*.14):.2f}"/>'
-        else:                   # arco com a maçaneta na frente
-            b += tr(anel, e['fundo'], 0) + tr([(arc(ang-150, ang), w)], e['giro'], 0)
-            bx, by = P(ang)
-            b += f'<circle cx="{bx:.2f}" cy="{by:.2f}" r="{w*.36:.2f}" fill="{e["bola"]}"/>'
-    if c.get('proibido'):
-        s = [('M13 32A19 19 0 1 1 51 32A19 19 0 1 1 13 32', 7), ('M19 19L45 45', 7)]
-        sinal = camadas(s, e, '#e5483b', '#5a1510' if est != 'arco' else None)
-        if c['proibido'] != 1:
-            x, y, t = c['proibido']
-            sinal = f'<g transform="translate({x-32*t} {y-32*t}) scale({t})">{sinal}</g>'
-        b += sinal
-    if c.get('sinal'):
-        b += camadas(c['sinal'], e, e['sinal'], e['sinalb'], 2.4)
-    if c.get('caneta'):     # ponta e topo da caneta
-        b += f'<path d="M10 54L12 47L17 52Z" fill="{e["borda"]}"/><path d="M38 16L48 26" stroke="{e["borda"]}" stroke-width="2.4"/>'
-    if c.get('lupa'):
-        lente = [('M10 26A16 16 0 1 1 42 26A16 16 0 1 1 10 26', 5), ('M39 39L53 53', 8)]
-        b += camadas(lente, e, 'url(#a)') + '<circle cx="26" cy="26" r="11" fill="#fff" opacity=".85"/>'
-        b += f'<path d="{c["lupa"]}" stroke="{e["borda"]}" stroke-width="4.5" stroke-linecap="round"/>'
-    if c.get('ajuda'):
-        s = [('M43 14.500Q43.500 8 50 8Q57 8 57 14.500Q57 19 50.500 21.500V25', 4.5), ('M50.500 33V33.100', 5.5)]
-        b += camadas(s, e, e['sinal'], e['sinalb'], 2.4)
-    if c.get('gira'): b = f'<g transform="rotate({c["gira"]} 32 32)">{b}</g>'
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs>{defs}</defs>{b}</svg>\n'
-
-
+def mascaras():
+    """Desenha as partes em branco sobre preto, no Chromium. Devolve {forma: [(partes, risco)]}."""
+    svgs=[]
+    tr=lambda d,w:f'<path d="{d}" fill="{"#fff" if "Z" in d else "none"}" stroke="#fff" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
+    for _,cams in F.values():
+        for c in cams:
+            for p in list(c['partes'])+([[c['risco']]] if 'risco' in c else []):
+                svgs.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{N}" height="{N}" viewBox="0 0 64 64" style="display:block"><g transform="rotate({c.get("rot",0)} 32 32)">'+''.join(tr(*x) for x in p)+'</g></svg>')
+    with tempfile.TemporaryDirectory() as t:
+        open(f'{t}/m.html','w').write('<body style="margin:0;background:#000">'+''.join(svgs))
+        js="const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:%d,height:%d}});await p.goto('file://%s/m.html');for(let i=0;i<%d;i++){await p.evaluate(y=>scrollTo(0,y),i*%d);await p.screenshot({path:`%s/m${i}.png`})}await b.close()})()"%(N,N,t,len(svgs),N,t)
+        subprocess.run(['node','-e',js],check=True)
+        ms=iter([np.asarray(Image.open(f'{t}/m{i}.png').convert('L'))/255. for i in range(len(svgs))])
+    return {n:[([next(ms) for _ in c['partes']],next(ms) if 'risco' in c else None) for c in cams] for n,(_,cams) in F.items()}
+Y,X=np.mgrid[0:N,0:N]/K
+def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+def mix(a,b,t): return a+(np.asarray(b)-a)*t[...,None]
+def rgb(h): return np.array([int(h[i:i+2],16) for i in (1,3,5)])/255.
+def luz(h,L):
+    gy,gx=np.gradient(h,1/K); n=np.stack([-gx,-gy,np.ones_like(h)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True)
+    L=np.array(L,float); L/=np.linalg.norm(L); H=L+[0,0,1]; H/=np.linalg.norm(H)
+    return np.clip(n@L,0,1), np.clip(n@H,0,1)
+def rampa(t,cores):
+    t=np.clip(t,0,1)*(len(cores)-1); c=[rgb(x) for x in cores]
+    return np.stack([np.interp(t,range(len(c)),[q[i] for q in c]) for i in range(3)],-1)
+def cup(x,R): t=np.clip(x/R,0,1); return R*np.sqrt(1-(1-t)**2)
+VERM=['#5e0710','#a50f18','#dc2430','#ff5a55','#ffa79a']
+def madeira(d,tipo,p):
+    M=float(d.max()); h=G(cup(d,min(4.6,M)),K*.75)*.62
+    # veios próprios: linhas largas e macias, quase paralelas, com um nó
+    u=X*.9+Y*.42+2.0*np.sin(Y*.12+.5)+.9*np.sin(X*.15+Y*.1); u=u+5*np.exp(-((X-22)**2+((Y-30)*.6)**2)/60)
+    v1=.5+.5*np.sin(u*.98); v2=.5+.5*np.sin(u*2.6+1.3)
+    df,sp=luz(h,(-.45,-.7,1))
+    pal=['#f7bd84','#e69a5c','#cf7c44','#b46338'] if tipo!='r' else ['#ff8f7c','#ee5f50','#d2403a','#ab2c2e']
+    c=rampa((X*.3+Y*.7)/62,pal)*(1-.15*v1**3)[...,None]*(1-.05*v2)[...,None]
+    c=c*(.50+.66*df)[...,None]+(G(sp**22,K*.25)*.26)[...,None]*rgb('#fff0d8')
+    return c,'#7a4424' if tipo!='r' else '#7a1a1c'
+def tesouro(d,tipo,p):
+    M=float(d.max()); a=min(1.9 if p else 1.6,M*(.36 if p and M<3.6 else .5))   # tamanho pequeno: moldura fina, para a pedra aparecer
+    au=1-ss(a-.2,a+.2,d)
+    r=np.clip(d/a,0,1); h=G(np.where(d<a,np.sin(np.pi*r)*a*.42,0),K*.28)
+    df,sp=luz(h,(-.5,-.75,.95))
+    ouro=rampa(.10+.92*df,['#b87a22','#dba03a','#f4c65c','#ffe08e','#fff2c4'])+(G(sp**24,K*.15)*.22)[...,None]
+    pal=(['#075a58','#0b7a72','#149885','#4cc9b0'] if p and M<3.6 else ['#0c7a74','#12988a','#2bb8a2','#7fe0c8']) if tipo!='r' else ['#a31c2c','#c92f3a','#e6504f','#ff9a8c']
+    hp=G(cup(np.clip(d-a,0,99),max(M-a,1.2)),K*1.1)*.42; dg,sg=luz(hp,(-.4,-.75,.9))
+    g=rampa(.95-Y/64*.62-(1-dg)*.9+.05,pal)
+    g=g+(G(sg**30,K*.4)*.22)[...,None]; g=g*(1-.22*np.exp(-np.clip(d-a,0,99)/.8))[...,None]
+    return mix(g,ouro,au),'#8f5f18'
+CORES={'Verde':(['#0a4d0c','#15860f','#2fb514','#6fdc26','#b4f552'],'#07380a'),'Turquesa':(['#04494d','#078088','#12b3b5','#4be0d8','#b4fff2'],'#033437'),
+ 'Azul':(['#0b2a78','#1450bd','#2580ee','#62b2ff','#bfe4ff'],'#081e55'),'Roxo':(['#34106f','#5b22b0','#8644e2','#b483ff','#e2ccff'],'#260b52'),
+ 'Rosa':(['#7a0b4e','#bd1a7c','#ec3fa4','#ff85c8','#ffcdea'],'#560636'),'Vermelho':(VERM,'#4a0510'),
+ 'Laranja':(['#8a3a00','#dc6a00','#ff8300','#ff8608','#ffd394'],'#5a2600'),'Amarelo':(['#7d5200','#c48a04','#f2bd16','#ffdf52','#fff6b4'],'#5a3b00')}
+def gelatina(cor):
+    def f(d,tipo,p):
+        pal,bo=CORES['Vermelho' if tipo=='r' else cor]
+        M=float(d.max()); h=G(cup(d,max(M,2.)),K*(.8 if M<6 else 1.9))*.92
+        df,sp=luz(h,(.35,-.75,.8)); c=rampa(.10+.78*df**1.2,pal)
+        d2,_=luz(h,(-.5,.75,.45)); c=c+(np.clip(d2-.55,0,1)*.8)[...,None]*rgb(pal[4])
+        return mix(c,rgb('#ffffff'),G(ss(.950,.988,sp),K*.2)*.92),bo
+    return f
+def luva(ps,d):
+    """Luva branca macia: cada dedo é um volume, juntado com transição suave."""
+    hs=[G(cup(edt(p>.5)/K,min(6.,(edt(p>.5)/K).max())),K*.45) for p in ps]
+    h=np.log(sum(np.exp(1.5*x) for x in hs))/1.5; h=G(h,K*.3)*.72
+    df,sp=luz(h,(-.4,-.7,1.)); c=rampa(.02+1.02*df,['#66789a','#93a4bf','#cdd8e6','#f8fbff','#ffffff'])
+    return c
+def sobrio(corpo,borda):
+    """Cor lisa, só com um degradê leve de cima para baixo."""
+    def f(d,tipo,p):
+        pal={'r':['#c65550','#a63c3a'],'g':['#56606d','#343c47']}.get(tipo,corpo)   # o giro é sempre grafite, para aparecer
+        return rampa(Y/64,pal),borda
+    return f
+MAT={'Madeira':madeira,'Tesouro':tesouro,'Sóbrio Claro':sobrio(['#ffffff','#e9edf2'],'#343c47'),'Sóbrio Escuro':sobrio(['#56606d','#343c47'],'#ffffff'),**{'Gelatina '+c:gelatina(c) for c in CORES}}
+CONTORNO={'Madeira':'#5a2f14','Tesouro':'#6b430c','Sóbrio Claro':'#343c47','Sóbrio Escuro':'#343c47'}     # o da luva e o dos tamanhos pequenos
+def sobre(b,c,a): a=np.clip(a,0,1)[...,None]; return np.concatenate([c*a,a],-1)+b*(1-a)
+def tam(im,t): return im.resize((t,t),Image.BOX if N%t==0 else Image.LANCZOS).convert('RGBA')
+def base():
+    """O que não depende do material, calculado uma vez só."""
+    o={}
+    for n,L in mascaras().items():
+        P=[]
+        for c,(ps,risco) in zip(F[n][1],L):
+            u=np.maximum.reduce(ps); d=edt(u>.5)/K; P.append((c,risco,d,edt(u<=.5)/K,luva(ps,d) if c['tipo']=='w' else None))
+        o[n]=(P,np.minimum.reduce([p[3] for p in P]))
+    return o
+def desenhar(B,e,n,p):
+    """Quadros de um cursor. p: versão reforçada para 24 e 32 pixels."""
+    P,halo=B[n]; mat=MAT[e]; mao=P[0][0]['tipo']=='w'; liso=e.startswith('Sóbrio'); escuro=e=='Sóbrio Escuro' and n not in('mao','agarrar','segurar')
+    fio=e=='Tesouro'      # contorno de fora bem fino: a moldura de ouro já faz o papel dele
+    o=(2.6 if p else 1.9) if e=='Sóbrio Claro' else (1.5 if mao else 1.0) if fio and p else (1.15 if mao else .55) if fio else 2.0 if p else 1.7 if mao else 1.45 if e.startswith('Gel') else 1.25
+    bo0=CONTORNO.get(e) or mat(P[0][2],'n',p)[1]
+    b=sobre(np.zeros((N,N,4)),rgb('#1c222a' if escuro else '#ffffff'),(1-ss(o+(.5 if fio else .85),o+(1.0 if fio else 1.45),halo))*(.55 if escuro else .9 if p else .8))
+    quadros=[b]
+    for c,risco,d,fora,lv in P:
+        co,bo=(lv,bo0) if c['tipo']=='w' else mat(d,c['tipo'],p)
+        if escuro: bo='#ffffff'
+        elif (mao or p) and c['tipo']!='r': bo=bo0
+        if liso and c['tipo']=='w': co=co*.3+.7      # luva quase sem sombra
+        co=np.clip(co,0,1)
+        if risco is not None: co=mix(co,rgb(bo0),np.clip(risco,0,1)*.85)
+        cs=[co]
+        if 'giro' in c:
+            x,y,r=c['giro']; ang=np.degrees(np.arctan2(Y-y,X-x)); cs=[]
+            apag=mix(np.repeat(co.mean(-1,keepdims=True),3,-1),rgb('#ffffff'),np.full(d.shape,.55))
+            for q in range(QUADROS):
+                k=(1-ss(.1,1,((ang+90-q*360/QUADROS)%360)/360))*.72
+                if e=='Tesouro' and d.max()>3.5: k=k*ss(1.8,2.2,d)
+                cs.append(mix(co,apag,k))
+            quadros=quadros*QUADROS
+        ab=1-ss(o-.15,o+.15,fora); ac=np.clip(.5+(d-fora)*K/2,0,1)
+        quadros=[sobre(sobre(b,rgb(bo),ab),cs[i%len(cs)],ac) for i,b in enumerate(quadros)]
+    return [Image.fromarray((np.clip(b,0,1)*255+.5).astype('uint8'),'RGBa') for b in quadros]
+def imagens(B,e,n,tams):
+    """Lista de quadros, cada um {tamanho: imagem}."""
+    g=desenhar(B,e,n,False); m=desenhar(B,e,n,True)
+    return [{t:tam(m[q] if t<=32 else g[q],t) for t in tams} for q in range(len(g))]
+# --- formatos de arquivo e nomes ---
 QUADROS, PAUSA = 24, 50     # quadros por volta e milissegundos de cada um
-
-# --- Windows ---
-ROTULO = {'porta': 'Porta', 'telhado': 'Telhado', 'arco': 'Arco', 'clara': 'Clara', 'latao': 'Latão', 'noite': 'Noite'}
 # ordem que o Windows espera: (nome no registro, nosso desenho)
 PAPEIS = [('Arrow', 'seta'), ('Help', 'ajuda'), ('AppStarting', 'trabalhando'), ('Wait', 'espera'), ('Crosshair', 'precisao'),
           ('IBeam', 'texto'), ('NWPen', 'caneta'), ('No', 'proibido'), ('SizeNS', 'altura'), ('SizeWE', 'largura'),
           ('SizeNWSE', 'diagonal'), ('SizeNESW', 'diagonal-2'), ('SizeAll', 'mover'), ('UpArrow', 'acima'), ('Hand', 'mao')]
 TAM_PARADO, TAM_ANIMADO = (32, 48, 64, 96, 128), (32, 48, 64)
-
-def desenhar(itens, t, tmp):
-    """Desenha todos os itens no tamanho t, numa folha só, e devolve os recortes."""
-    col = 24
-    h = f'<style>*{{margin:0;padding:0}}body{{width:{col*t}px;font-size:0;line-height:0}}img{{width:{t}px;height:{t}px;float:left}}</style>'
-    h += ''.join(f'<img src="data:image/svg+xml;base64,{base64.b64encode(cursor(n, e, t <= 24, q, c).encode()).decode()}">' for e, c, n, q in itens)
-    pag, png = f'{tmp}/f{t}.html', f'{tmp}/f{t}.png'
-    open(pag, 'w').write(h)
-    js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:%d,height:%d}});"
-          "await p.goto('file://%s');await p.screenshot({path:'%s',omitBackground:true});await b.close()})()") % (col*t, -(-len(itens)//col)*t, pag, png)
-    subprocess.run(['node', '-e', js], check=True)
-    f = Image.open(png).convert('RGBA')
-    return [f.crop((i % col*t, i//col*t, i % col*t+t, i//col*t+t)) for i in range(len(itens))]
 
 def cur(imgs, ponto):
     """Arquivo .cur com uma imagem de 32 bits por tamanho."""
@@ -242,33 +205,6 @@ def ani(quadros):
     corpo = b'ACON'+bloco(b'anih', struct.pack('<9I', 36, n, n, 0, 0, 0, 0, 3, 1))
     return bloco(b'RIFF', corpo+bloco(b'LIST', b'fram'+b''.join(bloco(b'icon', q) for q in quadros)))
 
-def windows(saida):
-    os.makedirs(saida, exist_ok=True)
-    temas = [(e, c) for c in ('clara', 'latao', 'noite') for e in E]
-    itens = [(e, c, n, q) for e, c in temas for _, n in PAPEIS for q in range(QUADROS if 'giro' in C[n] else 1)]
-    fixos = [i for i in itens if 'giro' not in C[i[2]]]
-    img = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        for t in TAM_PARADO:
-            lista = itens if t in TAM_ANIMADO else fixos
-            for i, im in zip(lista, desenhar(lista, t, tmp)): img[i, t] = im
-    arquivos, esquemas = [], []
-    for e, c in temas:
-        nomes = []
-        for _, n in PAPEIS:
-            gira = 'giro' in C[n]
-            nome = f'alpendre-{e}-{c}-{n}.{"ani" if gira else "cur"}'
-            if gira: d = ani([cur([img[(e, c, n, q), t] for t in TAM_ANIMADO], C[n]['ponto']) for q in range(QUADROS)])
-            else: d = cur([img[(e, c, n, 0), t] for t in TAM_PARADO], C[n]['ponto'])
-            open(f'{saida}/{nome}', 'wb').write(d); nomes.append(nome)
-        arquivos += nomes
-        esquemas.append(f'HKCU,"Control Panel\\Cursors\\Schemes","Alpendre {ROTULO[e]} {ROTULO[c]}",0x00020000,"'+','.join(f'%10%\\Cursors\\Alpendre\\{x}' for x in nomes)+'"')
-    inf = ['; Cursores do Alpendre OS', '[Version]', 'Signature="$CHICAGO$"', '', '[DefaultInstall]', 'CopyFiles=Cursores', 'AddReg=Esquemas', '',
-           '[DestinationDirs]', 'Cursores=10,"Cursors\\Alpendre"', '', '[SourceDisksNames]', '1="Cursores do Alpendre"', '',
-           '[SourceDisksFiles]', *[f'{a}=1' for a in arquivos], '', '[Cursores]', *arquivos, '', '[Esquemas]', *esquemas, '']
-    open(f'{saida}/instalar.inf', 'wb').write('\r\n'.join(inf).encode('utf-16'))
-
-# --- Linux (formato Xcursor: KDE, COSMIC, Cinnamon e GNOME) ---
 TAMANHOS = (24, 32, 48, 64, 96)
 # nosso desenho: nomes que os programas procuram (o primeiro vira arquivo, os outros são atalhos)
 NOMES = {
@@ -316,34 +252,38 @@ def xcursor(quadros, ponto):
         tab += struct.pack('<3I', 0xfffd0002, t, pos); pos += len(d)
     return struct.pack('<4s3I', b'Xcur', 16, 0x10000, len(pedacos))+tab+b''.join(d for _, d in pedacos)
 
-def linux(saida):
-    assert set(NOMES) == set(C)
-    temas = [(e, c) for e in E for c in ('clara', 'latao', 'noite')]
-    itens = [(e, c, n, q) for e, c in temas for n in NOMES for q in range(QUADROS if 'giro' in C[n] else 1)]
-    img = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        for t in TAMANHOS:
-            for i, im in zip(itens, desenhar(itens, t, tmp)): img[i, t] = im
-    for e, c in temas:
-        nome = f'{ROTULO[e]} {ROTULO[c]}'
-        pasta = f'{saida}/Alpendre-Cursores-{e.capitalize()}-{c.capitalize()}'
-        shutil.rmtree(pasta, ignore_errors=True); os.makedirs(f'{pasta}/cursors')
-        open(f'{pasta}/index.theme', 'w').write(f'[Icon Theme]\nName=Alpendre {nome}\nComment=Cursores do Alpendre OS, estilo {ROTULO[e]}, cor {ROTULO[c]}\nInherits=Adwaita\n')
-        for n, nomes in NOMES.items():
-            primeiro, *outros = nomes.split()
-            quadros = [{t: img[(e, c, n, q), t] for t in TAMANHOS} for q in range(QUADROS if 'giro' in C[n] else 1)]
-            open(f'{pasta}/cursors/{primeiro}', 'wb').write(xcursor(quadros, C[n]['ponto']))
-            for o in outros: os.symlink(primeiro, f'{pasta}/cursors/{o}')
-
-def svg(saida):
-    for c in CORES:
-        for est in E:
-            q = f'{saida}/{c}/{est}'; os.makedirs(q, exist_ok=True)
-            for n in C:
-                for p in (0, 1):
-                    open(f'{q}/{n}{"-p" if p else ""}.svg', 'w').write(cursor(n, est, p, 0, c))
-
-if __name__ == '__main__':
-    if sys.argv[1:] == ['linux']: linux(ICONES)
-    elif len(sys.argv) == 3 and sys.argv[1] in ('windows', 'svg'): {'windows': windows, 'svg': svg}[sys.argv[1]](sys.argv[2])
+# --- temas ---
+def ascii(e): return e.replace(' ','-').replace('ó','o')     # nome de pasta e de arquivo, sem acento
+def pasta(e): return 'Alpendre-Cursores-'+ascii(e)
+def tema_linux(e):
+    if e not in ESCOLHA: return
+    d=f'{SAIDA}/{pasta(e)}'; shutil.rmtree(d,ignore_errors=True); os.makedirs(f'{d}/cursors')
+    open(f'{d}/index.theme','w').write(f'[Icon Theme]\nName=Alpendre {e}\nComment=Cursores do Alpendre OS, estilo {e}\nInherits=Adwaita\n')
+    for n in F:
+        primeiro,*outros=NOMES[n].split()
+        open(f'{d}/cursors/{primeiro}','wb').write(xcursor(imagens(B,e,n,TAMANHOS),F[n][0]))
+        for o in outros: os.symlink(primeiro,f'{d}/cursors/{o}')
+def tema_windows(e):
+    if e not in ESCOLHA: return [f'alpendre-{ascii(e).lower()}-{n}.{"ani" if any("giro" in c for c in F[n][1]) else "cur"}' for _,n in PAPEIS]
+    nomes=[]
+    for _,n in PAPEIS:
+        gira=any('giro' in c for c in F[n][1]); nome=f'alpendre-{ascii(e).lower()}-{n}.{"ani" if gira else "cur"}'
+        qs=[cur(list(q.values()),F[n][0]) for q in imagens(B,e,n,TAM_ANIMADO if gira else TAM_PARADO)]
+        open(f'{SAIDA}/{nome}','wb').write(ani(qs) if gira else qs[0]); nomes.append(nome)
+    return nomes
+def inf(temas):
+    arq=[a for t in temas for a in t]
+    esq=[f'HKCU,"Control Panel\\Cursors\\Schemes","Alpendre {e}",0x00020000,"'+','.join(f'%10%\\Cursors\\Alpendre\\{x}' for x in t)+'"' for e,t in zip(MAT,temas)]
+    L=['; Cursores do Alpendre OS com volume','[Version]','Signature="$CHICAGO$"','','[DefaultInstall]','CopyFiles=Cursores','AddReg=Esquemas','',
+       '[DestinationDirs]','Cursores=10,"Cursors\\Alpendre"','','[SourceDisksNames]','1="Cursores do Alpendre"','','[SourceDisksFiles]',*[f'{a}=1' for a in arq],'','[Cursores]',*arq,'','[Esquemas]',*esq,'']
+    open(f'{SAIDA}/instalar.inf','wb').write('\r\n'.join(L).encode('utf-16'))
+if __name__=='__main__':
+    a=sys.argv[1:]
+    if a[:1]==['linux']: SAIDA,ESCOLHA=ICONES,a[1:]
+    elif a[:1]==['windows'] and len(a)>1: SAIDA,ESCOLHA=a[1],a[2:]
     else: sys.exit(__doc__)
+    if set(ESCOLHA)-set(MAT): sys.exit('Estilos: '+', '.join(MAT))
+    ESCOLHA=ESCOLHA or list(MAT); os.makedirs(SAIDA,exist_ok=True)
+    assert set(F)==set(NOMES); B=base()
+    with Pool() as pool: r=pool.map(tema_linux if a[0]=='linux' else tema_windows,MAT,chunksize=1)
+    if a[0]=='windows': inf(r)

@@ -14,7 +14,7 @@ name=alpendre-claro
 Image=AlpendreBibliotecadia
 
 [kcminputrc][Mouse]
-cursorTheme=Alpendre-Cursores-Porta-Clara
+cursorTheme=Alpendre-Cursores-Sobrio-Claro
 
 [kwinrc][org.kde.kdecoration2]
 library=sierrabreezeenhanced

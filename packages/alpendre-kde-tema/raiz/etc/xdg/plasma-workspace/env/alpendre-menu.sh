@@ -18,4 +18,8 @@ sed -i '/^Theme=org\.kde\.breeze.*$/d' "$alpendre_kdd/ksplashrc" "$alpendre_kdd/
 if grep -qs '^org\.alpendre\.' "$alpendre_kdd/package" && [ -f /usr/share/kstyle/themes/alpendre-vidro.themerc ]; then
   sed -i 's/^widgetStyle=[Bb]reeze$/widgetStyle=Alpendre-Vidro/' "$alpendre_kdd/kdeglobals" 2>/dev/null || true
 fi
-unset alpendre_kdd
+# Até 30/12/2026 os cursores eram Porta, Telhado e Arco, que saíram do alpendre-cursores: quem usava um deles
+# passa para o Sóbrio do seu tema. Outros cursores não são tocados.
+alpendre_cur=Claro; grep -qsx org.alpendre.escuro.desktop "$alpendre_kdd/package" && alpendre_cur=Escuro
+sed -i -E "s/^cursorTheme=Alpendre-Cursores-(Porta|Telhado|Arco)-.*$/cursorTheme=Alpendre-Cursores-Sobrio-$alpendre_cur/" "$alpendre_kdd/kcminputrc" "$alpendre_kdd/../kcminputrc" 2>/dev/null || true
+unset alpendre_kdd alpendre_cur
