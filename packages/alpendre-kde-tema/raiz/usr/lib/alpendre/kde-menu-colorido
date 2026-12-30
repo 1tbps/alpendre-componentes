@@ -56,6 +56,16 @@ for O in "$B"/breeze/index.theme "$B"/breeze-dark/index.theme /usr/share/icons/e
   sed -e '/^Hidden=/d' -e 's/^\[Icon Theme\]\r*$/&\nHidden=true/' "$O" > "$D/index.theme"
 done
 
+# Cursores: só os do Alpendre na lista. O KDE procura os cursores direto em /usr/share/icons, sem olhar o
+# XDG_DATA_DIRS, então aqui a marca vai no index.theme do próprio tema (Breeze, Adwaita, Bibata...). Ele segue
+# instalado e funcionando. Se o pacote do tema for atualizado, o gatilho do dpkg marca de novo; o postrm desfaz.
+for O in /usr/share/icons/*/index.theme; do
+  t=${O%/index.theme}
+  case "${t##*/}" in Alpendre*|default) continue ;; esac
+  [ -d "$t/cursors" ] && ! grep -q '^Hidden=true' "$O" || continue
+  sed -i --follow-symlinks 's/^\[Icon Theme\]\r*$/&\n# Alpendre OS: fora da lista\nHidden=true/' "$O"
+done
+
 # Tema global e Configurações rápidas: só o Alpendre Claro e o Alpendre Escuro na lista. Os três Breeze vêm
 # dentro do próprio KDE, e o Breeze completa os nossos (tela de sair, por exemplo), então não dá para
 # desinstalar. O KDE só lista o metadata.json do tipo Plasma/LookAndFeel, mas abre o tema pelo nome sem olhar
