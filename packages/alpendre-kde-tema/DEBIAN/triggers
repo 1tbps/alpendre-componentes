@@ -2,3 +2,4 @@ interest-noawait /usr/share/desktop-directories
 interest-noawait /usr/share/applications
 interest-noawait /usr/share/icons
 interest-noawait /usr/share/alpendre/breeze-bandeja.tar.xz
+interest-noawait /usr/share/plasma/look-and-feel

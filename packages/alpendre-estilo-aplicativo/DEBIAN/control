@@ -1,0 +1,12 @@
+Package: alpendre-estilo-aplicativo
+Version: 2026.12.30
+Architecture: amd64
+Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
+Section: kde
+Priority: optional
+Homepage: https://github.com/1tbps/alpendre-componentes
+Description: estilo de aplicativo do Alpendre OS no KDE
+ Botões, abas, caixas de marcar e barras com o desenho do Alpendre, em
+ Configurações do sistema > Cores e temas > Estilo do aplicativo. Segue as
+ cores e a cor de destaque do KDE; o que não tem desenho próprio sai como no
+ Breeze.

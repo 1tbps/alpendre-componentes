@@ -5,7 +5,7 @@ LookAndFeelPackage=org.alpendre.claro.desktop
 # Temas claro e escuro das Configurações rápidas e do modo automático (dia/noite)
 DefaultLightLookAndFeel=org.alpendre.claro.desktop
 DefaultDarkLookAndFeel=org.alpendre.escuro.desktop
-widgetStyle=Breeze
+widgetStyle=Alpendre-Vidro
 # duplo clique para abrir arquivos e pastas, como no Windows
 SingleClick=false
 

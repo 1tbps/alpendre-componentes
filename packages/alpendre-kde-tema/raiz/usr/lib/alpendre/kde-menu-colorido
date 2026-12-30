@@ -55,3 +55,14 @@ for O in "$B"/breeze/index.theme "$B"/breeze-dark/index.theme /usr/share/icons/e
   t=${O%/index.theme}; D=/usr/share/alpendre/kde-menu/icons/${t##*/}; mkdir -p "$D"
   sed -e '/^Hidden=/d' -e 's/^\[Icon Theme\]\r*$/&\nHidden=true/' "$O" > "$D/index.theme"
 done
+
+# Tema global e Configurações rápidas: só o Alpendre Claro e o Alpendre Escuro na lista. Os três Breeze vêm
+# dentro do próprio KDE, e o Breeze completa os nossos (tela de sair, por exemplo), então não dá para
+# desinstalar. O KDE só lista o metadata.json do tipo Plasma/LookAndFeel, mas abre o tema pelo nome sem olhar
+# o tipo: com outro tipo ele some da lista e segue funcionando. O original fica no metadata.json.kde
+# (dpkg-divert do postinst); aqui a cópia é refeita quando o KDE atualiza.
+rm -rf /usr/share/alpendre/kde-menu/plasma  # jeito antigo, do pacote de teste de 29/12/2026
+for O in /usr/share/plasma/look-and-feel/org.kde.breeze*.desktop/metadata.json.kde; do
+  [ -f "$O" ] || continue
+  sed 's|"Plasma/LookAndFeel"|"Alpendre/ForaDaLista"|' "$O" > "${O%.kde}.novo" && mv -f "${O%.kde}.novo" "${O%.kde}"
+done

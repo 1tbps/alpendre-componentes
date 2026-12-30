@@ -1,5 +1,5 @@
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=Alpendre-Vidro
 
 [kdeglobals][General]
 ColorScheme=AlpendreEscuro
@@ -18,7 +18,7 @@ cursorTheme=Alpendre-Cursores-Porta-Clara
 
 [kwinrc][org.kde.kdecoration2]
 library=sierrabreezeenhanced
-theme=Sierra Breeze Enhanced
+theme=Alpendre
 
 [ksplashrc][KSplash]
-Theme=None
+Theme=org.alpendre.escuro.desktop

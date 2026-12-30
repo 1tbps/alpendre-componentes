@@ -1,0 +1,6 @@
+[Misc]
+Name=Alpendre Vidro
+Comment=Brilho e borda clara, para combinar com o painel de vidro
+
+[KDE]
+WidgetStyle=Alpendre-Vidro

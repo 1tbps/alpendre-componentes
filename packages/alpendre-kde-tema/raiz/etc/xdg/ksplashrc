@@ -1,6 +1,5 @@
-# Alpendre OS: sem tela de abertura depois da senha (decidido em 26/12/2026). A tela do computador
-# ligando, preta com o logo do fabricante, é outra: pacote alpendre-plymouth.
-# O [$i] trava o valor: sem ele, o tema global do KDE liga a tela de novo.
+# Alpendre OS: tela de apresentação depois da senha, igual à tela de inicialização (29/12/2026).
+# Dá para trocar por "Nenhum" em Configurações do sistema > Tela de apresentação.
 [KSplash]
-Engine[$i]=none
-Theme[$i]=None
+Engine=KSplashQML
+Theme=org.alpendre.escuro.desktop
