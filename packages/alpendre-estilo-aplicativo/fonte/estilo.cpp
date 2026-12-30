@@ -1,4 +1,5 @@
 #include "estilo.h"
+#include <QAbstractItemView>
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyleFactory>
@@ -7,8 +8,19 @@
 
 namespace
 {
-constexpr qreal RAIO = 8, RAIO_QUADRO = 12, RAIO_ABA = 14;
+using V = AlpendreEstilo::Visual;
+constexpr qreal RAIO_ABA = 14;
 constexpr int LARGURA_MAIS_MENOS = 26;
+constexpr int CHAVINHA = 32;  // largura da caixa de marcar do Arco
+constexpr int CAIXA_ARCO = CHAVINHA + 2;
+constexpr int FOLGA_ABA = 6;  // espaço entre a aba solta (Arco e Vidro) e o quadro
+
+qreal raioPeca(V v, const QRectF &r)
+{
+    const qreal meio = qMin(r.width(), r.height()) / 2;
+    return qMin(meio, v == V::Porta ? 8.0 : v == V::Arco ? 17.0 : 11.0);
+}
+qreal raioQuadro(V v) { return v == V::Porta ? 12 : v == V::Arco ? 18 : 14; }
 
 // Sem o Breeze, cair no Fusion: sem base definida o Qt pediria este mesmo estilo de novo, sem fim.
 QString base()
@@ -47,6 +59,11 @@ struct Tintas {
     QColor peca(qreal forca = 0.14) const
     {
         return misturar(janela, texto, forca + (apertado ? 0.14 : mouse ? 0.07 : 0));
+    }
+    // no tema claro o vidro é branco, e não cinza
+    QColor vidroVazio(qreal forca) const
+    {
+        return luz(janela) > 0.4 ? misturar(Qt::white, texto, apertado ? 0.18 : mouse ? 0.08 : 0.02) : peca(forca);
     }
     QColor acento() const
     {
@@ -115,28 +132,83 @@ void seta(QPainter *p, const QRect &r, const QColor &cor)
     p->drawPolyline(QPolygonF{c + QPointF(-4, -2), c + QPointF(0, 2), c + QPointF(4, -2)});
 }
 
-void campo(QPainter *p, const QStyleOption *o)
+// Vidro: tinta com um reflexo em cima, um clarão embaixo e a borda clara
+void vidro(QPainter *p, const QPainterPath &c, const QColor &tinta, const Tintas &t, bool colorido)
 {
-    const Tintas t(o);
-    Pincel x(p, t.ligado);
-    const QRectF r(o->rect);
-    p->setBrush(o->palette.color(QPalette::Base));
-    p->drawRoundedRect(r, RAIO, RAIO);
-    const bool foco = t.ligado && (o->state & QStyle::State_HasFocus);
-    contorno(p, r, RAIO, foco ? t.destaque : t.mouse ? misturar(t.linha(), t.destaque, 0.6) : t.linha(), foco ? 2 : 1);
+    const QRectF r = c.boundingRect();
+    const bool claro = luz(t.janela) > 0.4;
+    p->setPen(Qt::NoPen);
+    p->setBrush(tinta);
+    p->drawPath(c);
+    const auto branco = [](qreal a) { return QColor::fromRgbF(1, 1, 1, a); };
+    const qreal f = colorido ? 0.24 : claro ? 0.75 : 0.13;
+    QLinearGradient g(r.topLeft(), r.bottomLeft());
+    g.setColorAt(0, branco(f));
+    g.setColorAt(0.55, branco(0));
+    g.setColorAt(1, branco(f * 0.45));
+    p->setBrush(g);
+    p->drawPath(c);
+    QLinearGradient b(r.topLeft(), r.bottomLeft());
+    if (claro && !colorido) {
+        b.setColorAt(0, misturar(t.janela, t.texto, 0.16));
+        b.setColorAt(1, misturar(t.janela, t.texto, 0.34));
+    } else {
+        b.setColorAt(0, branco(colorido ? 0.6 : 0.42));
+        b.setColorAt(0.5, branco(0.16));
+        b.setColorAt(1, branco(0.2));
+    }
+    p->save();
+    p->setClipPath(c, Qt::IntersectClip);
+    p->setBrush(Qt::NoBrush);
+    p->setPen(QPen(QBrush(b), 2)); // metade cai fora do recorte: sobra 1 ponto
+    p->drawPath(c);
+    p->restore();
 }
 
-void botao(QPainter *p, const QStyleOption *o, bool cheio, bool plano)
+QPainterPath redondo(const QRectF &r, qreal raio)
+{
+    QPainterPath c;
+    c.addRoundedRect(r, raio, raio);
+    return c;
+}
+
+void campo(V v, QPainter *p, const QStyleOption *o)
 {
     const Tintas t(o);
     Pincel x(p, t.ligado);
     const QRectF r(o->rect);
+    const qreal raio = raioPeca(v, r);
+    p->setBrush(o->palette.color(QPalette::Base));
+    p->drawRoundedRect(r, raio, raio);
+    if (v == V::Vidro) { // sombra de dentro, como um rebaixo no vidro
+        QLinearGradient g(r.topLeft(), r.topLeft() + QPointF(0, 4));
+        g.setColorAt(0, QColor(0, 0, 0, 40));
+        g.setColorAt(1, QColor(0, 0, 0, 0));
+        p->setBrush(g);
+        p->drawRoundedRect(r, raio, raio);
+    }
+    const bool foco = t.ligado && (o->state & QStyle::State_HasFocus);
+    contorno(p, r, raio, foco ? t.destaque : t.mouse ? misturar(t.linha(), t.destaque, 0.6) : t.linha(), foco ? 2 : 1);
+}
+
+void botao(V v, QPainter *p, const QStyleOption *o, bool cheio, bool plano)
+{
+    const Tintas t(o);
+    Pincel x(p, t.ligado);
+    const QRectF r(o->rect);
+    const qreal raio = raioPeca(v, r);
     if (cheio || !plano || t.mouse || t.apertado) {
-        p->setBrush(cheio ? t.acento() : t.peca());
-        p->drawRoundedRect(r, RAIO, RAIO);
+        if (v == V::Vidro) {
+            vidro(p, redondo(r, raio), cheio ? t.acento() : t.vidroVazio(0.1), t, cheio);
+        } else {
+            p->setBrush(cheio ? t.acento() : t.peca(v == V::Arco ? 0.04 : 0.14));
+            p->drawRoundedRect(r, raio, raio);
+            if (v == V::Arco && !cheio)
+                contorno(p, r, raio, t.mouse ? misturar(t.linha(), t.destaque, 0.6) : t.linha(), 1.5);
+        }
     }
     if (focoTeclado(o))
-        contorno(p, r, RAIO, cheio ? sobre(t.destaque) : t.destaque, 2);
+        contorno(p, r, raio, cheio ? sobre(t.destaque) : t.destaque, 2);
 }
 
 bool botaoCheio(const QStyleOption *o)
@@ -147,19 +219,54 @@ bool botaoCheio(const QStyleOption *o)
     return b && (b->features & QStyleOptionButton::DefaultButton) && (o->state & QStyle::State_Enabled);
 }
 
-void marca(QPainter *p, const QStyleOption *o, bool redonda)
+void marca(V v, QPainter *p, const QStyleOption *o, bool redonda)
 {
     const Tintas t(o);
     Pincel x(p, t.ligado);
     const bool meio = o->state & QStyle::State_NoChange, sim = meio || (o->state & QStyle::State_On);
     const qreal l = qMin(18, qMin(o->rect.width(), o->rect.height()));
     const QRectF r = centro(o->rect, l, l);
-    p->setBrush(sim ? t.acento() : t.peca(0.32));
-    if (redonda)
-        p->drawEllipse(r);
-    else
-        p->drawPath(porta(r));
     const QColor tinta = sobre(t.destaque);
+
+    if (v == V::Arco && !redonda && o->rect.width() >= CHAVINHA) {
+        const QRectF k = centro(o->rect, CHAVINHA, l);
+        p->setBrush(sim ? t.acento() : t.peca(0.36));
+        p->drawRoundedRect(k, l / 2, l / 2);
+        const qreal d = l - 6;
+        const bool direita = (o->direction == Qt::RightToLeft) != bool(o->state & QStyle::State_On);
+        const qreal cx = meio ? k.center().x() : direita ? k.right() - 3 - d / 2 : k.left() + 3 + d / 2;
+        p->setBrush(sim ? tinta : QColor(Qt::white));
+        if (meio)
+            p->drawRoundedRect(QRectF(cx - 5, k.center().y() - 1.5, 10, 3), 1.5, 1.5);
+        else
+            p->drawEllipse(QPointF(cx, k.center().y()), d / 2, d / 2);
+        if (focoTeclado(o))
+            contorno(p, k.adjusted(-2, -2, 2, 2), l / 2 + 2, t.destaque, 1.5);
+        return;
+    }
+    if (v == V::Arco && redonda) {
+        p->setPen(QPen(sim ? t.acento() : misturar(t.janela, t.texto, t.mouse ? 0.7 : 0.5), 2));
+        p->setBrush(Qt::NoBrush);
+        p->drawEllipse(r.adjusted(1, 1, -1, -1));
+        if (sim) {
+            p->setPen(Qt::NoPen);
+            p->setBrush(t.acento());
+            p->drawEllipse(r.center(), l * 0.26, l * 0.26);
+        }
+        if (focoTeclado(o))
+            contorno(p, r.adjusted(-2, -2, 2, 2), l / 2 + 2, t.destaque, 1.5);
+        return;
+    }
+
+    const qreal canto = redonda ? l / 2 : v == V::Arco ? l * 0.36 : 5;
+    const QPainterPath corpo = v == V::Porta && !redonda ? porta(r) : redondo(r, canto);
+    if (v == V::Vidro) {
+        vidro(p, corpo, sim ? t.acento() : t.vidroVazio(0.16), t, sim);
+        p->setPen(Qt::NoPen);
+    } else {
+        p->setBrush(sim ? t.acento() : t.peca(0.32));
+        p->drawPath(corpo);
+    }
     if (sim && redonda) {
         p->setBrush(tinta);
         p->drawEllipse(r.center(), l * 0.2, l * 0.2);
@@ -177,41 +284,60 @@ void marca(QPainter *p, const QStyleOption *o, bool redonda)
 }
 }
 
-AlpendreEstilo::AlpendreEstilo() : QProxyStyle(base()) { }
+AlpendreEstilo::AlpendreEstilo(Visual visual) : QProxyStyle(base()), v(visual) { }
+
+// No Arco e no Vidro a aba é uma peça solta: sobra um espaço entre ela e o quadro
+QRect AlpendreEstilo::abaSolta(const QStyleOptionTab *a) const
+{
+    if (v == Visual::Porta)
+        return a->rect;
+    switch (a->shape) {
+    case QTabBar::RoundedNorth:
+    case QTabBar::TriangularNorth:
+        return a->rect.adjusted(0, 0, 0, -FOLGA_ABA);
+    case QTabBar::RoundedSouth:
+    case QTabBar::TriangularSouth:
+        return a->rect.adjusted(0, FOLGA_ABA, 0, 0);
+    default:
+        return a->rect;
+    }
+}
 
 void AlpendreEstilo::drawPrimitive(PrimitiveElement e, const QStyleOption *o, QPainter *p, const QWidget *w) const
 {
     switch (e) {
     case PE_PanelButtonCommand: {
         const auto *b = qstyleoption_cast<const QStyleOptionButton *>(o);
-        botao(p, o, botaoCheio(o), b && (b->features & QStyleOptionButton::Flat));
+        botao(v, p, o, botaoCheio(o), b && (b->features & QStyleOptionButton::Flat));
         return;
     }
     case PE_FrameDefaultButton:
         return;
     case PE_IndicatorCheckBox:
     case PE_IndicatorItemViewItemCheck:
-        marca(p, o, false);
+        marca(v, p, o, false);
         return;
     case PE_IndicatorRadioButton:
-        marca(p, o, true);
+        marca(v, p, o, true);
         return;
     case PE_PanelLineEdit:
         // sem moldura é a caixa de texto de dentro de outra peça (número, lista)
         if (const auto *f = qstyleoption_cast<const QStyleOptionFrame *>(o); f && f->lineWidth > 0) {
-            campo(p, o);
+            campo(v, p, o);
             return;
         }
         break;
     case PE_FrameLineEdit:
-        campo(p, o);
+        campo(v, p, o);
         return;
     case PE_FrameTabWidget:
     case PE_FrameGroupBox: {
         const Tintas t(o);
         Pincel x(p, true);
         p->setBrush(misturar(t.janela, luz(t.janela) > 0.4 ? QColor(Qt::white) : t.texto, luz(t.janela) > 0.4 ? 0.66 : 0.04));
-        p->drawRoundedRect(QRectF(o->rect), RAIO_QUADRO, RAIO_QUADRO);
+        p->drawRoundedRect(QRectF(o->rect), raioQuadro(v), raioQuadro(v));
+        if (v == Visual::Vidro)
+            contorno(p, QRectF(o->rect), raioQuadro(v), misturar(t.janela, t.texto, 0.2), 1);
         return;
     }
     default:
@@ -226,7 +352,18 @@ void AlpendreEstilo::drawControl(ControlElement e, const QStyleOption *o, QPaint
     case CE_PushButtonBevel:
         if (const auto *b = qstyleoption_cast<const QStyleOptionButton *>(o)) {
             // a seta do menu sai junto com o texto, no Breeze
-            botao(p, o, botaoCheio(o), b->features & QStyleOptionButton::Flat);
+            botao(v, p, o, botaoCheio(o), b->features & QStyleOptionButton::Flat);
+            return;
+        }
+        break;
+    case CE_CheckBox:
+        // o Breeze calcularia o lugar da caixa sem contar a largura da chavinha
+        if (const auto *b = qstyleoption_cast<const QStyleOptionButton *>(o); b && v == Visual::Arco) {
+            QStyleOptionButton c(*b);
+            c.rect = subElementRect(SE_CheckBoxIndicator, o, w);
+            drawPrimitive(PE_IndicatorCheckBox, &c, p, w);
+            c.rect = subElementRect(SE_CheckBoxContents, o, w);
+            proxy()->drawControl(CE_CheckBoxLabel, &c, p, w);
             return;
         }
         break;
@@ -257,6 +394,35 @@ void AlpendreEstilo::drawControl(ControlElement e, const QStyleOption *o, QPaint
         if (const auto *a = qstyleoption_cast<const QStyleOptionTab *>(o)) {
             const Tintas t(o);
             const bool escolhida = o->state & State_Selected;
+            if (v != Visual::Porta) {
+                const QRectF r(abaSolta(a));
+                Pincel x(p, t.ligado);
+                if (v == Visual::Vidro) {
+                    const QPainterPath c = redondo(r.adjusted(2, 1, -2, -1), raioPeca(v, r));
+                    if (escolhida)
+                        vidro(p, c, t.destaque, t, true);
+                    else if (t.mouse)
+                        vidro(p, c, t.peca(0.04), t, false);
+                    return;
+                }
+                // Arco: trilho comum às abas, com a escolhida por cima
+                const bool dePe = a->shape == QTabBar::RoundedWest || a->shape == QTabBar::RoundedEast
+                    || a->shape == QTabBar::TriangularWest || a->shape == QTabBar::TriangularEast;
+                const qreal g = raioPeca(v, r);
+                const bool so = a->position == QStyleOptionTab::OnlyOneTab;
+                bool ini = so || a->position == QStyleOptionTab::Beginning, fim = so || a->position == QStyleOptionTab::End;
+                if (!dePe && a->direction == Qt::RightToLeft)
+                    std::swap(ini, fim);
+                p->setBrush(misturar(t.janela, t.texto, 0.12));
+                p->drawPath(dePe ? forma(r, ini ? g : 0, ini ? g : 0, fim ? g : 0, fim ? g : 0)
+                                 : forma(r, ini ? g : 0, fim ? g : 0, fim ? g : 0, ini ? g : 0));
+                if (escolhida || t.mouse) {
+                    const QRectF q = r.adjusted(3, 3, -3, -3);
+                    p->setBrush(escolhida ? t.destaque : misturar(t.janela, t.texto, 0.22));
+                    p->drawRoundedRect(q, raioPeca(v, q), raioPeca(v, q));
+                }
+                return;
+            }
             if (!escolhida && !t.mouse)
                 return;
             Pincel x(p, t.ligado);
@@ -283,11 +449,13 @@ void AlpendreEstilo::drawControl(ControlElement e, const QStyleOption *o, QPaint
         }
         break;
     case CE_TabBarTabLabel:
-        if (const auto *a = qstyleoption_cast<const QStyleOptionTab *>(o); a && (o->state & State_Selected)) {
-            QStyleOptionTab c(*a);
-            const QColor tinta = sobre(Tintas(o).destaque);
-            c.palette.setColor(QPalette::WindowText, tinta);
-            c.palette.setColor(QPalette::ButtonText, tinta);
+        if (const auto *a = qstyleoption_cast<const QStyleOptionTab *>(o)) {
+            QStyleOptionTab c(*a); // a posição do texto vem do subElementRect
+            if (o->state & State_Selected) {
+                const QColor tinta = sobre(Tintas(o).destaque);
+                c.palette.setColor(QPalette::WindowText, tinta);
+                c.palette.setColor(QPalette::ButtonText, tinta);
+            }
             QProxyStyle::drawControl(e, &c, p, w);
             return;
         }
@@ -314,6 +482,10 @@ void AlpendreEstilo::drawControl(ControlElement e, const QStyleOption *o, QPaint
                 }
             }
             Pincel x(p, t.ligado);
+            if (v == Visual::Vidro && e == CE_ProgressBarContents) {
+                vidro(p, redondo(r, grossura / 2), t.destaque, t, true);
+                return;
+            }
             p->setBrush(e == CE_ProgressBarContents ? t.destaque : misturar(t.janela, t.texto, 0.16));
             p->drawRoundedRect(r, grossura / 2, grossura / 2);
             return;
@@ -331,11 +503,11 @@ void AlpendreEstilo::drawComplexControl(ComplexControl cc, const QStyleOptionCom
     case CC_ComboBox:
         if (const auto *c = qstyleoption_cast<const QStyleOptionComboBox *>(o)) {
             if (c->editable && c->frame)
-                campo(p, o);
+                campo(v, p, o);
             else if (!c->editable) {
                 QStyleOption b(*o);
                 b.state &= ~State_On; // lista aberta não é botão ligado
-                botao(p, &b, false, !c->frame);
+                botao(v, p, &b, false, !c->frame);
             }
             Pincel x(p, o->state & State_Enabled);
             seta(p, proxy()->subControlRect(cc, o, SC_ComboBoxArrow, w), o->palette.color(QPalette::WindowText));
@@ -346,7 +518,7 @@ void AlpendreEstilo::drawComplexControl(ComplexControl cc, const QStyleOptionCom
         if (const auto *s = qstyleoption_cast<const QStyleOptionSpinBox *>(o)) {
             const Tintas t(o);
             if (s->frame)
-                campo(p, o);
+                campo(v, p, o);
             if (s->buttonSymbols == QAbstractSpinBox::NoButtons)
                 return;
             for (const auto sc : {SC_SpinBoxDown, SC_SpinBoxUp}) {
@@ -400,11 +572,43 @@ void AlpendreEstilo::drawComplexControl(ComplexControl cc, const QStyleOptionCom
             }
             if (o->subControls & SC_SliderHandle) {
                 const bool nele = o->activeSubControls & SC_SliderHandle;
+                p->setOpacity(1); // desativado: o trilho não pode aparecer através do puxador
+                const bool mexe = nele && t.mouse;
+                const QColor apagado = misturar(t.janela, t.texto, 0.35);
+                if (v == Visual::Arco) {
+                    const QRectF r = centro(puxador, 18, 18);
+                    p->setBrush(t.ligado ? (mexe ? misturar(t.janela, t.destaque, 0.35) : t.janela) : t.janela);
+                    p->setPen(QPen(t.ligado ? t.destaque : apagado, 4));
+                    p->drawEllipse(r.adjusted(2, 2, -2, -2));
+                    if (focoTeclado(o))
+                        contorno(p, r.adjusted(-1, -1, 1, 1), 10, t.texto, 1.5);
+                    return;
+                }
+                if (v == Visual::Vidro) {
+                    QRectF r = deitado ? centro(puxador, 24, 17) : centro(puxador, 17, 24);
+                    if (r.left() < o->rect.left())
+                        r.moveLeft(o->rect.left());
+                    if (r.right() > o->rect.right() + 1)
+                        r.moveRight(o->rect.right() + 1);
+                    if (r.top() < o->rect.top())
+                        r.moveTop(o->rect.top());
+                    if (r.bottom() > o->rect.bottom() + 1)
+                        r.moveBottom(o->rect.bottom() + 1);
+                    QLinearGradient g(r.topLeft(), r.bottomLeft());
+                    const QColor alto = t.ligado ? QColor(Qt::white) : apagado;
+                    g.setColorAt(0, alto);
+                    g.setColorAt(1, misturar(alto, mexe ? t.destaque : QColor(0x90, 0x98, 0xa0), 0.35));
+                    p->setBrush(g);
+                    p->setPen(QPen(misturar(t.janela, t.texto, 0.35), 1));
+                    p->drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 8, 8);
+                    if (focoTeclado(o))
+                        contorno(p, r, 8.5, t.destaque, 2);
+                    return;
+                }
                 const QRectF r = centro(puxador, 14, 19);
-                p->setOpacity(1); // desativado: o trilho não pode aparecer através da porta
                 p->setBrush(QColor(0, 0, 0, 50));
                 p->drawPath(porta(r.translated(0, 1)));
-                p->setBrush(!t.ligado ? misturar(t.janela, t.texto, 0.35) : nele && t.mouse ? misturar(Qt::white, t.destaque, 0.18) : QColor(Qt::white));
+                p->setBrush(!t.ligado ? apagado : mexe ? misturar(Qt::white, t.destaque, 0.18) : QColor(Qt::white));
                 p->setPen(QPen(misturar(t.janela, t.texto, 0.3), 1));
                 p->drawPath(porta(r));
                 p->setPen(Qt::NoPen);
@@ -436,12 +640,19 @@ void AlpendreEstilo::drawComplexControl(ComplexControl cc, const QStyleOptionCom
             const Tintas t(o);
             {
                 Pincel x(p, t.ligado);
+                const QRectF r(o->rect);
+                const qreal raio = raioPeca(v, r);
                 if (ligada || t.mouse || t.apertado || !solta) {
-                    p->setBrush(ligada ? misturar(t.janela, t.destaque, 0.45) : t.peca(solta ? 0.08 : 0.14));
-                    p->drawRoundedRect(QRectF(o->rect), RAIO, RAIO);
+                    const QColor tinta = ligada ? misturar(t.janela, t.destaque, 0.45) : t.peca(solta ? 0.08 : 0.14);
+                    if (v == Visual::Vidro) {
+                        vidro(p, redondo(r, raio), tinta, t, false);
+                    } else {
+                        p->setBrush(tinta);
+                        p->drawRoundedRect(r, raio, raio);
+                    }
                 }
                 if (focoTeclado(o))
-                    contorno(p, QRectF(o->rect), RAIO, t.destaque, 2);
+                    contorno(p, r, raio, t.destaque, 2);
             }
             // o fundo já saiu: o Breeze desenha só o ícone, o texto e a seta
             QStyleOptionToolButton c(*b);
@@ -471,8 +682,8 @@ QRect AlpendreEstilo::subControlRect(ComplexControl cc, const QStyleOptionComple
             else if (sc == SC_SpinBoxDown)
                 q = QRect(fim - 2 * l, r.top(), l, r.height());
             else if (sc == SC_SpinBoxEditField) {
-                const int m = s->frame ? 6 : 0, v = s->frame ? 3 : 0;
-                q = QRect(r.left() + m, r.top() + v, r.width() - m - 2 * l - 3, r.height() - 2 * v);
+                const int m = !s->frame ? 0 : v == Visual::Arco ? 12 : 6, a = s->frame ? 4 : 0;
+                q = QRect(r.left() + m, r.top() + a, r.width() - m - 2 * l - 3, r.height() - 2 * a);
             }
             if (q.isValid())
                 return visualRect(o->direction, r, q);
@@ -487,7 +698,45 @@ QSize AlpendreEstilo::sizeFromContents(ContentsType ct, const QStyleOption *o, c
     if (ct == CT_SpinBox) {
         const auto *b = qstyleoption_cast<const QStyleOptionSpinBox *>(o);
         if (b && b->buttonSymbols != QAbstractSpinBox::NoButtons)
-            r.setWidth(qMax(r.width(), s.width() + 2 * LARGURA_MAIS_MENOS + 12));
+            r.setWidth(qMax(r.width(), s.width() + 2 * LARGURA_MAIS_MENOS + (v == Visual::Arco ? 18 : 12)));
+    }
+    if (ct == CT_CheckBox && v == Visual::Arco)
+        // o Breeze soma a caixa dele, que tem o tamanho da bolinha de opção
+        r.rwidth() += CAIXA_ARCO - QProxyStyle::subElementRect(SE_RadioButtonIndicator, o, w).width();
+    if (ct == CT_TabBarTab && v != Visual::Porta) {
+        const auto *a = qstyleoption_cast<const QStyleOptionTab *>(o);
+        if (a && abaSolta(a) != a->rect)
+            r.rheight() += FOLGA_ABA;
+        else if (a && a->rect.isEmpty())
+            r.rheight() += FOLGA_ABA;
     }
     return r;
+}
+
+QRect AlpendreEstilo::subElementRect(SubElement e, const QStyleOption *o, const QWidget *w) const
+{
+    if (v != Visual::Porta && (e == SE_TabBarTabLeftButton || e == SE_TabBarTabRightButton || e == SE_TabBarTabText)) {
+        if (const auto *a = qstyleoption_cast<const QStyleOptionTab *>(o)) {
+            QStyleOptionTab c(*a);
+            c.rect = abaSolta(a);
+            return QProxyStyle::subElementRect(e, &c, w);
+        }
+    }
+    if (v == Visual::Arco && o && (e == SE_CheckBoxIndicator || e == SE_CheckBoxContents)) {
+        const QRect r = o->rect;
+        const int fim = CAIXA_ARCO + proxy()->pixelMetric(PM_CheckBoxLabelSpacing, o, w);
+        return visualRect(o->direction, r,
+                          e == SE_CheckBoxIndicator ? QRect(r.left(), r.top(), CAIXA_ARCO, r.height())
+                                                    : r.adjusted(fim, 0, 0, 0));
+    }
+    return QProxyStyle::subElementRect(e, o, w);
+}
+
+int AlpendreEstilo::pixelMetric(PixelMetric m, const QStyleOption *o, const QWidget *w) const
+{
+    // Nos programas em QML (Configurações) é esta medida que afasta o texto da chavinha.
+    // Nas listas a caixa continua pequena.
+    if (m == PM_IndicatorWidth && v == Visual::Arco && !qobject_cast<const QAbstractItemView *>(w))
+        return CAIXA_ARCO;
+    return QProxyStyle::pixelMetric(m, o, w);
 }

@@ -8,8 +8,13 @@ class AlpendreEstiloPlugin : public QStylePlugin
 public:
     QStyle *create(const QString &chave) override
     {
-        if (chave.compare(QLatin1String("Alpendre-Porta"), Qt::CaseInsensitive) == 0)
-            return new AlpendreEstilo;
+        using V = AlpendreEstilo::Visual;
+        const std::pair<QLatin1String, V> visuais[] = {{QLatin1String("Alpendre-Porta"), V::Porta},
+                                                       {QLatin1String("Alpendre-Arco"), V::Arco},
+                                                       {QLatin1String("Alpendre-Vidro"), V::Vidro}};
+        for (const auto &[nome, visual] : visuais)
+            if (chave.compare(nome, Qt::CaseInsensitive) == 0)
+                return new AlpendreEstilo(visual);
         return nullptr;
     }
 };
