@@ -70,3 +70,14 @@ jeito: a cada publicação, o índice de toda distribuição que já tem algo no
   a mesma do alpendre-os-ubuntu; cópia no Bitwarden).
 - `ALPENDRE_APT_DEPLOY_KEY`: chave SSH com escrita no `alpendre-os-apt` (deploy key). Os dois segredos ficam
   também no repositório de cada distribuição, que publica o alpendre-release dela.
+
+## Licença
+
+Alpendre OS Project, 2026. O que foi feito para o Alpendre OS neste repositório é software livre, sob a
+[GNU GPL versão 3](LICENSE) ou, se preferir, qualquer versão posterior: qualquer pessoa pode usar,
+estudar, modificar e distribuir; quem distribuir uma versão modificada mantém o código aberto.
+
+As partes que têm licença própria continuam com ela (veja o `LICENSE` ou o `copyright` da pasta de cada
+uma), como os `alpendre-kwin-*`, o Oh My Bash, os ícones do Breeze e as músicas da Digitação (CC0). Os sons
+de tecla e o desenho do atleta da Digitação têm condições próprias e não entram na GPL: veja
+`packages/alpendre-digitacao/data/sons/LEIA-ME` e `packages/alpendre-digitacao/LEIA-ME.md`.
