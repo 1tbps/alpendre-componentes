@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+# Só os papéis do Alpendre na lista do KDE. O "Next" vem no breeze-wallpaper, que o tema Breeze exige: não
+# dá para desinstalar. A lista só mostra pasta com metadata.json; o dpkg-divert guarda o dele com outro
+# nome, também quando o KDE atualiza. As imagens ficam no lugar, para quem já usa e como reserva do KDE.
+if [ "$1" = configure ]; then
+  N=/usr/share/wallpapers/Next/metadata.json
+  dpkg-divert --package alpendre-papeis-de-parede --divert "$N.kde" --rename --add "$N" >/dev/null || true
+fi
+exit 0
