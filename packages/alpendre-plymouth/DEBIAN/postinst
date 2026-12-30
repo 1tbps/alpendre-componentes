@@ -1,6 +1,11 @@
 #!/bin/sh
 set -e
 T=/usr/share/plymouth/themes/alpendre/alpendre.plymouth
+if [ "$1" = triggered ]; then
+  # chegou ou mudou um tema do Plymouth, ou a tela das Configurações do KDE
+  /usr/lib/alpendre/plymouth-lista esconder || true
+  exit 0
+fi
 if [ "$1" = configure ]; then
   update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$T" 150
   # na primeira instalação vira o tema padrão; depois respeita a escolha (Configurações do sistema)
@@ -17,5 +22,6 @@ if [ "$1" = configure ]; then
     # atualização com o tema do Alpendre em uso: as imagens novas só aparecem depois de refazer o initramfs
     dpkg-trigger --no-await update-initramfs 2>/dev/null || true
   fi
+  /usr/lib/alpendre/plymouth-lista esconder || true
 fi
 exit 0

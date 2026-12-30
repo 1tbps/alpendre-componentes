@@ -1,5 +1,6 @@
 #!/bin/sh
-# Alpendre OS: põe a fonte Noto Sans no initramfs quando o tema do Plymouth é o "alpendre".
+# Alpendre OS: põe a fonte Noto Sans no initramfs quando o tema do Plymouth é o "alpendre"
+# e copia de verdade os temas de reserva que estão fora da lista do KDE.
 # O gancho do plymouth (Ubuntu/Debian) só copia a fonte Ubuntu, que o Alpendre não instala; sem fonte, a
 # tela de inicialização não mostra texto nenhum (a verificação do pendrive, mensagens, a pergunta da
 # senha do disco). No Alpendre Pop o initramfs é do dracut, que já copia a fonte do campo Font= do tema.
@@ -9,6 +10,15 @@ case "$1" in
   prereqs) prereqs; exit 0 ;;
 esac
 . /usr/share/initramfs-tools/hook-functions
+
+# Os temas fora da lista do KDE são atalhos (ver /usr/lib/alpendre/plymouth-lista) e o gancho do plymouth
+# copia só o atalho: põe a pasta de verdade no lugar, senão faltam o Details (tecla Esc) e o Text.
+T=/usr/share/plymouth/themes
+for a in "$DESTDIR$T"/*; do
+  [ -L "$a" ] && [ -d "$T/${a##*/}" ] || continue
+  rm -f "$a"
+  cp -rL "$T/${a##*/}" "$a"
+done
 
 tema=$(readlink -f /usr/share/plymouth/themes/default.plymouth 2>/dev/null || true)
 [ "$tema" = /usr/share/plymouth/themes/alpendre/alpendre.plymouth ] || exit 0

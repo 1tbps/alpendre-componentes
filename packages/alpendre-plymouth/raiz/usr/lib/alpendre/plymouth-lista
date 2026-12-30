@@ -1,0 +1,64 @@
+#!/bin/sh
+# Alpendre OS: deixa só o Alpendre OS em Configurações do sistema > Tela de inicialização.
+#   plymouth-lista esconder   tira da lista os temas que vieram de pacotes (Breeze, BGRT, Details, Text...)
+#   plymouth-lista mostrar    devolve todos (na remoção do alpendre-plymouth)
+#
+# O KDE lista toda pasta de /usr/share/plymouth/themes, sem opção de esconder. Apagar não serve: o
+# Plymouth usa o Details (tecla Esc e erros ao ligar) e o Text como reserva. Então a pasta vai para
+# temas-do-sistema, que só o root abre, e fica um atalho no lugar. O Plymouth roda como root e segue o
+# atalho; as Configurações rodam como usuário, não conseguem seguir e o tema não aparece.
+# O dpkg também segue o atalho, então as atualizações desses temas continuam normais.
+# Ficam na lista: o tema em uso, os baixados em "Baixar novos..." e os que não são de pacote.
+set -e
+T=/usr/share/plymouth/themes
+G=/usr/share/plymouth/temas-do-sistema
+
+de_pacote() { dpkg-query -S "$T/$1" >/dev/null 2>&1; }
+
+mostrar() {
+  [ -d "$G/$1" ] || return 0
+  if [ -L "$T/$1" ]; then rm -f "$T/$1"; fi
+  if [ -e "$T/$1" ]; then rm -rf "${G:?}/$1"; else mv "$G/$1" "$T/$1"; fi
+}
+
+esconder() {
+  if [ -d "$G/$1" ]; then      # o pacote foi reinstalado e a pasta voltou: vale a nova
+    cp -a "$T/$1/." "$G/$1/"; rm -rf "${T:?}/$1"
+  else
+    mv "$T/$1" "$G/$1"
+  fi
+  ln -s "$G/$1" "$T/$1"
+}
+
+[ -d "$T" ] || exit 0
+acao=${1:-esconder}
+# só interessa onde existe essa tela (KDE); no Cinnamon e no COSMIC não mexe em nada
+[ -e /usr/share/applications/kcm_plymouth.desktop ] || acao=mostrar
+
+if [ "$acao" = mostrar ]; then
+  for d in "$G"/*/; do [ -d "$d" ] && mostrar "$(basename "$d")"; done
+  rmdir "$G" 2>/dev/null || true
+  exit 0
+fi
+
+mkdir -p "$G"; chown root:root "$G"; chmod 700 "$G"
+emuso=" $(basename "$(readlink "$(readlink "$T/default.plymouth" 2>/dev/null)" 2>/dev/null)" .plymouth 2>/dev/null || true)"
+emuso="$emuso $(sed -n 's/^[[:space:]]*Theme[[:space:]]*=[[:space:]]*//p' /etc/plymouth/plymouthd.conf 2>/dev/null | tail -n 1) alpendre "
+
+# guardados: conserta o atalho que faltar, devolve o que passou a ser usado, limpa o de pacote removido
+for d in "$G"/*/; do
+  [ -d "$d" ] || continue
+  n=$(basename "$d")
+  if rmdir "$d" 2>/dev/null; then [ ! -L "$T/$n" ] || rm -f "$T/$n"; continue; fi
+  case "$emuso" in *" $n "*) mostrar "$n"; continue ;; esac
+  if ! de_pacote "$n"; then mostrar "$n"; continue; fi
+  [ -e "$T/$n" ] || { rm -f "$T/$n"; ln -s "$G/$n" "$T/$n"; }
+done
+for d in "$T"/*/; do
+  n=$(basename "$d")
+  [ -d "$T/$n" ] && [ ! -L "$T/$n" ] || continue
+  case "$emuso" in *" $n "*) continue ;; esac
+  de_pacote "$n" || continue
+  esconder "$n"
+done
+exit 0

@@ -13,6 +13,7 @@ Como a tela funciona (alpendre.plymouth):
 
 Arquivos gerados em packages/alpendre-plymouth/raiz/usr/share/plymouth/themes/alpendre:
   bgrt-fallback.png  a porta do logo (arte/logos/logo-256.png)
+  preview.png        a miniatura em Configurações do sistema > Tela de inicialização (KDE)
   throbber-NNNN.png  a porta pequena e o nome com o brilho; o Plymouth toca os quadros em 2 s, em volta:
                      metade com a faixa de luz andando, metade com o nome parado (pausa)
   entry.png, lock.png, bullet.png  campo, cadeado e bolinhas da senha do disco criptografado
@@ -101,5 +102,14 @@ d.ellipse((10 * E, 17 * E, 14 * E, 21 * E), fill=(0, 0, 0, 0))
 im.resize((lw, lh), Image.LANCZOS).save(f"{PLY}/lock.png", optimize=True)
 
 shutil.copyfile(f"{PLY}/ponto.png", f"{PLY}/bullet.png")
+
+# miniatura da lista do KDE (640x400, como a do Breeze): a porta no centro e o nome embaixo, menor,
+# para o botão da lixeira que o KDE põe no canto direito não cobrir as letras
+previa = Image.new("RGBA", (640, 400), (0, 0, 0, 255))
+previa.alpha_composite(porta, ((640 - porta.width) // 2, 48))
+marca = com_porta(quadro(w // 2))
+marca = marca.resize((round(marca.width * 0.75), round(marca.height * 0.75)), Image.LANCZOS)
+previa.alpha_composite(marca, ((640 - marca.width) // 2, 306))
+previa.convert("RGB").save(f"{PLY}/preview.png", optimize=True)
 
 print("ok:", PLY, f"({n - 1} quadros)")
