@@ -30,13 +30,25 @@ for idx in /usr/share/icons/*/index.theme; do
   fi
 done
 
+# Sem o tema de ícones Breeze (alpendre-sem-breeze), os ícones dele que completam os nossos vêm no pacote,
+# compactados: são abertos numa pasta temporária e copiados, em vez de ligados.
+B=/usr/share/icons; TMP=
+if [ ! -d "$B/breeze" ] && [ -f /usr/share/alpendre/breeze-bandeja.tar.xz ]; then
+  TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT; B=$TMP
+  tar -xJf /usr/share/alpendre/breeze-bandeja.tar.xz -C "$TMP"
+fi
+pasta() { case "$1" in breeze|breeze-dark) echo "$B/$1" ;; *) echo "/usr/share/icons/$1" ;; esac; }
+por() {  # por ARQUIVO DESTINO: link, ou cópia se o arquivo é da pasta temporária
+  case "$1" in "${TMP:-/nenhuma}"/*) install -m 644 "$1" "$2" ;; *) ln -sf "$1" "$2" ;; esac
+}
+
 # Lê "PRIORIDADE ARQUIVO" e cria em DEST um link por nome: a menor prioridade vence, no melhor tamanho.
 ligar() {  # ligar DEST
   awk '{ ar = substr($0, length($1) + 2); k = split(ar, c, "/"); nome = c[k]; sub(/\.[^.]*$/, "", nome)
            tam = c[k-1] + 0; nota = tam == 48 ? 1000 : tam == 32 ? 999 : tam   # 48, senão 32, senão o maior
            if (!(nome in de) || (de[nome] == $1 && nota > no[nome])) { de[nome] = $1; no[nome] = nota; a[nome] = ar } }
          END { for (nome in a) print nome, a[nome] }' \
-  | while read -r nome arq; do ln -sf "$arq" "$1/$nome.${arq##*.}"; done
+  | while read -r nome arq; do por "$arq" "$1/$nome.${arq##*.}"; done
 }
 
 # Temas Alpendre e Alpendre Escuro: o KDE, quando o elementary não tem o ícone exato, corta o nome
@@ -47,13 +59,13 @@ ligar() {  # ligar DEST
 # o ícone exato do Breeze quando o elementary só tem um nome "cortado" dele.
 completar_alpendre() {  # completar_alpendre TEMA "TEMAS-DO-ELEMENTARY" BREEZE
   dest=/usr/share/icons/$1/scalable/preferences
-  [ -d "/usr/share/icons/$3" ] || return 0
+  brz=$(pasta "$3")
   rm -rf "$dest"; mkdir -p "$dest"
   nomes=$(mktemp)
   for t in $2; do
     [ -d "/usr/share/icons/$t" ] && find "/usr/share/icons/$t" \( -name '*.png' -o -name '*.svg' \) -printf '%f\n'
   done | sed 's/\.[^.]*$//' | sort -u > "$nomes"
-  find "/usr/share/icons/$3/preferences" "/usr/share/icons/$3/categories" "/usr/share/icons/$3/apps" \
+  find "$brz/preferences" "$brz/categories" "$brz/apps" \
        -name '*.svg' -printf '%h/%f\n' 2>/dev/null \
   | awk -F/ '{ n = $NF; sub(/\.svg$/, "", n); tam = $(NF-1) + 0
                if (!(n in ar) || tam == 32 || (t[n] != 32 && tam > t[n])) { ar[n] = $0; t[n] = tam } }
@@ -61,7 +73,7 @@ completar_alpendre() {  # completar_alpendre TEMA "TEMAS-DO-ELEMENTARY" BREEZE
   | awk 'NR == FNR { e[$1] = 1; next }
          !($1 in e) { n = $1
            while ((i = match(n, /-[^-]*$/)) > 0) { n = substr(n, 1, i - 1); if (n in e) { print $1, $2; break } } }' "$nomes" - \
-  | while read -r nome arq; do ln -sf "$arq" "$dest/$nome.svg"; done
+  | while read -r nome arq; do por "$arq" "$dest/$nome.svg"; done
   # Ícones do menu e das Configurações (scalable/menu): o mesmo corte faria "configure-shortcuts" virar o
   # nosso "configure". Cria um link para o ícone exato de cada nome derivado dos nossos.
   menu=/usr/share/icons/$1/scalable/menu
@@ -69,8 +81,8 @@ completar_alpendre() {  # completar_alpendre TEMA "TEMAS-DO-ELEMENTARY" BREEZE
   n=0
   for dir in $2 $3; do
     n=$((n + 1))
-    [ -d "/usr/share/icons/$dir" ] || continue
-    find "/usr/share/icons/$dir" \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
+    d=$(pasta "$dir"); [ -d "$d" ] || continue
+    find "$d" \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
   done \
   | awk 'NR == FNR { m[$1] = 1; next }
          { n = $0; sub(/.*\//, "", n); sub(/\.[^.]*$/, "", n); b = n; sub(/-symbolic$/, "", b)
@@ -97,8 +109,8 @@ completar_estilo() {  # completar_estilo TEMA TEMA-ALPENDRE "TEMAS-DO-ELEMENTARY
   n=0
   for dir in "$2/scalable/menu" "$2/scalable/preferences" $3 $4; do
     n=$((n + 1))
-    [ -d "/usr/share/icons/$dir" ] || continue
-    find "/usr/share/icons/$dir" \( -name 'preferences-system-*' -o -name 'utilities-terminal-*' -o -name 'folder-new.*' \
+    d=$(pasta "$dir"); [ -d "$d" ] || continue
+    find "$d" \( -name 'preferences-system-*' -o -name 'utilities-terminal-*' -o -name 'folder-new.*' \
             -o -name 'computer-*' -o -name 'user-trash-*' ! -name 'user-trash-full.*' \) \
          \( -name '*.svg' -o -name '*.png' \) -printf "$n %h/%f\n"
   done \

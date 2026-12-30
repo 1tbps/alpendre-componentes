@@ -25,8 +25,7 @@ dists/<suíte>/   índice assinado de cada distribuição = comum + a pasta dela
 | `packages/alpendre-estilo-aplicativo` | estilo de aplicativo do KDE (botões, abas, caixas de marcar) em 3 visuais: Vidro (padrão), Porta e Arco; segue as cores e a cor de destaque do KDE (compilado por distribuição, junto com os `alpendre-kwin-*`) |
 | `packages/alpendre-cursores` | cursores próprios: Madeira, Tesouro, Sóbrio (Claro e Escuro, os padrões) e Gelatina em 8 cores (gerados por `arte/gerar-cursores.py`) |
 | `packages/alpendre-icones` | pastas e programas do sistema (Dolphin, Discover, Konsole, Configurações), lixeira, computador e documentos do Office em 4 estilos: Porta (padrão), Porta Suave, Telhado e Arco; no KDE, as pastas das duas Portas seguem a cor de destaque (geradas por `arte/gerar-icones.py`, que também desenha os ícones do menu, das Configurações e dos botões do KDE no `alpendre-kde-tema`) |
-| `packages/alpendre-sem-breeze` | ocupa o lugar do `breeze-icon-theme`, que o KDE exige, para o tema de ícones Breeze sair sem levar o KDE; traz só os ícones da bandeja. Instalar uma vez em cada computador com KDE (`sudo apt install alpendre-sem-breeze`); para voltar, `sudo apt install breeze-icon-theme` |
-| `packages/alpendre-icones-extras` | temas de ícones Kora e Colloid (baixados em versão fixa) |
+| `packages/alpendre-sem-breeze` | ocupa o lugar do `breeze-icon-theme`, que o KDE exige, para o tema de ícones Breeze sair sem levar o KDE; traz só os ícones da bandeja e os que completam os nossos. Instalar uma vez em cada computador com KDE (`sudo apt install alpendre-sem-breeze`); para voltar, `sudo apt install breeze-icon-theme` |
 | `packages/alpendre-oh-my-bash` | Oh My Bash no terminal dos usuários novos |
 | `packages/alpendre-teclado` | ª e º no teclado EUA internacional (Alt da direita + 9 e + 0), refeito a cada atualização do xkb-data |
 | `windows/etiqueta-windows` | a mesma etiqueta para Windows 10 e 11 (não é pacote .deb) |

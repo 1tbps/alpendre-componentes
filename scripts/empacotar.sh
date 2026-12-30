@@ -8,11 +8,3 @@ for p in alpendre-cinnamon-tema alpendre-corporativo alpendre-cursores alpendre-
   "$R/scripts/empacotar-raiz.sh" "$p" "$OUT"
 done
 "$R/scripts/empacotar-digitacao.sh" "$OUT"
-# Kora e Colloid (baixados em versão fixa); se falhar, segue sem eles
-RAIZ=$(mktemp -d); chmod 755 "$RAIZ"
-if "$R/scripts/icones-extras.sh" "$RAIZ"; then
-  "$R/scripts/empacotar-raiz.sh" alpendre-icones-extras "$OUT" "$RAIZ"
-else
-  echo "AVISO: scripts/icones-extras.sh falhou (sem alpendre-icones-extras)" >&2
-fi
-rm -rf "$RAIZ"
