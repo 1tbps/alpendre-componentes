@@ -29,6 +29,12 @@ botoes_conferir() {  # pasta-do-pacote
       "$R"/packages/alpendre-kde-tema/raiz/usr/share/plasma/look-and-feel/*/contents/defaults | sort -u); do
     [ -f "$pasta/$pedido.so" ] || { echo "ERRO: o alpendre-kde-tema pede a decoração $pedido, que não existe" >&2; return 1; }
   done
+  # O nome na lista das Configurações: com outro no alpendre-kde-tema, nenhuma decoração aparece marcada
+  local nome; nome=$(sed -n 's/^ *"Name": "\(.*\)",$/\1/p' "$R/packages/alpendre-kwin-botoes/fonte/sierrabreezeenhanced.json")
+  for pedido in "$R/packages/alpendre-kde-tema/raiz/etc/xdg/kwinrc" \
+      "$R"/packages/alpendre-kde-tema/raiz/usr/share/plasma/look-and-feel/*/contents/defaults; do
+    grep -qx "theme=$nome" "$pedido" || { echo "ERRO: $pedido não pede a decoração pelo nome $nome" >&2; return 1; }
+  done
 }
 
 compilar() {  # nome
@@ -40,6 +46,9 @@ compilar() {  # nome
   if [ "$nome" = alpendre-kwin-botoes ]; then botoes_conferir "$T/pkg" || return 1; fi
   if [ -d "$R/packages/$nome/raiz" ]; then cp -a "$R/packages/$nome/raiz/." "$T/pkg/" || return 1; fi
   mkdir -p "$T/pkg/DEBIAN" "$T/pkg/usr/share/doc/$nome"
+  local s; for s in postinst postrm; do  # só o alpendre-kwin-botoes tem
+    [ ! -f "$R/packages/$nome/DEBIAN/$s" ] || install -m 755 "$R/packages/$nome/DEBIAN/$s" "$T/pkg/DEBIAN/$s" || return 1
+  done
   cp "$R/packages/$nome/fonte/LICENSE" "$T/pkg/usr/share/doc/$nome/copyright"
   {
     sed "s/^Version: .*/Version: $VER/; /^Description:/,\$d" "$R/packages/$nome/DEBIAN/control"

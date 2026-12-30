@@ -15,7 +15,7 @@ alpendre-lembrar-janelasEnabled=true
 # library é o nome do arquivo do plugin (sierrabreezeenhanced.so); com outro nome o KWin cai no Breeze
 [org.kde.kdecoration2]
 library=sierrabreezeenhanced
-theme=Sierra Breeze Enhanced
+theme=Alpendre
 BorderSize=None
 BorderSizeAuto=false
 

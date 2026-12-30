@@ -18,7 +18,7 @@ cursorTheme=Alpendre-Cursores-Porta-Clara
 
 [kwinrc][org.kde.kdecoration2]
 library=sierrabreezeenhanced
-theme=Sierra Breeze Enhanced
+theme=Alpendre
 
 [ksplashrc][KSplash]
 Theme=org.alpendre.escuro.desktop
