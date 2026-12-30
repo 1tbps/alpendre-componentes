@@ -3,4 +3,8 @@ set -e
 if [ "$1" = remove ] || [ "$1" = deconfigure ]; then
   update-alternatives --remove default.plymouth /usr/share/plymouth/themes/alpendre/alpendre.plymouth || true
 fi
+# na remoção, ou na volta para uma versão que não escondia os temas, devolve todos à lista
+if [ "$1" = remove ] || { [ "$1" = upgrade ] && dpkg --compare-versions "$2" lt 2026.12.29; }; then
+  /usr/lib/alpendre/plymouth-lista mostrar || true
+fi
 exit 0
