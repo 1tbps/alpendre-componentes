@@ -355,7 +355,7 @@ def gravar_wav(nome, x):
 
 
 def main():
-    # as teclas e o espaço vêm de uma gravação de máquina de escrever: sons/cortar-teclas.py
+    # as teclas e o espaço saem de sons/gerar-teclas.py
     # efeitos com volume perto do das teclas (pico ~0,3)
     gravar_wav("erro", erro() * 0.35)
     gravar_wav("palavra", palavra() * 0.35)

@@ -1,11 +1,8 @@
 Sons do Alpendre Digitação
 
-tecla1-6.wav e espaco.wav: toques cortados por sons/cortar-teclas.py de uma
-gravação de máquina de escrever fornecida pelo mantenedor do projeto (gerada
-com o ElevenLabs Sound Effects), com uso autorizado no Alpendre OS.
-
-Os demais sons e a música do jogo foram sintetizados do zero por
-sons/gerar-sons.py (sem amostras de terceiros) e estão em domínio público:
+Os toques de tecla (tecla1-6.wav e espaco.wav), sintetizados do zero por
+sons/gerar-teclas.py, e os demais sons e a música do jogo, por
+sons/gerar-sons.py (sem gravações nem amostras de terceiros), estão em domínio público:
 CC0 1.0 Universal. https://creativecommons.org/publicdomain/zero/1.0/
 
 musica-calma.ogg é "Coffee Ring Notebook", da coleção Open Lo-Fi

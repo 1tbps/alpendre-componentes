@@ -78,6 +78,5 @@ Alpendre OS Project, 2026. O que foi feito para o Alpendre OS neste repositório
 estudar, modificar e distribuir; quem distribuir uma versão modificada mantém o código aberto.
 
 As partes que têm licença própria continuam com ela (veja o `LICENSE` ou o `copyright` da pasta de cada
-uma), como os `alpendre-kwin-*`, o Oh My Bash, os ícones do Breeze e as músicas da Digitação (CC0). Os sons
-de tecla e o desenho do atleta da Digitação têm condições próprias e não entram na GPL: veja
-`packages/alpendre-digitacao/data/sons/LEIA-ME` e `packages/alpendre-digitacao/LEIA-ME.md`.
+uma), como os `alpendre-kwin-*`, o Oh My Bash, os ícones do Breeze, os sons e as músicas da Digitação (CC0;
+créditos em `packages/alpendre-digitacao/data/sons/LEIA-ME`).
