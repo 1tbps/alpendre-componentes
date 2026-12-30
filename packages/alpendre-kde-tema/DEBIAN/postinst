@@ -1,5 +1,17 @@
 #!/bin/sh
 set -e
+# Breeze fora da lista Tema global (ver o fim do kde-menu-colorido) e da Tela de apresentação, que só lista
+# quem tem o Splash.qml: ficam os dois Alpendre (ksplashrc). O dpkg-divert guarda os originais.
+if [ "$1" = configure ]; then
+  L=/usr/share/plasma/look-and-feel
+  for f in org.kde.breeze.desktop/metadata.json org.kde.breezedark.desktop/metadata.json org.kde.breezetwilight.desktop/metadata.json org.kde.breeze.desktop/contents/splash/Splash.qml; do
+    [ -f "$L/$f" ] || continue
+    [ ! -f "$L/$f.kde" ] || continue
+    # copia antes de desviar: sem o metadata.json do Breeze, nem por um instante, o KDE entra em laço
+    cp -p "$L/$f" "$L/$f.kde" && dpkg-divert --package alpendre-kde-tema --divert "$L/$f.kde" --no-rename --add "$L/$f" >/dev/null || { rm -f "$L/$f.kde"; continue; }
+    case "$f" in *Splash.qml) rm -f "$L/$f" ;; esac
+  done
+fi
 case "$1" in
   configure|triggered)
     /usr/lib/alpendre/kde-menu-colorido || true
@@ -9,6 +21,21 @@ case "$1" in
     ;;
 esac
 if [ "$1" = configure ]; then
+  # Cores: só o Alpendre Claro e o Escuro. A lista mostra todo *.colors da pasta. Quem estava usando um Breeze
+  # não perde as cores: elas ficam copiadas no kdeglobals da pessoa.
+  for f in /usr/share/color-schemes/Breeze*.colors; do
+    [ -f "$f" ] || continue
+    dpkg-divert --package alpendre-kde-tema --divert "$f.kde" --rename --add "$f" >/dev/null || true
+  done
+  # Estilo do Plasma: só o Alpendre Claro e o Escuro na lista. Os Breeze ficam instalados, porque o "default"
+  # completa os nossos (FallbackTheme). A lista só respeita NoDisplay num metadata.desktop, e só sem o
+  # metadata.json: o dpkg-divert guarda o .json com outro nome, também quando o KDE atualiza.
+  for t in default breeze-dark breeze-light; do
+    D=/usr/share/plasma/desktoptheme/$t
+    [ -d "$D" ] || continue
+    dpkg-divert --package alpendre-kde-tema --divert "$D/metadata.json.kde" --rename --add "$D/metadata.json" >/dev/null || continue
+    printf '[Desktop Entry]\nType=Service\nName=%s\nNoDisplay=true\nX-Plasma-API=5.0\nX-KDE-PluginInfo-Name=%s\n' "$t" "$t" > "$D/metadata.desktop"
+  done
   # fotos dos usuários na tela de login: vigia o AccountsService
   systemctl enable alpendre-fotos-login.path >/dev/null 2>&1 || true
   /usr/lib/alpendre/fotos-login || true

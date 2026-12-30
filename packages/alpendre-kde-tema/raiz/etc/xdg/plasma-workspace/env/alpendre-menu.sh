@@ -9,4 +9,8 @@ alpendre_kdd="${XDG_CONFIG_HOME:-$HOME/.config}/kdedefaults"
 if grep -qsx org.alpendre.claro.desktop "$alpendre_kdd/package" && grep -qsx name=alpendre "$alpendre_kdd/plasmarc"; then
   sed -i 's/^name=alpendre$/name=alpendre-claro/' "$alpendre_kdd/plasmarc"
 fi
+# Até 29/12/2026 o Alpendre não tinha tela de apresentação: tira o "nenhuma" gravado nos padrões do tema e
+# o Breeze, que não existe mais nessa lista. Quem escolher "Nenhum" nas Configurações continua sem ela.
+sed -i '/^Theme=None$/d' "$alpendre_kdd/ksplashrc" 2>/dev/null || true
+sed -i '/^Theme=org\.kde\.breeze.*$/d' "$alpendre_kdd/ksplashrc" "$alpendre_kdd/../ksplashrc" 2>/dev/null || true
 unset alpendre_kdd

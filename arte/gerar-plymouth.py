@@ -16,6 +16,11 @@ Arquivos gerados em packages/alpendre-plymouth/raiz/usr/share/plymouth/themes/al
   throbber-NNNN.png  a porta pequena e o nome com o brilho; o Plymouth toca os quadros em 2 s, em volta:
                      metade com a faixa de luz andando, metade com o nome parado (pausa)
   entry.png, lock.png, bullet.png  campo, cadeado e bolinhas da senha do disco criptografado
+
+A Tela de apresentação do KDE (depois da senha) é igual a esta e usa as mesmas imagens, geradas em
+packages/alpendre-kde-tema/raiz/usr/share/alpendre/apresentacao:
+  porta.png          igual ao bgrt-fallback.png
+  nome-brilho.png    os quadros do brilho empilhados numa imagem só (o último é o nome parado)
 O nome.png ("Alpendre OS" em Noto Sans Bold, branco) e o ponto.png (bolinha da senha) são fixos.
 """
 import os
@@ -24,6 +29,7 @@ from PIL import Image, ImageDraw
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLY = f"{R}/packages/alpendre-plymouth/raiz/usr/share/plymouth/themes/alpendre"
+APR = f"{R}/packages/alpendre-kde-tema/raiz/usr/share/alpendre/apresentacao"
 
 # limpa os quadros antigos (o Plymouth lê todos os throbber-*.png da pasta)
 for f in os.listdir(PLY):
@@ -82,6 +88,16 @@ for q in range(QUADROS):
 parado = com_porta(quadro(-10**6))
 for _ in range(PAUSA):
     parado.save(f"{PLY}/throbber-{n:04d}.png", optimize=True); n += 1
+
+# tela de apresentação do KDE: a porta e uma tira com os quadros do brilho, de cima para baixo,
+# com 6 px vazios entre eles (em tela ampliada, a borda de um quadro vazaria no outro)
+PASSO = LH + 6                 # 70: o mesmo número está no Apresentacao.qml
+os.makedirs(APR, exist_ok=True)
+shutil.copyfile(f"{PLY}/bgrt-fallback.png", f"{APR}/porta.png")
+tira = Image.new("RGBA", (LW, PASSO * (QUADROS + 1)))
+for q in range(QUADROS + 1):
+    tira.paste(Image.open(f"{PLY}/throbber-{q + 1:04d}.png"), (0, PASSO * q))
+tira.save(f"{APR}/nome-brilho.png", optimize=True)
 
 # senha do disco: campo arredondado translúcido, cadeado e bolinhas
 E = 4  # desenha 4x maior e reduz, para as bordas ficarem lisas

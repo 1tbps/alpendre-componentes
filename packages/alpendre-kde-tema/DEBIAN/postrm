@@ -4,6 +4,22 @@ if [ "$1" = purge ] || [ "$1" = remove ]; then
   rm -rf /usr/share/alpendre/kde-menu /var/lib/alpendre/fotos-login
   grep -l "^# Alpendre OS: cópia de" /usr/local/share/applications/*.desktop 2>/dev/null | xargs -r rm -f
   rm -f /etc/sddm.conf.d/20-alpendre-tema.conf
+  for t in default breeze-dark breeze-light; do  # os Breeze voltam para a lista Estilo do Plasma
+    D=/usr/share/plasma/desktoptheme/$t
+    dpkg-divert --list "$D/metadata.json" | grep -q alpendre-kde-tema || continue
+    rm -f "$D/metadata.desktop"
+    dpkg-divert --package alpendre-kde-tema --rename --remove "$D/metadata.json" >/dev/null || true
+  done
+  for f in org.kde.breeze.desktop/metadata.json org.kde.breezedark.desktop/metadata.json org.kde.breezetwilight.desktop/metadata.json org.kde.breeze.desktop/contents/splash/Splash.qml; do
+    f=/usr/share/plasma/look-and-feel/$f
+    dpkg-divert --list "$f" | grep -q alpendre-kde-tema || continue
+    [ ! -f "$f.kde" ] || mv -f "$f.kde" "$f"
+    dpkg-divert --package alpendre-kde-tema --no-rename --remove "$f" >/dev/null || true
+  done
+  for f in /usr/share/color-schemes/Breeze*.colors.kde; do
+    [ -f "$f" ] || continue
+    dpkg-divert --package alpendre-kde-tema --rename --remove "${f%.kde}" >/dev/null || true
+  done
   rm -rf /usr/share/icons/Alpendre/scalable/preferences /usr/share/icons/AlpendreEscuro/scalable/preferences /usr/share/icons/Alpendre-*/scalable   # links do icones-completar
 fi
 exit 0
