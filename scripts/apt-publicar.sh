@@ -100,6 +100,13 @@ e \`dists/<suíte>\` (índice assinado de cada uma).
 
 Gerada pelo \`scripts/apt-publicar.sh\` do [alpendre-componentes](https://github.com/1tbps/alpendre-componentes):
 não editar à mão. Impressão digital da chave: \`$FPR\`
+
+## Licença
+
+Alpendre OS Project, 2026. O que foi feito para o Alpendre OS é software livre, sob a
+[GNU GPL versão 3](LICENSE) ou, se preferir, qualquer versão posterior. Cada pacote de \`pool/\` que tem licença
+própria continua com ela; o código e os detalhes estão no
+[alpendre-componentes](https://github.com/1tbps/alpendre-componentes) e no repositório de cada distribuição.
 E
 {
   echo "<!DOCTYPE html><meta charset=utf-8><title>Alpendre OS: repositório APT</title>"
