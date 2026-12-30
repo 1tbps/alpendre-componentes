@@ -1,5 +1,5 @@
 Package: alpendre-sem-breeze
-Version: 2026.12.29
+Version: 2026.12.30
 Architecture: all
 Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
 Section: kde
@@ -10,5 +10,5 @@ Replaces: breeze-icon-theme, kf6-breeze-icon-theme
 Homepage: https://github.com/1tbps/alpendre-componentes
 Description: ícones do Alpendre no lugar do tema de ícones Breeze
  O KDE exige o pacote breeze-icon-theme. Este ocupa o lugar dele, para o Breeze
- sair sem levar o KDE junto. Traz só os ícones da bandeja, copiados do Breeze
- (LGPL-3+). Para voltar atrás: apt install breeze-icon-theme.
+ sair sem levar o KDE junto. Traz só os ícones da bandeja e os que completam os
+ nossos, copiados do Breeze (LGPL-3+). Para voltar atrás: apt install breeze-icon-theme.
