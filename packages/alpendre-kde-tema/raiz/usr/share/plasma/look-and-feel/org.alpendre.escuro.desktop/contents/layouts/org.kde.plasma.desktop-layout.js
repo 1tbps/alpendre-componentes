@@ -10,9 +10,11 @@ menu.currentConfigGroup = ["General"];
 menu.writeConfig("icon", "alpendre-iniciar"); // porta do Alpendre
 var tarefas = painel.addWidget("org.kde.plasma.icontasks");
 tarefas.currentConfigGroup = ["General"];
+// Brave; num computador instalado antes de 30/12/2026, que ainda não o tem, o Chrome
+var navegador = !applicationExists("brave-browser") && applicationExists("google-chrome") ? "google-chrome" : "brave-browser";
 tarefas.writeConfig("launchers", [
   "applications:org.kde.dolphin.desktop",
-  "applications:google-chrome.desktop",
+  "applications:" + navegador + ".desktop",
   "applications:firefox.desktop",
   "applications:sublime_text.desktop",
   "applications:systemsettings.desktop",
