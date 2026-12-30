@@ -10,16 +10,11 @@ menu.currentConfigGroup = ["General"];
 menu.writeConfig("icon", "alpendre-iniciar"); // porta do Alpendre
 var tarefas = painel.addWidget("org.kde.plasma.icontasks");
 tarefas.currentConfigGroup = ["General"];
-// Brave; num computador instalado antes de 30/12/2026, que ainda não o tem, o Chrome
-var navegador = !applicationExists("brave-browser") && applicationExists("google-chrome") ? "google-chrome" : "brave-browser";
-tarefas.writeConfig("launchers", [
-  "applications:org.kde.dolphin.desktop",
-  "applications:" + navegador + ".desktop",
-  "applications:firefox.desktop",
-  "applications:sublime_text.desktop",
-  "applications:systemsettings.desktop",
-  "applications:org.kde.konsole.desktop"
-]);
+// Firefox já vem no sistema; Brave e Chrome só aparecem se estiverem instalados (são opcionais)
+var fixados = ["org.kde.dolphin", "firefox"];
+["brave-browser", "google-chrome"].forEach(function (app) { if (applicationExists(app)) fixados.push(app); });
+fixados = fixados.concat(["sublime_text", "systemsettings", "org.kde.konsole"]);
+tarefas.writeConfig("launchers", fixados.map(function (app) { return "applications:" + app + ".desktop"; }));
 painel.addWidget("org.kde.plasma.marginsseparator");
 painel.addWidget("org.kde.plasma.systemtray");
 painel.addWidget("org.kde.plasma.digitalclock");
