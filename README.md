@@ -49,6 +49,8 @@ Os `alpendre-kwin-*` são compilados de novo a cada publicação no container de
 versão leva a do KWin com a revisão da distribuição (`2026.12.11+kwin6.7.4-3`): quando a distribuição atualizar o Plasma, é só
 publicar de novo.
 
+**SourceForge**: `scripts/enviar-sourceforge.sh` envia as ISOs; é usado pelo "Montar ISO" das quatro versões quando a opção é marcada.
+
 **Sem o GitHub** (com a chave no computador): `scripts/empacotar.sh /tmp/debs` e
 `scripts/apt-publicar.sh destinos/ubuntu-26.10.env /tmp/debs`.
 
