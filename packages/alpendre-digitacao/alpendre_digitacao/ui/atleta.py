@@ -1,8 +1,7 @@
 """O atleta da Corrida contra o relógio: quadros de corrida em data/atleta.
 
-Hoje: 12 quadros (um passo) do GIF "American flag man running" do Pixabay (Licença de
-Conteúdo do Pixabay), virados para a direita e sem a bandeira, gerados por
-ferramentas/atleta-pixabay.py. As partes em roupa-N.png são pintadas com a cor de
+São 60 quadros (dois passos) feitos a partir do desenho do Fernando por
+ferramentas/desenhar-atleta.py. As partes em roupa-N.png são pintadas com a cor de
 destaque do KDE. O arquivo `ancora` diz onde ficam a cabeça e o chão no quadro e
 quantos passos os quadros cobrem."""
 

@@ -19,7 +19,7 @@ dists/<suíte>/   índice assinado de cada distribuição = comum + a pasta dela
 | `packages/alpendre-papeis-de-parede` | papéis de parede |
 | `packages/alpendre-plymouth` | tela de inicialização |
 | `packages/alpendre-grub-tema` | menu do GRUB (gerado por `arte/gerar-grub.py`) |
-| `packages/alpendre-kde-tema` | Alpendre Claro e Alpendre Escuro, tela de login, padrões do KWin e teclado (ç nos apps do Chrome, último layout usado) |
+| `packages/alpendre-kde-tema` | Alpendre Claro e Alpendre Escuro, tela de login, padrões do KWin e teclado (ç no Brave, no Chrome e nos apps feitos com ele, último layout usado) |
 | `packages/alpendre-cinnamon-tema` | Alpendre Claro e Alpendre Escuro no Cinnamon (Mint), botão do menu, tela de login e lista de papéis de parede |
 | `packages/alpendre-kwin-cantos`, `packages/alpendre-kwin-botoes`, `packages/alpendre-kwin-vidro` | cantos arredondados, botões redondos e vidro do painel e dos menus (compilados por distribuição) |
 | `packages/alpendre-estilo-aplicativo` | estilo de aplicativo do KDE (botões, abas, caixas de marcar) em 3 visuais: Vidro (padrão), Porta e Arco; segue as cores e a cor de destaque do KDE (compilado por distribuição, junto com os `alpendre-kwin-*`) |
@@ -78,6 +78,5 @@ Alpendre OS Project, 2026. O que foi feito para o Alpendre OS neste repositório
 estudar, modificar e distribuir; quem distribuir uma versão modificada mantém o código aberto.
 
 As partes que têm licença própria continuam com ela (veja o `LICENSE` ou o `copyright` da pasta de cada
-uma), como os `alpendre-kwin-*`, o Oh My Bash, os ícones do Breeze e as músicas da Digitação (CC0). Os sons
-de tecla e o desenho do atleta da Digitação têm condições próprias e não entram na GPL: veja
-`packages/alpendre-digitacao/data/sons/LEIA-ME` e `packages/alpendre-digitacao/LEIA-ME.md`.
+uma), como os `alpendre-kwin-*`, o Oh My Bash, os ícones do Breeze, os sons e as músicas da Digitação (CC0;
+créditos em `packages/alpendre-digitacao/data/sons/LEIA-ME`).

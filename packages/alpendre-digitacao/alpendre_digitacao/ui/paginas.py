@@ -78,7 +78,7 @@ class Boas(QWidget):
         self.titulo, self.texto = titulo, texto
         self.setMinimumHeight(190)
         self.fase = 0.0
-        self.t = QTimer(self, interval=33)
+        self.t = QTimer(self, interval=16)
         self.t.timeout.connect(self._anda)
         self.t.start()
         lay = QHBoxLayout(self)
@@ -100,7 +100,7 @@ class Boas(QWidget):
 
     def _anda(self):
         if self.isVisible():
-            self.fase += 0.06
+            self.fase += 0.029  # o mesmo passo de antes, com o dobro de quadros por segundo
             self.update()
 
     def paintEvent(self, e):

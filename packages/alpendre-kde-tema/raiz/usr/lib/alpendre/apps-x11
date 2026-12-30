@@ -1,5 +1,5 @@
 #!/bin/sh
-# Alpendre OS: apps feitos com o motor do Chrome (Chrome, Claude, VS Code, Discord...) abrem em
+# Alpendre OS: apps feitos com o motor do Chrome (Brave, Chrome, Claude, VS Code, Discord...) abrem em
 # modo X11 (XWayland). Direto no Wayland eles usam uma tabela de acentos própria, que ignora
 # o ~/.XCompose do Alpendre: ' + c saía ć em vez de ç.
 # Roda pelo gatilho do dpkg sempre que um programa é instalado ou atualizado.
@@ -15,13 +15,13 @@ MARCA="Alpendre OS: modo X11"
 #    do nome do atalho: em 12/2026 o Claude trocou claude-desktop.desktop por
 #    com.anthropic.Claude.desktop e passou a gravar uma cópia dele em ~/.local/share/applications,
 #    que vence a de /usr/local; o ć voltou. Mesmo método do Alpendre Pop.
-COMANDOS="google-chrome-stable claude-desktop code discord"
+COMANDOS="brave-browser-stable google-chrome-stable claude-desktop code discord"
 # 2) Os demais: cópia do atalho com --ozone-platform=x11 em /usr/local/share/applications
 #    (vem antes de /usr/share).
 APPS="google-chrome-beta.desktop chromium.desktop slack.desktop teams-for-linux.desktop
-      obsidian.desktop microsoft-edge.desktop brave-browser.desktop"
+      obsidian.desktop microsoft-edge.desktop"
 # Atalhos que versões anteriores copiavam e que agora são do item 1
-ANTIGOS="google-chrome.desktop claude-desktop.desktop code.desktop discord.desktop"
+ANTIGOS="brave-browser.desktop google-chrome.desktop claude-desktop.desktop code.desktop discord.desktop"
 
 desfaz() {   # $1 = comando desviado por nós
   if grep -q "$MARCA" "$1" 2>/dev/null; then rm -f "$1"; fi
