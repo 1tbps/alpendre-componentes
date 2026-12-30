@@ -60,7 +60,35 @@ compilar() {  # nome
   dpkg-deb --root-owner-group -Zxz --build "$T/pkg" "$OUT/${nome}_${VER}_amd64.deb" >/dev/null || return 1
   rm -rf "$T"; echo "OK: $OUT/${nome}_${VER}_amd64.deb"
 }
+
+# Estilo de aplicativo (botões, abas): também compilado, mas contra o Qt e não contra o KWin. Serve para o Qt
+# da compilação em diante, então só sai de novo quando a versão dele subir, e não a cada Plasma.
+estilo() {
+  local nome=alpendre-estilo-aplicativo T; T=$(mktemp -d)
+  local P=$R/packages/$nome VER QT pedido
+  VER=$(sed -n 's/^Version: *//p' "$P/DEBIAN/control")
+  QT=$(dpkg-query -W -f '${Version}' libqt6widgets6 | grep -oE '^[0-9]+\.[0-9]+') || return 1
+  cmake -S "$P/fonte" -B "$T/b" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr >/dev/null \
+    && cmake --build "$T/b" -j"$(nproc)" >/dev/null \
+    && DESTDIR="$T/pkg" cmake --install "$T/b" --strip >/dev/null || return 1
+  # o estilo pedido pelo alpendre-kde-tema tem de existir, senão os programas saem com o Breeze
+  for pedido in $(sed -n 's/^widgetStyle=//p' "$R/packages/alpendre-kde-tema/raiz/etc/xdg/kdeglobals" \
+      "$R"/packages/alpendre-kde-tema/raiz/usr/share/plasma/look-and-feel/*/contents/defaults | sort -u); do
+    grep -q "\"$pedido\"" "$P/fonte/alpendre.json" || { echo "ERRO: o alpendre-kde-tema pede o estilo $pedido, que não existe" >&2; return 1; }
+  done
+  mkdir -p "$T/pkg/DEBIAN"
+  {
+    sed '/^Description:/,$d' "$P/DEBIAN/control"
+    echo "Depends: kde-style-breeze, libqt6widgets6 (>= $QT)"
+    echo "Installed-Size: $(du -sk "$T/pkg" | cut -f1)"
+    sed -n '/^Description:/,$p' "$P/DEBIAN/control"
+  } > "$T/pkg/DEBIAN/control"
+  dpkg-deb --root-owner-group -Zxz --build "$T/pkg" "$OUT/${nome}_${VER}_amd64.deb" >/dev/null || return 1
+  rm -rf "$T"; echo "OK: $OUT/${nome}_${VER}_amd64.deb"
+}
+
 falhou=0
+estilo || { echo "AVISO: alpendre-estilo-aplicativo não compilou"; falhou=1; }
 for p in alpendre-kwin-cantos alpendre-kwin-botoes alpendre-kwin-vidro; do
   compilar "$p" || { echo "AVISO: $p não compilou para o KWin $kwin"; falhou=1; }
 done

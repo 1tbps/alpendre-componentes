@@ -13,4 +13,9 @@ fi
 # o Breeze, que não existe mais nessa lista. Quem escolher "Nenhum" nas Configurações continua sem ela.
 sed -i '/^Theme=None$/d' "$alpendre_kdd/ksplashrc" 2>/dev/null || true
 sed -i '/^Theme=org\.kde\.breeze.*$/d' "$alpendre_kdd/ksplashrc" "$alpendre_kdd/../ksplashrc" 2>/dev/null || true
+# Até 30/12/2026 o estilo de aplicativo dos temas era o Breeze; agora é o Alpendre Vidro. Troca só o padrão
+# gravado pelo tema: o estilo que a pessoa escolheu fica no kdeglobals dela, que não é tocado.
+if grep -qs '^org\.alpendre\.' "$alpendre_kdd/package" && [ -f /usr/share/kstyle/themes/alpendre-vidro.themerc ]; then
+  sed -i 's/^widgetStyle=[Bb]reeze$/widgetStyle=Alpendre-Vidro/' "$alpendre_kdd/kdeglobals" 2>/dev/null || true
+fi
 unset alpendre_kdd
