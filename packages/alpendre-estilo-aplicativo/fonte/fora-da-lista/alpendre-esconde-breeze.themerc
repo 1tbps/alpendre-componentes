@@ -1,0 +1,9 @@
+# Alpendre OS: tira o Breeze da tela Estilo do aplicativo. Ele continua instalado e funcionando.
+[Misc]
+Name=Breeze
+
+[KDE]
+WidgetStyle=Breeze
+
+[Desktop Entry]
+Hidden=true
