@@ -6,7 +6,7 @@ Uso: python3 -I arte/gerar-icones.py <repo alpendre-componentes>
 Só usa a biblioteca padrão do Python.
 
 Estilos desenhados do zero com as cores do logo: Porta (o padrão), Porta Suave, Telhado e Arco. No KDE,
-as pastas da Porta e da Porta Suave seguem a cor de destaque do sistema. Cada estilo sai
+a Porta, a Porta Suave e o Arco seguem a cor de destaque do sistema. Cada estilo sai
 em dois temas, iguais nas pastas: o normal herda o resto dos ícones do tema Alpendre e o "Escuro"
 herda do Alpendre Escuro (KDE). Onde eles não existem (Mint, Pop!_OS), herdam do tema da
 distribuição. Cada ícone tem dois desenhos: o normal, de 32 pixels para cima, e um simplificado
@@ -96,7 +96,7 @@ def gerenciador(desenhar, p):
     """Gerenciador de arquivos (Dolphin, Nemo...): a pasta do estilo com folhas saindo de dentro."""
     # onde começa a frente da pasta (as folhas entram logo atrás) e a cor do contorno das folhas
     frente, cor = {telhado: ('<path d="M22 96H234V204', '#8a351f'),
-                   arco: ('<path d="M20 108Q20 90', '#5b86ad')}[desenhar]
+                   arco: ('<path d="M20 108Q20 90', '#8593a3')}[desenhar]
     c = f'stroke="{cor}" stroke-width="{10 if p else 7}" stroke-linejoin="round"'
     folhas = f'<rect x="124" y="26" width="84" height="110" rx="8" fill="#ffd166" transform="rotate(7 166 80)" {c}/>'
     folhas += f'<rect x="50" y="18" width="96" height="120" rx="8" fill="#fbfdff" transform="rotate(-6 100 80)" {c}/>'
@@ -162,7 +162,7 @@ def arco_term(p):
     if not p: b+=''.join(f'<circle cx="{x}" cy="53" r="8" fill="{c}"/>' for x,c in ((52,'#f6cf6a'),(76,'#e8f4ff'),(100,'#174c80')))
     return svg(CEU,b+prompt('#ffffff','#f6cf6a',p,26))
 def arco_conf(p):
-    b=f'<path d="{engrenagem(114,90)}" fill="url(#v)" stroke="#1f5c96" stroke-width="10" stroke-linejoin="round"/><circle cx="128" cy="128" r="72" fill="url(#g)"/>'
+    b=f'<path d="{engrenagem(114,90)}" fill="#1f5c96" stroke="#1f5c96" stroke-width="10" stroke-linejoin="round"/><circle cx="128" cy="128" r="72" fill="url(#g)"/>'
     b+=f'<circle cx="128" cy="128" r="{34 if p else 31}" fill="#174c80"/><circle cx="128" cy="128" r="{15 if p else 12}" fill="#f6cf6a"/>'
     return svg(CEU+ESCU,b)
 
@@ -185,12 +185,12 @@ def telhado_lixo(p,cheia):
         b+=f'<rect x="{38 if not p else 34}" y="{40 if not p else 44}" width="{180 if not p else 188}" height="{14 if not p else 22}" rx="7" fill="#c9602f" stroke="{VER}" stroke-width="{4 if not p else 8}"/><circle cx="128" cy="28" r="{12 if not p else 14}" fill="#3f97de" stroke="#8a5a32" stroke-width="{5 if not p else 8}"/>'
     return svg(TEL+CAL+ZUL,b)
 def arco_lixo(p,cheia):
-    b=papel_lixo('#5b86ad',p) if cheia else ''
+    b=papel_lixo('#8593a3',p) if cheia else ''
     b+=f'<path d="{CORPO}" fill="url(#g)"/>'
     b+='<path d="M94 136L100 206M128 136V206M162 136L156 206" stroke="#174c80" stroke-width="%d" stroke-linecap="round"/>'%(18 if p else 13)
     if not cheia: b+=f'<path d="M50 84A78 60 0 0 1 206 84Z" fill="url(#v)"/><circle cx="128" cy="56" r="{12 if p else 9}" fill="#f6cf6a"/>'
     b+='<rect x="32" y="82" width="192" height="26" rx="13" fill="#1f5c96"/>'
-    if not p: b+='<path d="M46 90H210" stroke="#8fd0ff" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
+    if not p: b+='<path d="M46 90H210" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".45"/>'
     return svg(CEU+ESCU,b)
 CEUZ=lg('q','#bfe4ff','#6db9f0')
 def portinha(x,y,h,fundo,bat,p):
@@ -210,6 +210,32 @@ def arco_pc(p):
     b+='<rect x="14" y="24" width="228" height="166" rx="22" fill="url(#g)"/><rect x="32" y="42" width="192" height="130" rx="10" fill="#e6f4ff"/>'
     b+=portinha(128,172,96,'url(#v)','',p)
     return svg(CEU+ESCU,b)
+
+def arco_iniciar(p):
+    """Porta do botão do menu."""
+    b='<path d="M44 238V112A84 84 0 0 1 212 112V238Z" fill="url(#v)"/><path d="M68 238V114A60 60 0 0 1 188 114V238Z" fill="url(#g)"/>'
+    if not p: b+='<path d="M71 230V114A57 57 0 0 1 185 114" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>'
+    b+=f'<circle cx="164" cy="158" r="{15 if p else 12}" fill="#f6cf6a"/><rect x="26" y="226" width="204" height="{24 if p else 20}" rx="10" fill="#1f5c96"/>'
+    return svg(CEU+ESCU,b)
+# Os azuis do Arco viram a cor de destaque do KDE, clareada (branco) ou escurecida (preto) por cima.
+ARCO_COR='#4a9fe2'
+ARCO_TONS={'url(#g)':'url(#g)','url(#v)':'url(#v)','url(#r)':'url(#v)','#1f5c96':.38,'#2a72b5':.26,'#174c80':.52}
+def arco_destaque(s):
+    def tom(m):
+        e=m.group(0); c=[x for x in re.findall(r' (?:fill|stroke)="([^"]+)"',e) if x in ARCO_TONS]
+        if not c: return e
+        base=e; cima=e; op=[ARCO_TONS[x] for x in c]; forte=[x for x in op if not isinstance(x,str)]
+        for x in set(c):
+            base=base.replace(f'="{x}"','="currentColor"'); v=ARCO_TONS[x]
+            cima=cima.replace(f'="{x}"',f'="{v}"' if isinstance(v,str) else '="#000000"')
+        if any(isinstance(x,str) for x in op): cima=re.sub(r' stroke="#000000"',lambda _:f' stroke="#000000" stroke-opacity="{forte[0]}"',cima)
+        else: cima=cima.replace('/>',f' opacity="{forte[0]}"/>')
+        return base.replace('/>',' class="ColorScheme-Accent"/>')+cima
+    s=re.sub(r'<(?:path|rect|circle|ellipse)\b[^>]*/>',tom,s)
+    grad=lambda i,a,oa,b,ob: f'<linearGradient id="{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{a}" stop-opacity="{oa}"/><stop offset="1" stop-color="{b}" stop-opacity="{ob}"/></linearGradient>'
+    d=f'<style type="text/css" id="current-color-scheme">.ColorScheme-Accent{{color:{ARCO_COR};}}</style>'+grad('g','#fff',.2,'#000',.12)+grad('v','#000',.26,'#000',.4)
+    return re.sub(r'<defs>.*?</defs>',lambda _:f'<defs>{d}</defs>',s)
+def com_destaque(f): return lambda *a: arco_destaque(f(*a))
 
 # ---- Porta: dois acabamentos do mesmo desenho, "Porta" (traço fino, o padrão) e "Porta Suave" (sem contorno).
 # w/wp = contorno normal e nos tamanhos pequenos; cm/ca/cs = cor do contorno na madeira, no azul e nos símbolos;
@@ -305,6 +331,13 @@ def porta_pc(s, p):
     f = '<path d="M97 168V112A31 31 0 0 1 159 112V168Z" '
     b += pintar(dict(s, w=0, wp=0), p, f) + f + f'fill="none" stroke="{s["mad"][1]}" stroke-width="{10 if p else 7}" stroke-linejoin="round"/>' + tabuas(s, p, (118, 138), 88, 164)
     return svg(destaque(s)+cores(s), b + f'<circle cx="145" cy="132" r="{8 if p else 5.5}" fill="#ffd97f"/>')
+
+def suave_iniciar(s, p):
+    """Porta do botão do menu na Porta Suave. A Porta usa a do logo (alpendre-iniciar, no alpendre-kde-tema)."""
+    b = '<path d="M42 236V114A86 86 0 0 1 214 114V236Z" fill="url(#m)"/>' + pintar(s, p, '<path d="M66 236V116A62 62 0 0 1 190 116V236Z" ')
+    if not p: b += '<path d="M107 62V228M149 62V228" stroke="#000000" stroke-width="4" opacity=".14"/>'
+    b += f'<circle cx="164" cy="156" r="{16 if p else 13}" fill="url(#l)"/>'
+    return svg(destaque(s)+cores(s), b + f'<rect x="24" y="226" width="208" height="{24 if p else 20}" rx="10" fill="{s["mad"][1]}"/>')
 
 # Documentos de escritório: texto, planilha e apresentação
 S.update({
@@ -580,6 +613,7 @@ PROGRAMAS = {
  'loja': ['plasmadiscover', 'org.kde.discover'],
  'terminal': ['utilities-terminal', 'org.kde.konsole', 'konsole'],
  'configuracoes': ['preferences-system', 'systemsettings', 'org.kde.systemsettings'],
+ 'iniciar': ['alpendre-iniciar'],  # porta do botão do menu
 }
 def desenhos_porta(s):
     return {'pasta': lambda n, p: porta(s, n, p), 'gerenciador': lambda p: porta(s, 'pasta', p, True),
@@ -589,9 +623,10 @@ DESENHOS = {
  **{e: desenhos_porta(s) for e, s in PORTAS.items()},
  'Telhado': {'pasta': telhado, 'gerenciador': lambda p: gerenciador(telhado, p), 'loja': telhado_loja, 'terminal': telhado_term, 'configuracoes': telhado_conf,
    'lixeira': lambda p: telhado_lixo(p, False), 'lixeira-cheia': lambda p: telhado_lixo(p, True), 'computador': telhado_pc},
- 'Arco': {'pasta': arco, 'gerenciador': lambda p: gerenciador(arco, p), 'loja': arco_loja, 'terminal': arco_term, 'configuracoes': arco_conf,
-   'lixeira': lambda p: arco_lixo(p, False), 'lixeira-cheia': lambda p: arco_lixo(p, True), 'computador': arco_pc},
+ 'Arco': {'pasta': com_destaque(arco), 'gerenciador': com_destaque(lambda p: gerenciador(arco, p)), 'loja': com_destaque(arco_loja), 'terminal': com_destaque(arco_term), 'configuracoes': com_destaque(arco_conf),
+   'lixeira': com_destaque(lambda p: arco_lixo(p, False)), 'lixeira-cheia': com_destaque(lambda p: arco_lixo(p, True)), 'computador': com_destaque(arco_pc), 'iniciar': com_destaque(arco_iniciar)},
 }
+DESENHOS['Porta-Suave']['iniciar'] = lambda p: suave_iniciar(PORTAS['Porta-Suave'], p)
 TAMANHOS = {'16': True, '22': True, '24': True, 'scalable': False}  # desenho simplificado?
 
 def indice(estilo, escuro):
@@ -616,7 +651,7 @@ if __name__ == '__main__':
     for estilo, desenhos in DESENHOS.items():
         t = f'{saida}/Alpendre-{estilo}'
         icones = [('places', nomes, lambda p, n=n: desenhos['pasta'](n, p)) for n, nomes in NOMES.items()]
-        icones += [('apps', nomes, desenhos[n]) for n, nomes in PROGRAMAS.items()]
+        icones += [('apps', nomes, desenhos[n]) for n, nomes in PROGRAMAS.items() if n in desenhos]
         icones += [('places', nomes, desenhos[n]) for n, nomes in AREA.items()]
         icones += [('mimetypes', nomes, lambda p, n=n, ms=ms: documento(estilo, n, p, ms))
                    for ms, grupo in ((False, DOCUMENTOS), (True, DOCUMENTOS_MS)) for n, nomes in grupo.items()]

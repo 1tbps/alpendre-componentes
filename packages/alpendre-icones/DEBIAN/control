@@ -1,5 +1,5 @@
 Package: alpendre-icones
-Version: 2026.12.31
+Version: 2026.12.31.1
 Architecture: all
 Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
 Section: x11
@@ -11,7 +11,7 @@ Description: ícones do Alpendre OS (pastas e programas do sistema)
  lixeira, o computador e os documentos do Office e do LibreOffice (texto,
  planilha e apresentação) em quatro estilos, para o usuário escolher: Porta (o
  padrão, a porta do logo), Porta Suave (sem contorno), Telhado (casa com
- alpendre) e Arco (liso e moderno). No KDE, as pastas da Porta e da Porta Suave
+ alpendre) e Arco (liso e moderno). No KDE, a Porta, a Porta Suave e o Arco
  seguem a cor de destaque do sistema.
  Cada estilo tem a versão para temas claros e a para temas escuros. Os outros
  ícones vêm do tema que o sistema já usa. Aparecem em Configurações do sistema >

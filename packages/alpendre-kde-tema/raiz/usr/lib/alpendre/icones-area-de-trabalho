@@ -1,17 +1,29 @@
 #!/bin/sh
-# Alpendre OS: os ícones da Área de trabalho trocam na hora quando se muda o tema de ícones.
+# Alpendre OS: os ícones da Área de trabalho e a porta do menu trocam na hora quando se muda o tema de ícones.
 # O Plasma relê o tema, mas não redesenha a Área de trabalho (visto no Plasma 6.7): os ícones antigos ficavam
 # até reiniciar. Aqui avisamos o Plasma, pelo D-Bus, de que os itens dela mudaram, e ele redesenha
-# cada um. Nenhum arquivo nem configuração do usuário é alterado.
+# cada um. Com o botão do menu acontece o mesmo: ele só redesenha quando o nome do ícone muda, então o
+# nome é trocado e devolvido em seguida. No fim, nada fica diferente na configuração do usuário.
 # Chamado pelo alpendre-icones-area-de-trabalho.path a cada mudança no kdeglobals.
 set -u
 tema=$(kreadconfig6 --file kdeglobals --group Icons --key Theme)
 visto=${XDG_RUNTIME_DIR:?}/alpendre-tema-de-icones
 [ -n "$tema" ] && [ "$tema" != "$(cat "$visto" 2>/dev/null)" ] || exit 0
 printf '%s\n' "$tema" > "$visto"
+sleep 1   # o Plasma relê o tema primeiro
+busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s '
+panels().forEach(function (p) {
+  p.widgets().forEach(function (w) {
+    if (!/^org\.kde\.plasma\.(kickoff|kicker|kickerdash)$/.test(w.type)) return;
+    w.currentConfigGroup = ["General"];
+    var icone = w.readConfig("icon", "");
+    if (icone === "") return;
+    w.writeConfig("icon", icone + " ");
+    w.writeConfig("icon", icone);
+  });
+});' >/dev/null 2>&1
 u=${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs   # nome da pasta no idioma do usuário
 pasta=$([ -f "$u" ] && . "$u"; printf '%s' "${XDG_DESKTOP_DIR:-$HOME/Desktop}"); [ -d "$pasta" ] || exit 0
-sleep 1   # o Plasma relê o tema primeiro
 set --
 for f in "$pasta"/*; do
   [ -e "$f" ] || [ -L "$f" ] || continue
