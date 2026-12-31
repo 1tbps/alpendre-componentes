@@ -9,8 +9,11 @@ translucencyEnabled=true
 kwin4_effect_shapecornersEnabled=true
 # Janelas maximizadas com espaço em volta, estilo macOS (script alpendre-espaco-janelas)
 alpendre-espaco-janelasEnabled=true
-# Cada programa volta na posição e no tamanho em que estava (script alpendre-lembrar-janelas)
-alpendre-lembrar-janelasEnabled=true
+
+# Janelas abrem no centro da tela, no tamanho que o programa pede. O script que as devolvia à última
+# posição saiu (31/12/2026): ele só age depois que a janela aparece, e ela piscava ao abrir.
+[Windows]
+Placement=Centered
 
 # library é o nome do arquivo do plugin (sierrabreezeenhanced.so); com outro nome o KWin cai no Breeze
 [org.kde.kdecoration2]
