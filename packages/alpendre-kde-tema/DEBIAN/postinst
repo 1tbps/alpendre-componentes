@@ -17,6 +17,11 @@ case "$1" in
     /usr/lib/alpendre/kde-menu-colorido || true
     /usr/lib/alpendre/apps-x11 || true
     /usr/lib/alpendre/icones-completar || true
+    # Avatares (Configurações > Usuários): só os do Alpendre na lista, que mostra todo .png e .jpg da pasta. Quem
+    # escolheu um dos do KDE não perde a foto: as Configurações guardam uma cópia dela.
+    find /usr/share/plasma/avatars -path /usr/share/plasma/avatars/alpendre -prune -o -type f \( -name '*.png' -o -name '*.jpg' \) -print 2>/dev/null | while read -r f; do
+      dpkg-divert --package alpendre-kde-tema --divert "$f.kde" --rename --add "$f" >/dev/null || true
+    done
     for t in Alpendre AlpendreEscuro Alpendre-Porta Alpendre-Porta-Escuro Alpendre-Porta-Suave Alpendre-Porta-Suave-Escuro Alpendre-Telhado Alpendre-Telhado-Escuro Alpendre-Arco Alpendre-Arco-Escuro hicolor; do [ -d /usr/share/icons/$t ] && gtk-update-icon-cache -q -f /usr/share/icons/$t 2>/dev/null || true; done
     ;;
 esac
