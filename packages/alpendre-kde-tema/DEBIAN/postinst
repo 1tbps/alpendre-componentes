@@ -66,8 +66,14 @@ if [ "$1" = configure ]; then
   # fila BFQ nos HDs mecânicos (65-alpendre-hd.rules): vale já, sem reiniciar
   udevadm control --reload >/dev/null 2>&1 || true
   udevadm trigger --action=change --subsystem-match=block --sysname-match='sd*' >/dev/null 2>&1 || true
-  # fotos dos usuários na tela de login: vigia o AccountsService
-  systemctl enable alpendre-fotos-login.path >/dev/null 2>&1 || true
+  # avatar das contas novas e fotos na tela de login: vigia as contas e, no início, roda uma vez. Na atualização
+  # de uma versão sem o sorteio, quem já tem conta fica como está.
+  [ -z "$2" ] || [ -e /var/lib/alpendre/avatares-sorteados ] || /usr/lib/alpendre/fotos-login --ja-existem || true
+  systemctl enable alpendre-fotos-login.path alpendre-fotos-login.service >/dev/null 2>&1 || true
+  if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    systemctl restart alpendre-fotos-login.path >/dev/null 2>&1 || true
+  fi
   /usr/lib/alpendre/fotos-login || true
   # tela de login do Alpendre (na primeira instalação; depois respeita a escolha do admin)
   if [ -z "$2" ]; then

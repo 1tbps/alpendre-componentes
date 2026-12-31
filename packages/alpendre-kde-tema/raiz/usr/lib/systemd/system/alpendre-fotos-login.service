@@ -1,6 +1,10 @@
 [Unit]
-Description=Alpendre OS: copia as fotos dos usuários para a tela de login
+Description=Alpendre OS: avatar das contas novas e fotos dos usuários na tela de login
 After=local-fs.target
+# no início do computador, antes de o AccountsService ler as contas
+Before=accounts-daemon.service display-manager.service
+# criar uma conta mexe várias vezes seguidas nos arquivos vigiados
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot

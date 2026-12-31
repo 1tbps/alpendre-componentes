@@ -9,7 +9,8 @@ Recommends: alpendre-estilo-aplicativo, alpendre-kwin-cantos, alpendre-kwin-boto
 Homepage: https://github.com/1tbps/alpendre-componentes
 Description: aparência do Alpendre OS no KDE Plasma
  Temas globais Alpendre Claro e Alpendre Escuro (base Breeze, painel translúcido,
- aplicativos GTK acompanham), menu com ícones coloridos nas categorias,
+ aplicativos GTK acompanham), avatar do Alpendre sorteado para a conta nova que
+ não escolheu foto, menu com ícones coloridos nas categorias,
  tela de login do Alpendre (foto do usuário digitado, para computadores no
  domínio, e teclado numérico ligado) e padrões do KWin (transparência,
  desfoque e contorno colorido nas janelas). As janelas voltam na posição e no

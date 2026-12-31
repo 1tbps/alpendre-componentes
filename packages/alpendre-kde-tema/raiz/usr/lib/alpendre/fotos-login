@@ -1,27 +1,106 @@
 #!/bin/sh
-# Alpendre OS: copia a foto de cada usuário (a escolhida em Configurações > Usuários, guardada pelo
+# Alpendre OS: fotos dos usuários. Duas partes: sorteia um avatar do Alpendre para a conta nova que não
+# escolheu nenhum e leva a foto de cada um para a tela de login.
+#   fotos-login               as duas partes
+#   fotos-login --ja-existem  as contas de agora ficam como estão, sem sorteio (na atualização do pacote)
+#
+# Tela de login: copia a foto de cada usuário (a escolhida em Configurações > Usuários, guardada pelo
 # AccountsService) para /var/lib/alpendre/fotos-login/<usuário>, legível pela tela de login.
 # O AccountsService só copia para icons/<usuário> as imagens recortadas; uma foto pronta do
 # sistema (/usr/share/...) fica só como caminho em users/<usuário>, que a tela de login (usuário
-# sddm) não consegue ler. Rodado pelo alpendre-fotos-login.path quando uma foto muda.
+# sddm) não consegue ler. Rodado pelo alpendre-fotos-login.path quando uma foto muda ou
+# uma conta é criada, e no início do computador, antes da tela de login (primeira vez depois da instalação).
 set -u
 AS=/var/lib/AccountsService
 DEST=/var/lib/alpendre/fotos-login
+AVATARES=/usr/share/plasma/avatars/alpendre
+FEITOS=/var/lib/alpendre/avatares-sorteados  # um usuário por linha: cada conta passa pelo sorteio uma vez só
 mkdir -p "$DEST"
-chmod 755 "$DEST"
-for f in "$DEST"/*; do  # usuário que não existe mais no AccountsService
-  [ -e "$f" ] || continue
-  [ -e "$AS/users/$(basename "$f")" ] || rm -f "$f"
-done
-for u in "$AS"/users/*; do
-  [ -f "$u" ] || continue
-  nome=$(basename "$u")
-  icone=$(sed -n 's/^Icon=//p' "$u" | tail -1)
-  [ -n "$icone" ] || icone="$AS/icons/$nome"
-  if [ -f "$icone" ] && [ -r "$icone" ]; then
-    cmp -s "$icone" "$DEST/$nome" || install -m 644 "$icone" "$DEST/$nome"
+
+# contas de pessoas: as locais e as do domínio que o AccountsService já conhece
+contas() {
+  { awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ { print $1 }' /etc/passwd
+    for u in "$AS"/users/*; do
+      [ -f "$u" ] || continue
+      n=$(basename "$u"); id=$(id -u "$n" 2>/dev/null) || continue
+      [ "$id" -ge 1000 ] && [ "$id" -ne 65534 ] && echo "$n"
+    done; } | sort -u
+}
+icone_de() { sed -n 's/^Icon=//p' "$AS/users/$1" 2>/dev/null | tail -1; }
+tem_foto() {
+  i=$(icone_de "$1"); casa=$(getent passwd "$1" | cut -d: -f6)
+  # a foto padrão que a distribuição põe em toda pasta pessoal nova não é escolha de ninguém
+  for f in "$i" "$AS/icons/$1" "$casa/.face" "$casa/.face.icon"; do
+    [ -n "$f" ] && [ -f "$f" ] || continue
+    cmp -s "$f" /etc/skel/.face || cmp -s "$f" /etc/skel/.face.icon || return 0
+  done
+  return 1
+}
+sortear() {  # de preferência, um que ninguém deste computador esteja usando
+  usados=$(cat "$AS"/users/* 2>/dev/null | sed -n 's/^Icon=//p')
+  livres=$(ls "$AVATARES"/*.png 2>/dev/null | grep -vxF -e "$usados")
+  [ -n "$livres" ] || livres=$(ls "$AVATARES"/*.png 2>/dev/null)
+  printf '%s\n' "$livres" | shuf -n 1
+}
+dar_foto() {  # como as Configurações fazem; com o AccountsService parado (início do computador), no arquivo dele
+  if systemctl -q is-active accounts-daemon.service 2>/dev/null; then
+    for t in 1 2 3 4 5; do  # recém-criada, a conta pode ainda não estar no AccountsService
+      o=$(timeout 5 busctl call org.freedesktop.Accounts /org/freedesktop/Accounts \
+        org.freedesktop.Accounts FindUserByName s "$1" 2>/dev/null | sed -n 's/^o "\(.*\)"$/\1/p')
+      ! tem_foto "$1" || return 0  # escolheu uma enquanto isso
+      [ -n "$o" ] && timeout 5 busctl call org.freedesktop.Accounts "$o" \
+        org.freedesktop.Accounts.User SetIconFile s "$2" >/dev/null 2>&1 && [ "$(icone_de "$1")" = "$2" ] && return 0
+      sleep 1
+    done
+    return 1
   else
-    rm -f "$DEST/$nome"
+    a=$AS/users/$1
+    mkdir -p "$AS/users"
+    [ -s "$a" ] || (umask 077; printf '[User]\nSystemAccount=false\n' > "$a")
+    sed -i -e '/^Icon=/d' -e "s|^\[User\]\$|&\nIcon=$2|" "$a"
   fi
+}
+if [ "${1:-}" = --ja-existem ]; then contas > "$FEITOS"; exit 0; fi
+passada() {
+  if [ -d "$AVATARES" ]; then
+    touch "$FEITOS"
+    existem=$(contas)
+    # conta apagada sai da lista: se for criada de novo, tem sorteio de novo (a do domínio fica, mesmo sem rede)
+    while read -r n; do
+      { [ -e "$AS/users/$n" ] || printf '%s\n' "$existem" | grep -qxF -e "$n"; } && echo "$n"
+    done < "$FEITOS" > "$FEITOS.novo"
+    if cmp -s "$FEITOS.novo" "$FEITOS"; then rm -f "$FEITOS.novo"; else mv "$FEITOS.novo" "$FEITOS"; fi
+    for n in $existem; do
+      grep -qxF -e "$n" "$FEITOS" && continue
+      if ! tem_foto "$n"; then
+        a=$(sortear); [ -n "$a" ] && dar_foto "$n" "$a" || continue
+      fi
+      echo "$n" >> "$FEITOS"
+    done
+  fi
+
+  chmod 755 "$DEST"
+  for f in "$DEST"/*; do  # usuário que não existe mais no AccountsService
+    [ -e "$f" ] || continue
+    [ -e "$AS/users/$(basename "$f")" ] || rm -f "$f"
+  done
+  for u in "$AS"/users/*; do
+    [ -f "$u" ] || continue
+    nome=$(basename "$u")
+    icone=$(sed -n 's/^Icon=//p' "$u" | tail -1)
+    [ -n "$icone" ] || icone="$AS/icons/$nome"
+    if [ -f "$icone" ] && [ -r "$icone" ]; then
+      cmp -s "$icone" "$DEST/$nome" || install -m 644 "$icone" "$DEST/$nome"
+    else
+      rm -f "$DEST/$nome"
+    fi
+  done
+}
+# o que mudar enquanto isto roda não dispara o alpendre-fotos-login.path: passa de novo até sossegar
+marca() { stat -c '%i %y' /etc/passwd "$AS/users" "$AS/icons" 2>/dev/null; }
+for v in 1 2 3 4 5 6 7 8 9 10; do
+  antes=$(marca)
+  passada
+  [ "$(marca)" != "$antes" ] || break
 done
 exit 0
