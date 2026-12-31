@@ -14,7 +14,7 @@ name=alpendre
 Image=AlpendreBibliotecanoite
 
 [kcminputrc][Mouse]
-cursorTheme=Alpendre-Cursores-Sobrio-Escuro
+cursorTheme=Alpendre-Cursores-Sobrio-Claro
 
 [kwinrc][org.kde.kdecoration2]
 library=sierrabreezeenhanced
