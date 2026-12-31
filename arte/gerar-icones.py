@@ -80,14 +80,14 @@ def telhado(n, p):
 
 def arco(n, p):
     d = lg('v','#2a72b5','#1f5c96')+lg('g','#62bbf7','#2f86cf')+lg('r','#1d5e9d','#174c80')
-    b = '<path d="M20 196V60Q20 42 38 42H90Q98 42 104 48L116 60H218Q236 60 236 78V196Z" fill="url(#v)"/>'
+    b = '<path d="M20 196V60Q20 42 38 42H90Q98 42 104 48L116 60H218Q236 60 236 78V196Z" fill="url(#b)"/>'
     if not p: b += '<rect x="36" y="74" width="184" height="60" rx="8" fill="#f4f8fc"/>'
     b += '<path d="M20 108Q20 90 38 90H218Q236 90 236 108V200Q236 218 218 218H38Q20 218 20 200Z" fill="url(#g)"/>'
     if not p: b += '<path d="M22 108Q22 92 38 92H218Q234 92 234 108" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>'
     if n == 'pasta':
         # mesma altura e mesmo centro dos outros símbolos, solta da base
-        if p: b += '<path d="M94 192V144A34 34 0 0 1 162 144V192Q162 200 154 200H102Q94 200 94 192Z" fill="url(#r)"/><circle cx="144" cy="162" r="11" fill="#f6cf6a"/>'
-        else: b += '<path d="M101 185V147A27 27 0 0 1 155 147V185Q155 190 150 190H106Q101 190 101 185Z" fill="url(#r)"/><circle cx="143" cy="160" r="6" fill="#f6cf6a"/>'
+        if p: b += '<path d="M94 192V144A34 34 0 0 1 162 144V192Q162 200 154 200H102Q94 200 94 192Z" fill="url(#r)"/><circle cx="144" cy="162" r="11" fill="#dd9f33"/>'
+        else: b += '<path d="M101 185V147A27 27 0 0 1 155 147V185Q155 190 150 190H106Q101 190 101 185Z" fill="url(#r)"/><circle cx="143" cy="160" r="6.5" fill="#dd9f33"/>'
     else:
         b += simb(n,128,155,78 if not p else 100,'#174c80')
     return svg(d, b)
@@ -163,7 +163,7 @@ def arco_term(p):
     return svg(CEU,b+prompt('#ffffff','#f6cf6a',p,26))
 def arco_conf(p):
     b=f'<path d="{engrenagem(114,90)}" fill="#1f5c96" stroke="#1f5c96" stroke-width="10" stroke-linejoin="round"/><circle cx="128" cy="128" r="72" fill="url(#g)"/>'
-    b+=f'<circle cx="128" cy="128" r="{34 if p else 31}" fill="#174c80"/><circle cx="128" cy="128" r="{15 if p else 12}" fill="#f6cf6a"/>'
+    b+=f'<circle cx="128" cy="128" r="{34 if p else 31}" fill="#174c80"/><circle cx="128" cy="128" r="{15 if p else 12}" fill="#dd9f33"/>'
     return svg(CEU+ESCU,b)
 
 # Área de trabalho: Lixeira (vazia e cheia) e Meu computador
@@ -217,33 +217,29 @@ def arco_iniciar(p):
     if not p: b+='<path d="M71 230V114A57 57 0 0 1 185 114" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>'
     b+=f'<circle cx="164" cy="158" r="{15 if p else 12}" fill="#f6cf6a"/><rect x="26" y="226" width="204" height="{24 if p else 20}" rx="10" fill="#1f5c96"/>'
     return svg(CEU+ESCU,b)
-# Os azuis do Arco viram a cor de destaque do KDE, clareada (branco) ou escurecida (preto) por cima.
+# No Arco, o corpo (url(#g) e o fundo da pasta, url(#b)) segue a cor de destaque do KDE, com luz (branco) e
+# sombra (preto) por cima; os símbolos e as outras peças são cinza, para contrastar com qualquer cor.
 ARCO_COR='#4a9fe2'
-ARCO_TONS={'url(#g)':'url(#g)','url(#v)':'url(#v)','url(#r)':'url(#v)','#1f5c96':.38,'#2a72b5':.26,'#174c80':.52}
+ARCO_CINZA=dict(simbolo='#e9edf1', peca='#8d97a2', degrade=('#b4bdc7', '#8d97a2'))
 def arco_destaque(s):
+    z=ARCO_CINZA
     def tom(m):
-        e=m.group(0); c=[x for x in re.findall(r' (?:fill|stroke)="([^"]+)"',e) if x in ARCO_TONS]
-        if not c: return e
-        base=e; cima=e; op=[ARCO_TONS[x] for x in c]; forte=[x for x in op if not isinstance(x,str)]
-        for x in set(c):
-            base=base.replace(f'="{x}"','="currentColor"'); v=ARCO_TONS[x]
-            cima=cima.replace(f'="{x}"',f'="{v}"' if isinstance(v,str) else '="#000000"')
-        if any(isinstance(x,str) for x in op): cima=re.sub(r' stroke="#000000"',lambda _:f' stroke="#000000" stroke-opacity="{forte[0]}"',cima)
-        else: cima=cima.replace('/>',f' opacity="{forte[0]}"/>')
-        return base.replace('/>',' class="ColorScheme-Accent"/>')+cima
-    s=re.sub(r'<(?:path|rect|circle|ellipse)\b[^>]*/>',tom,s)
+        e=m.group(0); g=re.search(r' fill="url\(#[gb]\)"',e)
+        return e.replace(g[0],' class="ColorScheme-Accent" fill="currentColor"')+e if g else e
+    s=re.sub(r'<(?:path|rect|circle)\b[^>]*/>',tom,s)
+    s=s.replace('url(#r)',z['simbolo']).replace('#174c80',z['simbolo']).replace('#1f5c96',z['peca']).replace('#2a72b5',z['peca']).replace('#12304c','#1d242c')
     grad=lambda i,a,oa,b,ob: f'<linearGradient id="{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{a}" stop-opacity="{oa}"/><stop offset="1" stop-color="{b}" stop-opacity="{ob}"/></linearGradient>'
-    d=f'<style type="text/css" id="current-color-scheme">.ColorScheme-Accent{{color:{ARCO_COR};}}</style>'+grad('g','#fff',.2,'#000',.12)+grad('v','#000',.26,'#000',.4)
+    d=f'<style type="text/css" id="current-color-scheme">.ColorScheme-Accent{{color:{ARCO_COR};}}</style>'+grad('g','#fff',.2,'#000',.12)+grad('b','#000',.26,'#000',.4)+lg('v',*z['degrade'])
     return re.sub(r'<defs>.*?</defs>',lambda _:f'<defs>{d}</defs>',s)
 def com_destaque(f): return lambda *a: arco_destaque(f(*a))
 
-# ---- Porta: dois acabamentos do mesmo desenho, "Porta" (traço fino, o padrão) e "Porta Suave" (sem contorno).
+# ---- Porta: dois acabamentos do mesmo desenho, "Porta" (traço fino, o padrão) e "Porta Suave" (contorno mínimo).
 # w/wp = contorno normal e nos tamanhos pequenos; cm/ca/cs = cor do contorno na madeira, no azul e nos símbolos;
 # mad/az/ouro/tela = degradês; tb = força das tábuas; dob = dobradiças; r = arredondamento; cor = cor padrão das pastas.
 PORTAS = {
  'Porta': dict(w=4.5, wp=8, cm='#5d3d22', ca='#1d5a92', cs='#6b4a1c', mad=('#c48f5e', '#93643c'), az=('#58b1f0', '#3585cc'),
    ouro=('#f8da85', '#d9a43e'), tela=('#2a4258', '#16283a'), tb=.45, dob='#46566a', sim='#ffe3a0', g=4, r=16, cor='#3f97e0', clarear=0, luz=(.2, .1)),
- 'Porta-Suave': dict(w=0, wp=0, cm=None, ca=None, cs=None, mad=('#dfb88f', '#c69a6d'), az=('#8accf6', '#5face4'),
+ 'Porta-Suave': dict(w=3, wp=6, cm='#a87f55', ca=None, cs=None, leve=True, mad=('#dfb88f', '#c69a6d'), az=('#8accf6', '#5face4'),
    ouro=('#ffe9b0', '#f0c76c'), tela=('#3d5870', '#2a4257'), tb=0, dob=None, sim='#fff6df', g=0, r=28, cor='#6bb6ee', clarear=.22, luz=(.16, .06)),
 }
 def traco(s, p, k):
@@ -262,12 +258,12 @@ def pintar(s, p, f):
     w = s['wp'] if p else s['w']
     b = f + 'class="ColorScheme-Accent" fill="currentColor"' + (f' stroke="currentColor" stroke-width="{w}" stroke-linejoin="round"' if w else '') + '/>'
     if s['clarear']: b += f + f'fill="#ffffff" fill-opacity="{s["clarear"]}"/>'
-    return b + f + 'fill="url(#lz)"' + (f' stroke="#000000" stroke-opacity=".42" stroke-width="{w}" stroke-linejoin="round"' if w else '') + '/>'
+    return b + f + 'fill="url(#lz)"' + (f' stroke="#000000" stroke-opacity="{".28" if s.get("leve") else ".42"}" stroke-width="{w}" stroke-linejoin="round"' if w else '') + '/>'
 def tabuas(s, p, xs, y0, y1, dx=0, cor='#000000'):
     if p or not s['tb']: return ''
     return ''.join(f'<path d="M{x} {y0}L{x+(128-x)*dx:.0f} {y1}" stroke="{cor}" stroke-width="3.5" opacity="{s["tb"]}"/>' for x in xs)
 def papel_porta(s, p):  # contorno das folhas de papel
-    w = (8 if p else 4.5) if s['cm'] else (0 if p else 3)
+    w = s['wp'] if p else s['w']
     return f' stroke="{s["cm"] or "#d8cbb6"}" stroke-width="{w}" stroke-linejoin="round"'
 def argola(s, p):
     if p: return f'<circle cx="128" cy="154" r="22" fill="url(#l)"{fio(s, p, 8, 8)}/>'
@@ -296,7 +292,7 @@ def porta(s, n, p, papeis=False):
     return svg(d+cores(s), b)
 def porta_loja(s, p):
     alca = '<path d="M86 84V68A42 42 0 0 1 170 68V84" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round"/>'
-    b = alca % (s['cm'], 26 if p else 20) if s['cm'] else ''
+    b = alca % (s['cm'], ((25 if p else 17) if s.get('leve') else 26 if p else 20))
     b += alca % (s['ouro'][1], 13 if p else 11); r = s['r']
     b += pintar(s, p, f'<path d="M40 76H216L230 {234-r}Q231 234 {230-r} 234H{26+r}Q25 234 26 {234-r}Z" ') + tabuas(s, p, (80, 128, 176), 108, 230, -.12)
     b += f'<path d="M{40+r/2} 72H{216-r/2}Q216 72 217 82L219 104H37L39 82Q40 72 {40+r/2} 72Z" fill="url(#m)"{traco(s, p, "cm")}/>'
@@ -310,7 +306,8 @@ def porta_term(s, p):
     return svg(cores(s), b)
 def porta_conf(s, p):
     w = s['wp'] if p else s['w']
-    b = f'<path d="{engrenagem(108, 88)}" fill="url(#l)" stroke="{s["cs"] or "url(#l)"}" stroke-width="{w or 16}" stroke-linejoin="round"/>'
+    e = f'<path d="{engrenagem(108, 88)}" fill="url(#l)" stroke="%s" stroke-width="{16 if s.get("leve") else w}" stroke-linejoin="round"/>'
+    b = (e % '#b98f4e').replace('stroke-width="16"', f'stroke-width="{16+2*w}"') + e % 'url(#l)' if s.get('leve') else e % s['cs']
     b += pintar(s, p, '<circle cx="128" cy="128" r="62" ') + tabuas(s, p, (100, 156), 75, 181) + tabuas(s, p, (128,), 67, 189)
     return svg(destaque(s)+cores(s), b + f'<circle cx="128" cy="128" r="{25 if p else 21}" fill="{"url(#l)" if s["cs"] else s["sim"]}"{fio(s, p, 4.5, 7)}/>')
 def porta_lixo(s, p, cheia):
@@ -334,10 +331,10 @@ def porta_pc(s, p):
 
 def suave_iniciar(s, p):
     """Porta do botão do menu na Porta Suave. A Porta usa a do logo (alpendre-iniciar, no alpendre-kde-tema)."""
-    b = '<path d="M42 236V114A86 86 0 0 1 214 114V236Z" fill="url(#m)"/>' + pintar(s, p, '<path d="M66 236V116A62 62 0 0 1 190 116V236Z" ')
+    b = '<path d="M42 236V114A86 86 0 0 1 214 114V236Z" fill="url(#m)"%s/>' % traco(s, p, 'cm') + pintar(s, p, '<path d="M66 236V116A62 62 0 0 1 190 116V236Z" ')
     if not p: b += '<path d="M107 62V228M149 62V228" stroke="#000000" stroke-width="4" opacity=".14"/>'
     b += f'<circle cx="164" cy="156" r="{16 if p else 13}" fill="url(#l)"/>'
-    return svg(destaque(s)+cores(s), b + f'<rect x="24" y="226" width="208" height="{24 if p else 20}" rx="10" fill="{s["mad"][1]}"/>')
+    return svg(destaque(s)+cores(s), b + f'<rect x="24" y="226" width="208" height="{24 if p else 20}" rx="10" fill="{s["mad"][1]}"{traco(s, p, "cm")}/>')
 
 # Documentos de escritório: texto, planilha e apresentação
 S.update({

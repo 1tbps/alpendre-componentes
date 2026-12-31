@@ -1,0 +1,6 @@
+#!/bin/sh
+# Alpendre OS: o Firefox da Mozilla não se reconhece no firefox.desktop (procura /usr/lib/firefox/firefox-bin e lá está
+# "firefox"). Por isso sempre acha que não é o navegador padrão e, ao virar padrão, cria um atalho próprio sem
+# ícone (userapp-Firefox-*.desktop), que vai para os favoritos do menu. Com MOZ_APP_LAUNCHER ele usa o firefox.desktop.
+export MOZ_APP_LAUNCHER=/usr/local/bin/firefox
+exec /usr/bin/firefox "$@"

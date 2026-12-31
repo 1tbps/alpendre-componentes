@@ -768,7 +768,10 @@ namespace Breeze
         setBorders(QMargins(left, top, right, bottom));
 
         // extended sizes
-        const int extSize = s->largeSpacing();
+        // Alpendre OS: a faixa invisível para redimensionar, fora da janela, era s->largeSpacing() e tomava o vão
+        // de 12 px que o alpendre-espaco-janelas deixa entre as janelas: o clique no vão caía sempre numa
+        // delas. Com 3 px ainda dá para puxar a borda, e o resto do vão é da área de trabalho.
+        const int extSize = 3;
         int extHSides = 0;
         int extVSides = 0;
         if (borderSize() <= 1)
