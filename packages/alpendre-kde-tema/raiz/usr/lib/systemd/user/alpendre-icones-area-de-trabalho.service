@@ -1,0 +1,8 @@
+[Unit]
+Description=Alpendre OS: redesenha os ícones da Área de trabalho
+# o kdeglobals pode mudar várias vezes seguidas
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/lib/alpendre/icones-area-de-trabalho
