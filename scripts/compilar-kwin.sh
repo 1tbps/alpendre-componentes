@@ -65,9 +65,10 @@ compilar() {  # nome
 # da compilação em diante, então só sai de novo quando a versão dele subir, e não a cada Plasma.
 estilo() {
   local nome=alpendre-estilo-aplicativo T; T=$(mktemp -d)
-  local P=$R/packages/$nome VER QT pedido
+  local P=$R/packages/$nome VER QT KF pedido
   VER=$(sed -n 's/^Version: *//p' "$P/DEBIAN/control")
   QT=$(dpkg-query -W -f '${Version}' libqt6widgets6 | grep -oE '^[0-9]+\.[0-9]+') || return 1
+  KF=$(dpkg-query -W -f '${Version}' libkf6windowsystem6 | grep -oE '^([0-9]+:)?[0-9]+\.[0-9]+') || return 1
   cmake -S "$P/fonte" -B "$T/b" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr >/dev/null \
     && cmake --build "$T/b" -j"$(nproc)" >/dev/null \
     && DESTDIR="$T/pkg" cmake --install "$T/b" --strip >/dev/null || return 1
@@ -79,7 +80,8 @@ estilo() {
   mkdir -p "$T/pkg/DEBIAN"
   {
     sed '/^Description:/,$d' "$P/DEBIAN/control"
-    echo "Depends: kde-style-breeze, libqt6widgets6 (>= $QT)"
+    echo "Depends: kde-style-breeze, libqt6widgets6 (>= $QT), libkf6windowsystem6 (>= $KF)"
+    echo "Recommends: alpendre-kwin-vidro"
     echo "Installed-Size: $(du -sk "$T/pkg" | cut -f1)"
     sed -n '/^Description:/,$p' "$P/DEBIAN/control"
   } > "$T/pkg/DEBIAN/control"

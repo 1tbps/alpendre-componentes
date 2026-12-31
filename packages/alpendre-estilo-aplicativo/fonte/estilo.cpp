@@ -1,9 +1,18 @@
 #include "estilo.h"
+#include <KWindowEffects>
+#include <KX11Extras>
 #include <QAbstractItemView>
+#include <QDialog>
+#include <QGuiApplication>
+#include <QMainWindow>
+#include <QPaintEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyleFactory>
 #include <QStyleOption>
+#include <QTimer>
+#include <QWindow>
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -14,6 +23,13 @@ constexpr int LARGURA_MAIS_MENOS = 26;
 constexpr int CHAVINHA = 32;  // largura da caixa de marcar do Arco
 constexpr int CAIXA_ARCO = CHAVINHA + 2;
 constexpr int FOLGA_ABA = 6;  // espaço entre a aba solta (Arco e Vidro) e o quadro
+
+// Fundo das janelas no Vidro: quanto da cor da janela fica por cima do desfoque. As listas somam metade disso.
+constexpr qreal VIDRO_JANELA = 0.70;
+constexpr qreal VIDRO_LISTA = 0.35;
+constexpr int RAIO_JANELA = 16;  // o Size do alpendre-kwin-cantos no kwinrc
+constexpr char JANELA_DE_VIDRO[] = "_alpendre_vidro";
+constexpr char LISTA_DE_VIDRO[] = "_alpendre_vidro_lista";
 
 qreal raioPeca(V v, const QRectF &r)
 {
@@ -739,4 +755,140 @@ int AlpendreEstilo::pixelMetric(PixelMetric m, const QStyleOption *o, const QWid
     if (m == PM_IndicatorWidth && v == Visual::Arco && !qobject_cast<const QAbstractItemView *>(w))
         return CAIXA_ARCO;
     return QProxyStyle::pixelMetric(m, o, w);
+}
+
+// ---- fundo das janelas em vidro (só no visual Vidro) ----
+// Só o fundo fica translúcido; texto, ícones e botões continuam sólidos. O desfoque é o do KWin.
+namespace
+{
+// Vídeo, 3D e telas do próprio sistema: fundo translúcido ali dá defeito ou atrapalha
+bool programaSolido()
+{
+    static const bool solido = [] {
+        static const QLatin1String fora[] = {
+            QLatin1String("plasmashell"), QLatin1String("ksplashqml"), QLatin1String("kscreenlocker_greet"),
+            QLatin1String("ksmserver-logout-greeter"), QLatin1String("kwin_wayland"), QLatin1String("kwin_x11"),
+            QLatin1String("spectacle"), QLatin1String("vlc"), QLatin1String("smplayer"), QLatin1String("dragon"),
+            QLatin1String("kaffeine"), QLatin1String("kdenlive"), QLatin1String("obs"), QLatin1String("krita"),
+            QLatin1String("VirtualBox"), QLatin1String("VirtualBoxVM"), QLatin1String("calamares"),
+            // quase toda em QML, que cobre o fundo: só a faixa dos botões ficaria em vidro
+            QLatin1String("systemsettings"), QLatin1String("kinfocenter")};
+        const QString nome = QCoreApplication::applicationFilePath().section(QLatin1Char('/'), -1);
+        return std::any_of(std::begin(fora), std::end(fora), [&](QLatin1String f) { return nome == f; });
+    }();
+    return solido;
+}
+
+bool podeVirarVidro(const QWidget *w)
+{
+    if (!w->isWindow() || !(qobject_cast<const QMainWindow *>(w) || qobject_cast<const QDialog *>(w)))
+        return false;
+    if (w->testAttribute(Qt::WA_TranslucentBackground) || w->testAttribute(Qt::WA_NoSystemBackground)
+        || w->testAttribute(Qt::WA_OpaquePaintEvent) || w->testAttribute(Qt::WA_PaintOnScreen)
+        || w->windowFlags().testFlag(Qt::FramelessWindowHint) || w->graphicsProxyWidget())
+        return false;
+    // A transparência é decidida quando a janela nasce. Muitos programas (o Dolphin, por exemplo) já chegam aqui com
+    // ela criada, ainda escondida: dá para refazê-la. Já na tela, ou com janelas dentro dela, fica sólida até reabrir.
+    if (w->testAttribute(Qt::WA_WState_Created)
+        && (w->isVisible() || !w->windowHandle() || !w->windowHandle()->findChildren<QWindow *>().isEmpty()))
+        return false;
+    const QString plataforma = QGuiApplication::platformName();
+    return plataforma == QLatin1String("wayland") || plataforma == QLatin1String("xcb");
+}
+
+// Sem o desfoque ligado, a janela continua sólida: texto de trás misturado com o da frente não se lê
+bool temDesfoque()
+{
+    return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind)
+        && (QGuiApplication::platformName() != QLatin1String("xcb") || KX11Extras::compositingActive());
+}
+
+bool ehLista(const QWidget *w)
+{
+    const QWidget *pai = w->parentWidget();
+    return pai && w->autoFillBackground() && w->backgroundRole() == QPalette::Base
+        && (pai->inherits("KItemListContainerViewport")
+            || (qobject_cast<const QAbstractItemView *>(pai) && qobject_cast<const QAbstractItemView *>(pai)->viewport() == w));
+}
+
+// O desfoque não pode passar dos cantos de baixo, que o KWin arredonda (os de cima são da barra de título)
+void pedirDesfoque(QWidget *w)
+{
+    QWindow *janela = w->windowHandle();
+    if (!janela)
+        return;
+    const int l = w->width(), a = w->height(), r = RAIO_JANELA;
+    QRegion area(0, 0, l, a);
+    for (int y = 0; y < r && l > 2 * r && a > 2 * r; ++y) {
+        const int fora = r - int(std::sqrt(qreal(r * r - y * y)));
+        const int linha = a - r + y;
+        area -= QRect(0, linha, fora, 1);
+        area -= QRect(l - fora, linha, fora, 1);
+    }
+    KWindowEffects::enableBlurBehind(janela, true, area);
+}
+}
+
+void AlpendreEstilo::polish(QWidget *w)
+{
+    QProxyStyle::polish(w);
+    if (v != V::Vidro || programaSolido())
+        return;
+    if (podeVirarVidro(w)) {
+        w->setProperty(JANELA_DE_VIDRO, true);
+        if (w->windowHandle())
+            w->windowHandle()->destroy();  // o Qt a cria de novo ao mostrar, agora com transparência
+        w->setAttribute(Qt::WA_TranslucentBackground);
+        w->installEventFilter(this);
+        temDesfoque();  // no Wayland a resposta demora um instante: pergunta já
+    } else if (ehLista(w)) {
+        w->setProperty(LISTA_DE_VIDRO, true);
+        w->setAutoFillBackground(false);
+        w->installEventFilter(this);
+    }
+}
+
+void AlpendreEstilo::unpolish(QWidget *w)
+{
+    if (w->property(JANELA_DE_VIDRO).toBool()) {
+        w->removeEventFilter(this);
+        w->setProperty(JANELA_DE_VIDRO, QVariant());
+        w->setAttribute(Qt::WA_TranslucentBackground, false);
+        w->setAttribute(Qt::WA_NoSystemBackground, false);
+        if (w->windowHandle())
+            KWindowEffects::enableBlurBehind(w->windowHandle(), false);
+    } else if (w->property(LISTA_DE_VIDRO).toBool()) {
+        w->removeEventFilter(this);
+        w->setProperty(LISTA_DE_VIDRO, QVariant());
+        w->setAutoFillBackground(true);
+    }
+    QProxyStyle::unpolish(w);
+}
+
+bool AlpendreEstilo::eventFilter(QObject *o, QEvent *e)
+{
+    if (e->type() == QEvent::Paint || e->type() == QEvent::Show || e->type() == QEvent::Resize) {
+        auto *w = qobject_cast<QWidget *>(o);
+        const bool janela = w && w->property(JANELA_DE_VIDRO).toBool();
+        if (e->type() != QEvent::Paint) {
+            if (janela) {
+                pedirDesfoque(w);
+                if (e->type() == QEvent::Show && !temDesfoque())
+                    QTimer::singleShot(300, w, [w] { w->update(); });
+            }
+        } else if (janela || (w && w->property(LISTA_DE_VIDRO).toBool())) {
+            const bool vidro = w->window()->property(JANELA_DE_VIDRO).toBool() && temDesfoque();
+            QBrush fundo = w->palette().brush(janela ? QPalette::Window : QPalette::Base);
+            if (vidro && fundo.style() == Qt::SolidPattern) {
+                QColor c = fundo.color();
+                c.setAlphaF(c.alphaF() * (janela ? VIDRO_JANELA : VIDRO_LISTA));
+                fundo.setColor(c);
+            }
+            QPainter p(w);
+            if (janela)
+                p.setCompositionMode(QPainter::CompositionMode_Source);
+            p.fillRect(static_cast<QPaintEvent *>(e)->rect(), fundo);
+        }
+    }
+    return QProxyStyle::eventFilter(o, e);
 }
