@@ -225,8 +225,19 @@ def traco(s, p, k):
     return f' stroke="{s[k]}" stroke-width="{w}" stroke-linejoin="round"' if s[k] and w else ''
 def fio(s, p, w, wp):  # contorno dos símbolos dourados
     return f' stroke="{s["cs"]}" stroke-width="{wp if p else w}"' if s['cs'] else ''
-def cores(s): return lg('m', *s['mad'])+lg('a', *s['az'])+lg('l', *s['ouro'])+lg('s', *s['tela'])+lg('q', '#cfeaff', '#8ccbf3')
-def tabuas(s, p, xs, y0, y1, dx=0, cor='#1b5287'):
+def cores(s): return lg('m', *s['mad'])+lg('l', *s['ouro'])+lg('s', *s['tela'])+'<linearGradient id="q" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>'
+def destaque(s):
+    """Cor de destaque do KDE: classe ColorScheme-Accent, trocada na hora pelo KIconLoader porque o
+    index.theme tem FollowsColorScheme. Fora do KDE, fica a cor padrão do estilo."""
+    return (f'<style type="text/css" id="current-color-scheme">.ColorScheme-Accent{{color:{s["cor"]};}}</style>'
+      '<linearGradient id="lz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="%s"/><stop offset="1" stop-color="#000" stop-opacity="%s"/></linearGradient>' % s['luz'])
+def pintar(s, p, f):
+    """Forma f ('<path d="..." ') na cor de destaque, com contorno e luz do estilo."""
+    w = s['wp'] if p else s['w']
+    b = f + 'class="ColorScheme-Accent" fill="currentColor"' + (f' stroke="currentColor" stroke-width="{w}" stroke-linejoin="round"' if w else '') + '/>'
+    if s['clarear']: b += f + f'fill="#ffffff" fill-opacity="{s["clarear"]}"/>'
+    return b + f + 'fill="url(#lz)"' + (f' stroke="#000000" stroke-opacity=".42" stroke-width="{w}" stroke-linejoin="round"' if w else '') + '/>'
+def tabuas(s, p, xs, y0, y1, dx=0, cor='#000000'):
     if p or not s['tb']: return ''
     return ''.join(f'<path d="M{x} {y0}L{x+(128-x)*dx:.0f} {y1}" stroke="{cor}" stroke-width="3.5" opacity="{s["tb"]}"/>' for x in xs)
 def papel_porta(s, p):  # contorno das folhas de papel
@@ -237,23 +248,17 @@ def argola(s, p):
     b = f'<circle cx="128" cy="163" r="23" fill="none" stroke="{s["cs"]}" stroke-width="16"/>' if s['cs'] else '<circle cx="128" cy="167" r="23" fill="none" stroke="#000000" stroke-width="9" opacity=".35"/>'
     return b + f'<circle cx="128" cy="163" r="23" fill="none" stroke="url(#l)" stroke-width="9"/><circle cx="128" cy="137" r="13" fill="url(#l)"{fio(s, p, 4, 4)}/>'
 def porta(s, n, p, papeis=False):
-    """Pasta. A frente usa a cor de destaque do KDE (classe ColorScheme-Accent, trocada na hora pelo
-    KIconLoader porque o index.theme tem FollowsColorScheme); fora do KDE, fica a cor padrão do estilo."""
-    r = s['r']; w = s['wp'] if p else s['w']
-    d = f'<style type="text/css" id="current-color-scheme">.ColorScheme-Accent{{color:{s["cor"]};}}</style>'
-    d += '<linearGradient id="lz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="%s"/><stop offset="1" stop-color="#000" stop-opacity="%s"/></linearGradient>' % s['luz']
+    """Pasta. A frente usa a cor de destaque."""
+    r = s['r']; w = s['wp'] if p else s['w']; d = destaque(s)
     b = f'<path d="M20 200V{44+r}Q20 44 {20+r} 44H92Q101 44 107 51L117 63H{236-r}Q236 63 236 {63+r}V200Z" fill="url(#m)"{traco(s, p, "cm")}/>'
     if papeis:  # gerenciador de arquivos: a pasta com folhas saindo de dentro
         c = papel_porta(s, p)
         b += f'<rect x="122" y="28" width="84" height="110" rx="8" fill="#ffd97f" transform="rotate(7 166 80)"{c}/><rect x="50" y="20" width="96" height="120" rx="8" fill="#fdfdfb" transform="rotate(-6 100 80)"{c}/>'
         if not p: b += '<path d="M68 42H112M68 58H100" stroke="#b4c4d3" stroke-width="6" stroke-linecap="round" transform="rotate(-6 100 80)"/>'
     elif not p: b += '<path d="M22 84H234V96H22Z" fill="#4a2c12" opacity=".16"/>'
-    f = f'<rect x="20" y="92" width="216" height="126" rx="{r}" '
-    b += f + 'class="ColorScheme-Accent" fill="currentColor"' + (f' stroke="currentColor" stroke-width="{w}"' if w else '') + '/>'
-    if s['clarear']: b += f + f'fill="#ffffff" fill-opacity="{s["clarear"]}"/>'
-    b += f + 'fill="url(#lz)"' + (f' stroke="#000000" stroke-opacity=".42" stroke-width="{w}"' if w else '') + '/>'
+    b += pintar(s, p, f'<rect x="20" y="92" width="216" height="126" rx="{r}" ')
     if not p: b += f'<path d="M{20+r} {98 if w else 96}H{236-r}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".38"/>'
-    b += tabuas(s, p, (74, 128, 182), 101, 213, cor='#000000')
+    b += tabuas(s, p, (74, 128, 182), 101, 213)
     if s['dob'] and not p:
         b += ''.join(f'<path d="M192 {y}H234V{y+9}H192Q187 {y+4.5} 192 {y}Z" fill="#2b3440" fill-opacity=".75"/>' for y in (120, 184))
     if n == 'pasta': b += argola(s, p)
@@ -267,10 +272,10 @@ def porta_loja(s, p):
     alca = '<path d="M86 84V68A42 42 0 0 1 170 68V84" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round"/>'
     b = alca % (s['cm'], 26 if p else 20) if s['cm'] else ''
     b += alca % (s['ouro'][1], 13 if p else 11); r = s['r']
-    b += f'<path d="M40 76H216L230 {234-r}Q231 234 {230-r} 234H{26+r}Q25 234 26 {234-r}Z" fill="url(#a)"{traco(s, p, "ca")}/>' + tabuas(s, p, (80, 128, 176), 108, 230, -.12)
+    b += pintar(s, p, f'<path d="M40 76H216L230 {234-r}Q231 234 {230-r} 234H{26+r}Q25 234 26 {234-r}Z" ') + tabuas(s, p, (80, 128, 176), 108, 230, -.12)
     b += f'<path d="M{40+r/2} 72H{216-r/2}Q216 72 217 82L219 104H37L39 82Q40 72 {40+r/2} 72Z" fill="url(#m)"{traco(s, p, "cm")}/>'
-    if not p: b += '<path d="M37 104H219V112H36Z" fill="#0f3d66" opacity=".18"/>'
-    return svg(cores(s), b + grade(128, 169, 34 if p else 30, 13, s['sim'], '#ffffff', s['cs'] or '', 6 if p else 4))
+    if not p: b += '<path d="M37 104H219V112H36Z" fill="#000000" opacity=".16"/>'
+    return svg(destaque(s)+cores(s), b + grade(128, 169, 34 if p else 30, 13, s['sim'], '#ffffff', s['cs'] or '', 6 if p else 4))
 def porta_term(s, p):
     r = s['r']; w = 18 if p else 12
     b = f'<rect x="20" y="32" width="216" height="172" rx="{r}" fill="url(#m)"{traco(s, p, "cm")}/><rect x="10" y="202" width="236" height="22" rx="11" fill="{s["mad"][1]}"{traco(s, p, "cm")}/>'
@@ -280,25 +285,26 @@ def porta_term(s, p):
 def porta_conf(s, p):
     w = s['wp'] if p else s['w']
     b = f'<path d="{engrenagem(108, 88)}" fill="url(#l)" stroke="{s["cs"] or "url(#l)"}" stroke-width="{w or 16}" stroke-linejoin="round"/>'
-    b += f'<circle cx="128" cy="128" r="62" fill="url(#a)"{traco(s, p, "ca")}/>' + tabuas(s, p, (100, 156), 75, 181) + tabuas(s, p, (128,), 67, 189)
-    return svg(cores(s), b + f'<circle cx="128" cy="128" r="{25 if p else 21}" fill="{"url(#l)" if s["cs"] else s["sim"]}"{fio(s, p, 4.5, 7)}/>')
+    b += pintar(s, p, '<circle cx="128" cy="128" r="62" ') + tabuas(s, p, (100, 156), 75, 181) + tabuas(s, p, (128,), 67, 189)
+    return svg(destaque(s)+cores(s), b + f'<circle cx="128" cy="128" r="{25 if p else 21}" fill="{"url(#l)" if s["cs"] else s["sim"]}"{fio(s, p, 4.5, 7)}/>')
 def porta_lixo(s, p, cheia):
     r = s['r']; b = ''
     if cheia:
         t = papel_porta(s, p)
         b += f'<path d="M142 110L152 40L204 50L194 110Z" fill="#ffd97f"{t}/><path d="M60 110L54 50L104 36L122 110Z" fill="#fdfdfb"{t}/><path d="M98 110L94 66L118 46L150 58L158 110Z" fill="#e3ecf4"{t}/>'
         if not p: b += '<path d="M70 64L94 57M72 78L90 73" stroke="#b4c4d3" stroke-width="5" stroke-linecap="round"/>'
-    b += f'<path d="M46 96H210L197 {236-r}Q195 236 {197-r} 236H{59+r}Q61 236 59 {236-r}Z" fill="url(#a)"{traco(s, p, "ca")}/>' + tabuas(s, p, (90, 128, 166), 112, 232, .18)
+    b += pintar(s, p, f'<path d="M46 96H210L197 {236-r}Q195 236 {197-r} 236H{59+r}Q61 236 59 {236-r}Z" ') + tabuas(s, p, (90, 128, 166), 112, 232, .18)
     if s['dob'] and not p: b += f'<path d="M53.500 176H202.500L201 187H55Z" fill="{s["dob"]}"/>'
-    if not p: b += '<path d="M46 108H210L209 118H47Z" fill="#0f3d66" opacity=".18"/>'
+    if not p: b += '<path d="M46 108H210L209 118H47Z" fill="#000000" opacity=".16"/>'
     b += f'<rect x="34" y="86" width="188" height="24" rx="12" fill="url(#m)"{traco(s, p, "cm")}/>'
     if not cheia: b += f'<path d="M52 86Q56 52 92 52H164Q200 52 204 86Z" fill="url(#m)"{traco(s, p, "cm")}/><circle cx="128" cy="40" r="{15 if p else 13}" fill="url(#l)"{fio(s, p, 4.5, 7)}/>'
-    return svg(cores(s), b)
+    return svg(destaque(s)+cores(s), b)
 def porta_pc(s, p):
     r = s['r']; b = f'<path d="M108 178H148L154 216H102Z" fill="{s["mad"][1]}"{traco(s, p, "cm")}/><rect x="70" y="212" width="116" height="20" rx="10" fill="{s["mad"][0]}"{traco(s, p, "cm")}/>'
-    b += f'<rect x="16" y="28" width="224" height="158" rx="{r}" fill="url(#m)"{traco(s, p, "cm")}/><rect x="34" y="46" width="188" height="122" rx="{r*.6:.0f}" fill="url(#q)"/>'
-    b += f'<path d="M97 168V112A31 31 0 0 1 159 112V168Z" fill="url(#a)" stroke="{s["mad"][1]}" stroke-width="{10 if p else 7}" stroke-linejoin="round"/>' + tabuas(s, p, (118, 138), 88, 164)
-    return svg(cores(s), b + f'<circle cx="145" cy="132" r="{8 if p else 5.5}" fill="#ffd97f"/>')
+    b += f'<rect x="16" y="28" width="224" height="158" rx="{r}" fill="url(#m)"{traco(s, p, "cm")}/><rect x="34" y="46" width="188" height="122" rx="{r*.6:.0f}" class="ColorScheme-Accent" fill="currentColor"/><rect x="34" y="46" width="188" height="122" rx="{r*.6:.0f}" fill="url(#q)"/>'
+    f = '<path d="M97 168V112A31 31 0 0 1 159 112V168Z" '
+    b += pintar(dict(s, w=0, wp=0), p, f) + f + f'fill="none" stroke="{s["mad"][1]}" stroke-width="{10 if p else 7}" stroke-linejoin="round"/>' + tabuas(s, p, (118, 138), 88, 164)
+    return svg(destaque(s)+cores(s), b + f'<circle cx="145" cy="132" r="{8 if p else 5.5}" fill="#ffd97f"/>')
 
 # Documentos de escritório: texto, planilha e apresentação
 S.update({

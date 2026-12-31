@@ -1,0 +1,7 @@
+[Unit]
+Description=Alpendre OS: percebe a troca do tema de ícones
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=%h/.config/kdeglobals
+PathChanged=%h/.config/kdedefaults/kdeglobals
