@@ -1,7 +1,8 @@
 [Unit]
-Description=Alpendre OS: fotos dos usuários na tela de login (vigia o AccountsService)
+Description=Alpendre OS: avatar das contas novas e fotos na tela de login (vigia as contas)
 
 [Path]
+PathChanged=/etc/passwd
 PathChanged=/var/lib/AccountsService/users
 PathChanged=/var/lib/AccountsService/icons
 Unit=alpendre-fotos-login.service

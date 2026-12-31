@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 if [ "$1" = purge ] || [ "$1" = remove ]; then
-  rm -rf /usr/share/alpendre/kde-menu /var/lib/alpendre/fotos-login
+  rm -rf /usr/share/alpendre/kde-menu /var/lib/alpendre/fotos-login /var/lib/alpendre/avatares-sorteados
   grep -l "^# Alpendre OS: cópia de" /usr/local/share/applications/*.desktop 2>/dev/null | xargs -r rm -f
   rm -f /etc/sddm.conf.d/20-alpendre-tema.conf
   for t in default breeze-dark breeze-light; do  # os Breeze voltam para a lista Estilo do Plasma
@@ -15,6 +15,9 @@ if [ "$1" = purge ] || [ "$1" = remove ]; then
     dpkg-divert --list "$f" | grep -q alpendre-kde-tema || continue
     [ ! -f "$f.kde" ] || mv -f "$f.kde" "$f"
     dpkg-divert --package alpendre-kde-tema --no-rename --remove "$f" >/dev/null || true
+  done
+  find /usr/share/plasma/avatars -name '*.kde' 2>/dev/null | while read -r f; do  # os avatares do KDE voltam para a lista
+    dpkg-divert --package alpendre-kde-tema --rename --remove "${f%.kde}" >/dev/null || true
   done
   f=/usr/share/sddm/themes/breeze/metadata.desktop  # o Breeze volta para a lista da Tela de autenticação
   if dpkg-divert --list "$f" | grep -q alpendre-kde-tema; then
