@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Description": "Alpendre OS: entrega o Breeze às telas do KDE que o pedem pelo nome, sem aparecer na lista",
+        "Name": "Breeze"
+    },
+    "org.kde.kdecoration3": {
+        "themes": true
+    }
+}

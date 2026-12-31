@@ -1,10 +1,10 @@
 #!/bin/sh
 set -e
-# O Breeze volta para a lista quando o pacote sai ou volta para uma versão de antes de 30/12/2026
-if [ "$1" = remove ] || [ "$1" = purge ] || [ "$1" = disappear ] || { [ "$1" = upgrade ] && dpkg --compare-versions "$2" lt 2026.12.30~; }; then
+# O Breeze volta para o lugar e para a lista quando o pacote sai
+case "$1" in remove|purge|disappear|abort-install)
   B=/usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3/org.kde.breeze
   if dpkg-divert --list "$B.so" | grep -q alpendre-kwin-botoes; then
     dpkg-divert --package alpendre-kwin-botoes --rename --remove "$B.so" >/dev/null
-  fi
-fi
+  fi ;;
+esac
 exit 0

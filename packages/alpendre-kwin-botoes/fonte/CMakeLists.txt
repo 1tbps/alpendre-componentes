@@ -135,4 +135,14 @@ kcmutils_generate_desktop_file(sierrabreezeenhanced)
 # ${PLUGIN_INSTALL_DIR}/org.kde.kdecoration2) install(FILES
 # config/breezedecorationconfig.desktop DESTINATION  ${SERVICES_INSTALL_DIR})
 
+# Alpendre OS: org.kde.breeze.so, que passa os pedidos ao Breeze guardado sem o .so (ver o .cpp)
+add_library(breezeparaokde MODULE breezeparaokde.cpp)
+set_target_properties(breezeparaokde PROPERTIES PREFIX "" OUTPUT_NAME "org.kde.breeze")
+target_compile_definitions(
+  breezeparaokde
+  PRIVATE BREEZE_GUARDADO="${KDE_INSTALL_FULL_PLUGINDIR}/${KDECORATION_PLUGIN_DIR}/org.kde.breeze")
+target_link_libraries(breezeparaokde PRIVATE Qt6::Core KDecoration3::KDecoration KF6::CoreAddons)
+install(TARGETS breezeparaokde
+        DESTINATION ${KDE_INSTALL_PLUGINDIR}/${KDECORATION_PLUGIN_DIR})
+
 add_subdirectory(config)
