@@ -1,0 +1,26 @@
+#!/bin/bash
+# Alpendre OS: em HD mecânico, lê os programas principais para a memória depois do login, para abrirem mais rápido
+# na primeira vez. Medido num Toshiba de 500 GB (31/12/2026), até a janela aparecer: Dolphin de 5,5 para 2,4 s e
+# Configurações de 7,8 para 4,6 s. Roda pelo alpendre-programas-prontos.service, com prioridade mínima, e a fila BFQ
+# (65-alpendre-hd.rules) dá passagem aos outros programas. A memória é devolvida quando alguém precisa dela.
+export LC_ALL=C
+disco=$(findmnt -nvo SOURCE /)
+[ "$(lsblk -ndo ROTA "$disco" 2>/dev/null | tr -d ' ')" = 1 ] || { echo "disco não é mecânico: nada a fazer"; exit 0; }
+[ "$(awk '/^MemAvailable/{print int($2/1024)}' /proc/meminfo)" -ge 3000 ] || { echo "menos de 3 GB livres: nada a fazer"; exit 0; }
+# espera a área de trabalho abrir e o disco acalmar (espera por disco abaixo de 20% nos últimos 10 s), até 1 minuto
+sleep 10
+for _ in $(seq 25); do
+  awk '/^some/{split($2,a,"="); exit !(a[2]<20)}' /proc/pressure/io 2>/dev/null && break
+  sleep 2
+done
+antes=$SECONDS
+{
+  for a in dolphin firefox konsole systemsettings plasma-discover gwenview okular kate; do
+    b=$(readlink -f "$(command -v $a)") && [ -f "$b" ] && echo "$b" && ldd "$b" | grep -o '/[^ ]*'
+  done
+  find /usr/lib/firefox -type f -size +100k
+  for q in /usr/lib/*-linux-gnu/qt6; do
+    find "$q/plugins" "$q/qml/org/kde/kirigami" "$q/qml/QtQuick" -type f -name '*.so'
+  done
+} 2>/dev/null | xargs -r readlink -f | sort -u | xargs -r cat 2>/dev/null | wc -c |
+  awk -v a="$antes" '{printf "%d MB na memória, começando %d s depois de a sessão abrir\n", $1/1048576, a}'

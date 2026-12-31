@@ -1,0 +1,10 @@
+[Unit]
+Description=Alpendre OS: programas principais prontos na memória (só em HD mecânico)
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/alpendre/programas-prontos
+Nice=19
+IOSchedulingClass=idle
