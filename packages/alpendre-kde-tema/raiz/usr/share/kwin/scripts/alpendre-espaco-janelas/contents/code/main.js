@@ -35,6 +35,10 @@ function igual(a, b, tol) {
         && Math.abs(a.width - b.width) <= tol && Math.abs(a.height - b.height) <= tol;
 }
 
+// Ocupa a área útil inteira? Com a tela em 125% ou 150%, a janela maximizada tem fração de pixel
+// (1106,4) e a área útil vem arredondada (1106): a comparação exata falhava e o espaço não entrava.
+function cheia(g, area) { return igual(g, area, 1); }
+
 function comEspaco(area) {
     return { x: area.x + ESPACO, y: area.y + ESPACO,
              width: area.width - 2 * ESPACO, height: area.height - ESPACO - ESPACO_BAIXO };
@@ -151,7 +155,7 @@ function maximizou(w, s) {
         s.timer = null;
         if (estado[chave(w)] !== s || ignorar(w)) return;
         var area = workspace.clientArea(KWin.MaximizeArea, w);
-        if (!igual(copia(w.frameGeometry), area, 0)) return;   // já não está mais maximizada
+        if (!cheia(copia(w.frameGeometry), area)) return;   // já não está mais maximizada
         s.lado = false;
         if (s.maximizada && s.normal) {
             // Já estava "maximizada com espaço": o mesmo botão restaura o tamanho de antes
@@ -190,7 +194,7 @@ function mudou(w) {
         s.pendente = null;     // o KWin não chegou lá: segue a vida
     }
 
-    if (igual(g, area, 0)) { maximizou(w, s); return; }
+    if (cheia(g, area)) { maximizou(w, s); return; }
     if (ehLado(w, g, area)) {
         // Lado a lado: encaixa com espaço. Se o KWin insistir no tamanho do bloco,
         // desiste depois de 3 vezes (sem ficar em laço).
@@ -220,7 +224,31 @@ function soltou(w) {
     log("soltou " + txt(s.normal));
 }
 
+// O painel mudou de tamanho, saiu ou voltou (aplicar o tema global com o layout refaz o painel): a área
+// útil é outra, e as janelas que estavam com espaço são encaixadas de novo. O KWin não avisa os scripts
+// dessa mudança; o aviso vem do próprio painel. Espera ele assentar antes de mexer.
+var painel = {};
+function painelMudou() {
+    if (painel.timer) painel.timer.stop();
+    depois(painel, 400, function () {
+        painel.timer = null;
+        workspace.windowList().forEach(function (w) {
+            var s = estado[chave(w)];
+            if (!s || ignorar(w)) return;
+            if (w.tile) { mudou(w); return; }
+            if (!s.maximizada || s.agendado) return;
+            var alvo = comEspaco(workspace.clientArea(KWin.MaximizeArea, w));
+            if (!igual(copia(w.frameGeometry), alvo, 1)) aplicar(w, s, alvo, false);
+        });
+    });
+}
+
 function ligar(w) {
+    if (w && w.dock) {
+        w.frameGeometryChanged.connect(painelMudou);
+        painelMudou();
+        return;
+    }
     if (!w || !w.normalWindow) return;
     w.frameGeometryChanged.connect(function () { mudou(w); });
     w.maximizedChanged.connect(function () { mudou(w); });
@@ -235,4 +263,7 @@ prepararTelas();
 if (workspace.screensChanged) workspace.screensChanged.connect(prepararTelas);
 workspace.windowList().forEach(ligar);
 workspace.windowAdded.connect(ligar);
-workspace.windowRemoved.connect(function (w) { delete estado[chave(w)]; });
+workspace.windowRemoved.connect(function (w) {
+    delete estado[chave(w)];
+    if (w.dock) painelMudou();
+});
