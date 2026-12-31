@@ -10,10 +10,10 @@ menu.currentConfigGroup = ["General"];
 menu.writeConfig("icon", "alpendre-iniciar"); // porta do Alpendre
 var tarefas = painel.addWidget("org.kde.plasma.icontasks");
 tarefas.currentConfigGroup = ["General"];
-// Firefox já vem no sistema; Brave e Chrome só aparecem se estiverem instalados (são opcionais)
+// Firefox já vem no sistema; Brave, Chrome e Sublime Text só aparecem se estiverem instalados (são opcionais)
 var fixados = ["org.kde.dolphin", "firefox"];
-["brave-browser", "google-chrome"].forEach(function (app) { if (applicationExists(app)) fixados.push(app); });
-fixados = fixados.concat(["sublime_text", "systemsettings", "org.kde.konsole"]);
+["brave-browser", "google-chrome", "sublime_text"].forEach(function (app) { if (applicationExists(app)) fixados.push(app); });
+fixados = fixados.concat(["systemsettings", "org.kde.konsole"]);
 tarefas.writeConfig("launchers", fixados.map(function (app) { return "applications:" + app + ".desktop"; }));
 painel.addWidget("org.kde.plasma.marginsseparator");
 painel.addWidget("org.kde.plasma.systemtray");

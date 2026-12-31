@@ -33,6 +33,7 @@ if [ "$1" = configure ]; then
     for t in claro escuro; do
       D=/usr/share/plasma/look-and-feel/org.alpendre.$t.desktop/contents
       sed -i 's/AlpendreBiblioteca\(dia\|noite\)/AlpendrePortalinferno/' "$D/defaults" "$D/layouts/org.kde.plasma.desktop-layout.js" || true
+      cp -f "$D"/previews/debian/* "$D/previews/" || true    # miniaturas com o Portal
     done
     # o papel das contas novas, que veio da ISO (as contas que já existem não mudam)
     J=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/alpendre-papel-de-parede.js

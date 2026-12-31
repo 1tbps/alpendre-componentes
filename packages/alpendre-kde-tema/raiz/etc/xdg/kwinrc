@@ -9,6 +9,18 @@ translucencyEnabled=true
 kwin4_effect_shapecornersEnabled=true
 # Janelas maximizadas com espaço em volta, estilo macOS (script alpendre-espaco-janelas)
 alpendre-espaco-janelasEnabled=true
+# Efeitos escolhidos pelo Fernando (31/12/2026): janelas gelatinosas, lâmpada mágica ao minimizar (no lugar
+# do encolher), janelas sem foco mais escuras e deslizar para trás. O tema global não guarda efeitos: valem
+# no claro e no escuro.
+wobblywindowsEnabled=true
+magiclampEnabled=true
+squashEnabled=false
+diminactiveEnabled=true
+slidebackEnabled=true
+
+[Effect-wobblywindows]
+AdvancedMode=true
+Stiffness=10
 
 # Janelas abrem no centro da tela, no tamanho que o programa pede. O script que as devolvia à última
 # posição saiu (31/12/2026): ele só age depois que a janela aparece, e ela piscava ao abrir.
