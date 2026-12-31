@@ -1,0 +1,5 @@
+# Alpendre OS: entrar com a sessão limpa, sem reabrir os programas da última vez (escolha do Fernando, 31/12/2026).
+# Em HD mecânico, o Firefox reaberto disputava o disco com o login. Cada pessoa troca em
+# Configurações do sistema > Sessão da área de trabalho.
+[General]
+loginMode=emptySession
