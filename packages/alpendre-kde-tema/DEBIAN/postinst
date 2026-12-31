@@ -57,6 +57,9 @@ if [ "$1" = configure ]; then
     done
     dpkg-divert --package alpendre-kde-tema --divert "$M.kde" --rename --add "$M" >/dev/null || true
   fi
+  # fila BFQ nos HDs mecânicos (65-alpendre-hd.rules): vale já, sem reiniciar
+  udevadm control --reload >/dev/null 2>&1 || true
+  udevadm trigger --action=change --subsystem-match=block --sysname-match='sd*' >/dev/null 2>&1 || true
   # fotos dos usuários na tela de login: vigia o AccountsService
   systemctl enable alpendre-fotos-login.path >/dev/null 2>&1 || true
   /usr/lib/alpendre/fotos-login || true
