@@ -46,7 +46,7 @@ compilar() {  # nome
   if [ "$nome" = alpendre-kwin-botoes ]; then botoes_conferir "$T/pkg" || return 1; fi
   if [ -d "$R/packages/$nome/raiz" ]; then cp -a "$R/packages/$nome/raiz/." "$T/pkg/" || return 1; fi
   mkdir -p "$T/pkg/DEBIAN" "$T/pkg/usr/share/doc/$nome"
-  local s; for s in postinst postrm; do  # só o alpendre-kwin-botoes tem
+  local s; for s in preinst postrm; do  # só o alpendre-kwin-botoes tem
     [ ! -f "$R/packages/$nome/DEBIAN/$s" ] || install -m 755 "$R/packages/$nome/DEBIAN/$s" "$T/pkg/DEBIAN/$s" || return 1
   done
   cp "$R/packages/$nome/fonte/LICENSE" "$T/pkg/usr/share/doc/$nome/copyright"

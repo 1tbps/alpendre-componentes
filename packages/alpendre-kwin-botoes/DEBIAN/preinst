@@ -3,9 +3,11 @@ set -e
 # Breeze fora da lista Decorações da janela, sem desinstalar: o KWin volta para ele se a nossa não abrir.
 # A lista só mostra arquivos terminados em .so, mas o KWin abre a decoração pelo nome, com ou sem o .so:
 # guardado sem o final, o Breeze some da lista e segue funcionando. O dpkg-divert vale também quando o KDE
-# atualiza. Fica neste pacote para o Breeze voltar à lista se ele for removido.
-if [ "$1" = configure ]; then
+# atualiza. No lugar entra o nosso org.kde.breeze.so (fonte/breezeparaokde.cpp), que a tela dos botões da
+# barra de título pede; por isso o desvio vem antes de instalar os arquivos.
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
   B=/usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3/org.kde.breeze
-  dpkg-divert --package alpendre-kwin-botoes --divert "$B" --rename --add "$B.so" >/dev/null
+  dpkg-divert --list "$B.so" | grep -q alpendre-kwin-botoes ||
+    dpkg-divert --package alpendre-kwin-botoes --divert "$B" --rename --add "$B.so" >/dev/null
 fi
 exit 0

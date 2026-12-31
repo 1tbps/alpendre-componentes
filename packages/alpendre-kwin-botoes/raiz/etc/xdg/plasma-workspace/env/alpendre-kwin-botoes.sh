@@ -7,3 +7,9 @@ for alpendre_rc in "${XDG_CONFIG_HOME:-$HOME/.config}/kwinrc" "${XDG_CONFIG_HOME
   fi
 done
 unset alpendre_rc
+# Programas GTK (Firefox): na primeira entrada de um usuário novo, o KDE só desenha para eles os botões da
+# nossa decoração se o tema GTK já estiver gravado, e quem grava (gtk_theme, do kde-config-gtk-style) roda
+# depois; ficavam os botões do Breeze. Aqui o mesmo programa do KDE roda antes.
+if [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini" ] && [ -x /usr/lib/x86_64-linux-gnu/kconf_update_bin/gtk_theme ]; then
+  timeout 5 /usr/lib/x86_64-linux-gnu/kconf_update_bin/gtk_theme >/dev/null 2>&1 || true
+fi
