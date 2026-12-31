@@ -1,5 +1,5 @@
 Package: alpendre-grub-tema
-Version: 2026.12.26
+Version: 2026.12.31
 Architecture: all
 Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
 Section: x11
@@ -11,4 +11,4 @@ Description: tema do menu do GRUB do Alpendre OS
  com uma sombra suave à esquerda, sem painel, seleção em branco translúcido, o
  logo do Alpendre OS e os textos em português. Cada sistema do dual boot aparece
  com o seu ícone na cor da marca (Windows, outras distribuições). Usado no menu
- do pendrive e, com dual boot, no do sistema instalado.
+ do pendrive; no sistema instalado, o menu fica em texto, para ligar mais rápido.
