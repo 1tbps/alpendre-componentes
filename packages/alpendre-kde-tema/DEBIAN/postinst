@@ -21,8 +21,9 @@ case "$1" in
     ;;
 esac
 if [ "$1" = configure ]; then
-  # Papel de parede dos dois temas globais: no Debian, o "Portal no Inferno". O pacote é o mesmo em todas as bases e
-  # traz a Biblioteca, que segue valendo nas outras; a troca é refeita a cada atualização do pacote.
+  # Papel de parede dos dois temas globais e das telas de login e de bloqueio: no Debian, o
+  # "Portal no Inferno". O pacote é o mesmo em todas as bases e traz a Biblioteca, que segue valendo nas outras; a
+  # troca é refeita a cada atualização do pacote.
   if [ "$(. /etc/os-release 2>/dev/null; echo "$ID")" = debian ]; then
     for t in claro escuro; do
       D=/usr/share/plasma/look-and-feel/org.alpendre.$t.desktop/contents
@@ -31,6 +32,11 @@ if [ "$1" = configure ]; then
     # o papel das contas novas, que veio da ISO (as contas que já existem não mudam)
     J=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/alpendre-papel-de-parede.js
     [ ! -f "$J" ] || sed -i 's/AlpendreBiblioteca\(dia\|noite\)/AlpendrePortalinferno/' "$J" || true
+    # telas de login e de bloqueio: só o padrão. Imagem escolhida nas Configurações fica no theme.conf.user do tema
+    # e no kscreenlockerrc da pessoa, que valem mais e não são tocados.
+    for f in /usr/share/sddm/themes/alpendre/theme.conf /etc/xdg/kscreenlockerrc; do
+      [ ! -f "$f" ] || sed -i 's/AlpendreBiblioteca\(dia\|noite\)/AlpendrePortalinferno/' "$f" || true
+    done
   fi
   # Cores: só o Alpendre Claro e o Escuro. A lista mostra todo *.colors da pasta. Quem estava usando um Breeze
   # não perde as cores: elas ficam copiadas no kdeglobals da pessoa.
