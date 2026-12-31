@@ -133,6 +133,37 @@ function aplicar(w, s, r, desmaximizar) {
     if (igual(copia(w.frameGeometry), r, TOLERANCIA)) s.pendente = null;
 }
 
+// O painel flutuante gruda na borda da tela quando qualquer janela, mesmo atrás de outra, entra na faixa
+// dele. A área útil do KWin vai uns 16 px para dentro dessa faixa, e janelas comuns (não maximizadas)
+// paravam ali. Devolve até onde a janela pode descer, ou null se não há painel flutuante embaixo.
+function limiteDoPainel(w, area) {
+    var fundo = area.y + area.height, limite = null, lista = workspace.windowList();
+    for (var i = 0; i < lista.length; i++) {
+        var d = lista[i], g = d.frameGeometry;
+        if (!d.dock || d.output !== w.output || g.width < g.height) continue;
+        if (g.y < fundo - 1 && g.y + g.height > fundo) limite = Math.floor(g.y) - 2;
+    }
+    return limite;
+}
+// Sobe (ou encurta) a janela que parou nessa faixa. Quem arrasta a janela para baixo do painel de
+// propósito, passando da área útil, não é mexido.
+function livrarPainel(w, s, encurtar) {
+    var area = workspace.clientArea(KWin.MaximizeArea, w), limite = limiteDoPainel(w, area);
+    if (limite === null) return;
+    var g = copia(w.frameGeometry), sobra = g.y + g.height - limite;
+    if (sobra <= 0.5 || g.y + g.height > area.y + area.height + 1) return;
+    if (s.subiu && igual(s.subiu, g, 1)) return;      // o app não aceitou: não insiste
+    s.subiu = g;
+    if (!encurtar && g.y - sobra >= area.y) g = { x: g.x, y: g.y - sobra, width: g.width, height: g.height };
+    else if (w.resizeable) g = { x: g.x, y: g.y, width: g.width, height: g.height - sobra };
+    else return;
+    log("livrar o painel " + txt(g));
+    ocupado = true;
+    w.frameGeometry = g;
+    ocupado = false;
+    s.normal = g;
+}
+
 // Roda fn daqui a ms milissegundos (os scripts do KWin não têm setTimeout, mas têm QTimer)
 function depois(s, ms, fn) {
     var t = new QTimer();
@@ -208,6 +239,7 @@ function mudou(w) {
     if (s.lado) { s.lado = false; s.vezes = 0; }   // saiu do lado a lado (ex.: Meta+baixo)
     if (s.maximizada) return;
     s.normal = g;
+    livrarPainel(w, s, false);
 }
 
 function soltou(w) {
@@ -220,7 +252,10 @@ function soltou(w) {
     s.pendente = null;
     s.maximizada = false;
     s.lado = false;
+    var antes = s.normal;
     s.normal = copia(w.frameGeometry);
+    s.subiu = null;
+    livrarPainel(w, s, antes && Math.abs(antes.height - s.normal.height) > 1);
     log("soltou " + txt(s.normal));
 }
 
@@ -236,7 +271,8 @@ function painelMudou() {
             var s = estado[chave(w)];
             if (!s || ignorar(w)) return;
             if (w.tile) { mudou(w); return; }
-            if (!s.maximizada || s.agendado) return;
+            if (s.agendado) return;
+            if (!s.maximizada) { livrarPainel(w, s, false); return; }
             var alvo = comEspaco(workspace.clientArea(KWin.MaximizeArea, w));
             if (!igual(copia(w.frameGeometry), alvo, 1)) aplicar(w, s, alvo, false);
         });

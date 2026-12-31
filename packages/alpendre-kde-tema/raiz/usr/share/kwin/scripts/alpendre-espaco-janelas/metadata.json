@@ -9,7 +9,7 @@
         "Icon": "preferences-system-windows",
         "Authors": [{ "Name": "Alpendre OS" }],
         "License": "GPL-2.0-or-later",
-        "Version": "1.3",
+        "Version": "1.4",
         "EnabledByDefault": true
     },
     "X-Plasma-API": "javascript",
