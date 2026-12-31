@@ -18,7 +18,7 @@ dists/<suíte>/   índice assinado de cada distribuição = comum + a pasta dela
 | `packages/alpendre-corporativo` | Entrar no domínio (Active Directory) e Pasta do scanner |
 | `packages/alpendre-papeis-de-parede` | papéis de parede |
 | `packages/alpendre-plymouth` | tela de inicialização |
-| `packages/alpendre-grub-tema` | menu do GRUB (gerado por `arte/gerar-grub.py`) |
+| `packages/alpendre-grub-tema` | menu do GRUB (gerado por `arte/gerar-grub.py`): tema no menu do pendrive; no sistema instalado, menu em texto, que só aparece com dual boot |
 | `packages/alpendre-kde-tema` | Alpendre Claro e Alpendre Escuro, tela de login, avatares (30 desenhos de `arte/gerar-avatares.py`, no lugar dos do KDE; a conta nova sem foto ganha um sorteado), padrões do KWin e teclado (ç no Brave, no Chrome e nos apps feitos com ele, último layout usado); o Firefox, ao virar o navegador padrão, usa o atalho do sistema, com ícone; nos HDs mecânicos, fila BFQ do disco (programas abrem mais rápido com o disco ocupado) e programas principais lidos para a memória depois do login; entra com a sessão limpa, sem reabrir os programas da última vez |
 | `packages/alpendre-cinnamon-tema` | Alpendre Claro e Alpendre Escuro no Cinnamon (Mint), botão do menu, tela de login e lista de papéis de parede |
 | `packages/alpendre-kwin-cantos`, `packages/alpendre-kwin-botoes`, `packages/alpendre-kwin-vidro` | cantos arredondados, botões redondos e vidro do painel e dos menus (compilados por distribuição) |
