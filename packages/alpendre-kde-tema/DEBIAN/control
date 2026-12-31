@@ -1,5 +1,5 @@
 Package: alpendre-kde-tema
-Version: 2026.12.31.3
+Version: 2026.12.31.4
 Architecture: all
 Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
 Section: kde
@@ -14,3 +14,5 @@ Description: aparência do Alpendre OS no KDE Plasma
  domínio, e teclado numérico ligado) e padrões do KWin (transparência,
  desfoque e contorno colorido nas janelas). As janelas voltam na posição e no
  tamanho em que estavam, inclusive depois do logoff.
+ Nos HDs mecânicos (SATA), liga a fila BFQ do disco, que abre os programas mais
+ rápido com o disco ocupado.

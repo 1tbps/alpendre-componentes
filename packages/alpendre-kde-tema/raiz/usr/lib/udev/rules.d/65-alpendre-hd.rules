@@ -1,0 +1,5 @@
+# Alpendre OS: fila BFQ nos HDs mecânicos SATA (também em gaveta USB). Ela dá a vez ao programa que está abrindo quando o
+# disco está ocupado (atualizando, copiando). Medido num Toshiba de 500 GB (31/12/2026), carregando o Dolphin com
+# o disco lendo sem parar: de 14,1 s para 3,9 s; com o disco livre não muda. SSD e NVMe ficam como estão.
+# O ID_BUS vem do 60-persistent-storage.rules: o número deste arquivo precisa ser maior.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*", ENV{ID_BUS}=="ata", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
