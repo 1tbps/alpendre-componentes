@@ -1,3 +1,11 @@
+alpendre-digitacao (0.4.0~dev8) stonking; urgency=medium
+
+  * Teclado na tela, layouts dos EUA: a tecla \ vai até a borda, como no
+    teclado de verdade; antes sobrava um pedaço de Enter ao lado dela.
+  * O pacote passa a pedir o ca-certificates, usado para falar com o Google.
+
+ -- Alpendre OS Project <noreply@alpendre-os.invalid>  Wed, 30 Dec 2026 23:34:46 -0300
+
 alpendre-digitacao (0.4.0~dev7) stonking; urgency=medium
 
   * Atleta da Corrida e da página inicial: agora é o desenho do Fernando, com

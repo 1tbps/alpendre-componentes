@@ -30,8 +30,10 @@ def _geometria(layout):
             teclas.append((f, None, 0.0, esquerda[f], _MODS[f][0], "esq"))
             x = esquerda[f]
         for c, _ in enumerate(linha):
-            teclas.append((f, c, x, 1.0, None, None))
-            x += 1.0
+            # nos teclados dos EUA, o \ é a última tecla da fileira de cima e vai até a borda
+            larg = 15.0 - x if not abnt and f == 1 and c == len(linha) - 1 else 1.0
+            teclas.append((f, c, x, larg, None, None))
+            x += larg
         resto = 15.0 - x
         if resto > 0.05:
             rot = _MODS[f][1] or ("" if abnt else "Enter")

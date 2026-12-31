@@ -24,7 +24,7 @@ Architecture: all
 Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
 Section: education
 Priority: optional
-Depends: python3, python3-pyqt6, python3-pyqt6.qtmultimedia, fonts-noto-core, fonts-noto-mono
+Depends: python3, python3-pyqt6, python3-pyqt6.qtmultimedia, fonts-noto-core, fonts-noto-mono, ca-certificates
 Recommends: breeze-icon-theme, pipewire-bin | pulseaudio-utils | alsa-utils
 Installed-Size: $(du -sk "$D/usr" | cut -f1)
 Description: Alpendre Digitação: curso de digitação em português
