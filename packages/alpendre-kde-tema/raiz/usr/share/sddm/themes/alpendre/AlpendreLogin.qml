@@ -28,6 +28,7 @@ SessionManagementScreen {
     property ListModel fotoModel: ListModel {
         ListElement {
             name: ""
+            realName: ""  // o Breeze exige; sem ele a foto e o nome não aparecem
             icon: ""
         }
     }

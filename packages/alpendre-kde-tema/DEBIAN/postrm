@@ -16,6 +16,10 @@ if [ "$1" = purge ] || [ "$1" = remove ]; then
     [ ! -f "$f.kde" ] || mv -f "$f.kde" "$f"
     dpkg-divert --package alpendre-kde-tema --no-rename --remove "$f" >/dev/null || true
   done
+  f=/usr/share/sddm/themes/breeze/metadata.desktop  # o Breeze volta para a lista da Tela de autenticação
+  if dpkg-divert --list "$f" | grep -q alpendre-kde-tema; then
+    dpkg-divert --package alpendre-kde-tema --rename --remove "$f" >/dev/null || true
+  fi
   # os outros cursores voltam para a lista
   grep -ls '^# Alpendre OS: fora da lista' /usr/share/icons/*/index.theme | xargs -r sed -i --follow-symlinks '/^# Alpendre OS: fora da lista$/,+1d'
   for f in /usr/share/color-schemes/Breeze*.colors.kde; do

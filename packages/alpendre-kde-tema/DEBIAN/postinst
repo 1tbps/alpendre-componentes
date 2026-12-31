@@ -36,6 +36,16 @@ if [ "$1" = configure ]; then
     dpkg-divert --package alpendre-kde-tema --divert "$D/metadata.json.kde" --rename --add "$D/metadata.json" >/dev/null || continue
     printf '[Desktop Entry]\nType=Service\nName=%s\nNoDisplay=true\nX-Plasma-API=5.0\nX-KDE-PluginInfo-Name=%s\n' "$t" "$t" > "$D/metadata.desktop"
   done
+  # Tela de autenticação (SDDM): só o Alpendre na lista, que mostra toda pasta com metadata.desktop. O Breeze fica
+  # instalado, porque o nosso tema usa peças dele. Sem o metadata.desktop ele não abre mais como tela de login:
+  # quem estava nele passa para o Alpendre.
+  M=/usr/share/sddm/themes/breeze/metadata.desktop
+  if [ -f "$M" ] || [ -f "$M.kde" ]; then
+    for f in /etc/sddm.conf /etc/sddm.conf.d/*.conf; do
+      [ ! -f "$f" ] || sed -i 's/^Current=breeze[[:space:]]*$/Current=alpendre/' "$f"
+    done
+    dpkg-divert --package alpendre-kde-tema --divert "$M.kde" --rename --add "$M" >/dev/null || true
+  fi
   # fotos dos usuários na tela de login: vigia o AccountsService
   systemctl enable alpendre-fotos-login.path >/dev/null 2>&1 || true
   /usr/lib/alpendre/fotos-login || true
