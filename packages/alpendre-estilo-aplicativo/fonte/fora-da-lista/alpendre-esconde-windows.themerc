@@ -1,0 +1,9 @@
+# Alpendre OS: tira o Windows da tela Estilo do aplicativo. Ele continua instalado e funcionando.
+[Misc]
+Name=Windows
+
+[KDE]
+WidgetStyle=Windows
+
+[Desktop Entry]
+Hidden=true
