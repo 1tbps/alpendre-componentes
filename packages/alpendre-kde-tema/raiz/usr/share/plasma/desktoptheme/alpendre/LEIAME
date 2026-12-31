@@ -4,3 +4,4 @@ próprio, com fundo a 20% (painel) e 24% (menus), brilho e borda clara, e cantos
 O desfoque é do KWin; com o pacote alpendre-kwin-vidro, a imagem também se curva nas bordas.
 Ao mudar um desenho, suba o "Version" do metadata.json: o Plasma guarda os desenhos em cache por versão.
 Sem desfoque/3D o Plasma usa as versões opacas do Breeze, como sempre.
+- widgets/tasks.svgz: marca dos programas abertos no painel (vidro arredondado). Desenho próprio.
