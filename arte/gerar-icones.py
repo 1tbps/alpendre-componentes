@@ -239,9 +239,34 @@ def com_destaque(f): return lambda *a: arco_destaque(f(*a))
 PORTAS = {
  'Porta': dict(w=4.5, wp=8, cm='#5d3d22', ca='#1d5a92', cs='#6b4a1c', mad=('#c48f5e', '#93643c'), az=('#58b1f0', '#3585cc'),
    ouro=('#f8da85', '#d9a43e'), tela=('#2a4258', '#16283a'), tb=.45, dob='#46566a', sim='#ffe3a0', g=4, r=16, cor='#3f97e0', clarear=0, luz=(.2, .1)),
- 'Porta-Suave': dict(w=3, wp=6, cm='#a87f55', ca=None, cs=None, leve=True, mad=('#dfb88f', '#c69a6d'), az=('#8accf6', '#5face4'),
-   ouro=('#ffe9b0', '#f0c76c'), tela=('#3d5870', '#2a4257'), tb=0, dob=None, sim='#fff6df', g=0, r=28, cor='#6bb6ee', clarear=.22, luz=(.16, .06)),
+ 'Porta-Suave': dict(w=3, wp=6, cm='#6a2a10', ca=None, cs=None, leve=True, tema=.5, mad=('#dc7434', '#a04418'), az=('#8accf6', '#5face4'),
+   ouro=('#ffe08f', '#efb94a'), tela=('#3d5870', '#2a4257'), tb=0, dob=None, sim='#fff6df', g=0, r=28, cor='#6bb6ee', clarear=.08, luz=(.14, .08)),
 }
+MADEIRA_TEXTO = '#232629'  # cor do texto do Alpendre Claro: fora do KDE, a madeira fica no mogno
+def madeira_tema(f):
+    """Madeira que acompanha o tema (Porta Suave): por cima de cada peça vai a cor do texto do sistema, com
+    força s['tema']. No tema claro o texto é escuro e a madeira vira mogno; no escuro o texto é claro e ela
+    clareia. O KIconLoader troca na hora, como a cor de destaque, seja qual for o tema de ícones escolhido."""
+    def fazer(s, *a):
+        d = f(s, *a)
+        if not s.get('tema'): return d
+        cores_mad = ('url(#m)', *s['mad'], s['cm']); forca = s['tema']
+        def peca(m):
+            e = m.group(0); tinta = {k: v for k, v in re.findall(r' (fill|stroke)="([^"]*)"', e)}
+            if not any(v in cores_mad for v in tinta.values()): return e
+            c = e
+            for k in ('fill', 'stroke'):
+                if k in tinta:
+                    novo = f' {k}="currentColor" {k}-opacity="{forca}"' if tinta[k] in cores_mad else f' {k}="none"'
+                    c = c.replace(f' {k}="{tinta[k]}"', novo)
+            return e + re.sub(r'^<(\w+)', r'<\1 class="ColorScheme-Text"', c)
+        cab, corpo = d.split('</defs>', 1)
+        corpo = re.sub(r'<(?:path|rect|circle)\b[^>]*/>', peca, corpo)
+        regra = f'.ColorScheme-Text{{color:{MADEIRA_TEXTO};}}'
+        if '<style' in cab: cab = cab.replace('id="current-color-scheme">', 'id="current-color-scheme">' + regra, 1)
+        else: cab = cab.replace('<defs>', f'<defs><style type="text/css" id="current-color-scheme">{regra}</style>', 1)
+        return cab + '</defs>' + corpo
+    return fazer
 def traco(s, p, k):
     w = s['wp'] if p else s['w']
     return f' stroke="{s[k]}" stroke-width="{w}" stroke-linejoin="round"' if s[k] and w else ''
@@ -269,6 +294,7 @@ def argola(s, p):
     if p: return f'<circle cx="128" cy="154" r="22" fill="url(#l)"{fio(s, p, 8, 8)}/>'
     b = f'<circle cx="128" cy="163" r="23" fill="none" stroke="{s["cs"]}" stroke-width="16"/>' if s['cs'] else '<circle cx="128" cy="167" r="23" fill="none" stroke="#000000" stroke-width="9" opacity=".35"/>'
     return b + f'<circle cx="128" cy="163" r="23" fill="none" stroke="url(#l)" stroke-width="9"/><circle cx="128" cy="137" r="13" fill="url(#l)"{fio(s, p, 4, 4)}/>'
+@madeira_tema
 def porta(s, n, p, papeis=False):
     """Pasta. A frente usa a cor de destaque."""
     r = s['r']; w = s['wp'] if p else s['w']; d = destaque(s)
@@ -290,6 +316,7 @@ def porta(s, n, p, papeis=False):
         elif not p: b += simb(n, 128, 159, t, '#000000', 'opacity=".35"')
         b += simb(n, 128, 155, t, s['sim'])
     return svg(d+cores(s), b)
+@madeira_tema
 def porta_loja(s, p):
     alca = '<path d="M86 84V68A42 42 0 0 1 170 68V84" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round"/>'
     b = alca % (s['cm'], ((25 if p else 17) if s.get('leve') else 26 if p else 20))
@@ -298,6 +325,7 @@ def porta_loja(s, p):
     b += f'<path d="M{40+r/2} 72H{216-r/2}Q216 72 217 82L219 104H37L39 82Q40 72 {40+r/2} 72Z" fill="url(#m)"{traco(s, p, "cm")}/>'
     if not p: b += '<path d="M37 104H219V112H36Z" fill="#000000" opacity=".16"/>'
     return svg(destaque(s)+cores(s), b + grade(128, 169, 34 if p else 30, 13, s['sim'], '#ffffff', s['cs'] or '', 6 if p else 4))
+@madeira_tema
 def porta_term(s, p):
     r = s['r']; w = 18 if p else 12
     b = f'<rect x="20" y="32" width="216" height="172" rx="{r}" fill="url(#m)"{traco(s, p, "cm")}/><rect x="10" y="202" width="236" height="22" rx="11" fill="{s["mad"][1]}"{traco(s, p, "cm")}/>'
@@ -310,6 +338,7 @@ def porta_conf(s, p):
     b = (e % '#b98f4e').replace('stroke-width="16"', f'stroke-width="{16+2*w}"') + e % 'url(#l)' if s.get('leve') else e % s['cs']
     b += pintar(s, p, '<circle cx="128" cy="128" r="62" ') + tabuas(s, p, (100, 156), 75, 181) + tabuas(s, p, (128,), 67, 189)
     return svg(destaque(s)+cores(s), b + f'<circle cx="128" cy="128" r="{25 if p else 21}" fill="{"url(#l)" if s["cs"] else s["sim"]}"{fio(s, p, 4.5, 7)}/>')
+@madeira_tema
 def porta_lixo(s, p, cheia):
     r = s['r']; b = ''
     if cheia:
@@ -322,6 +351,7 @@ def porta_lixo(s, p, cheia):
     b += f'<rect x="34" y="86" width="188" height="24" rx="12" fill="url(#m)"{traco(s, p, "cm")}/>'
     if not cheia: b += f'<path d="M52 86Q56 52 92 52H164Q200 52 204 86Z" fill="url(#m)"{traco(s, p, "cm")}/><circle cx="128" cy="40" r="{15 if p else 13}" fill="url(#l)"{fio(s, p, 4.5, 7)}/>'
     return svg(destaque(s)+cores(s), b)
+@madeira_tema
 def porta_pc(s, p):
     r = s['r']; b = f'<path d="M108 178H148L154 216H102Z" fill="{s["mad"][1]}"{traco(s, p, "cm")}/><rect x="70" y="212" width="116" height="20" rx="10" fill="{s["mad"][0]}"{traco(s, p, "cm")}/>'
     b += f'<rect x="16" y="28" width="224" height="158" rx="{r}" fill="url(#m)"{traco(s, p, "cm")}/><rect x="34" y="46" width="188" height="122" rx="{r*.6:.0f}" class="ColorScheme-Accent" fill="currentColor"/><rect x="34" y="46" width="188" height="122" rx="{r*.6:.0f}" fill="url(#q)"/>'
@@ -329,6 +359,7 @@ def porta_pc(s, p):
     b += pintar(dict(s, w=0, wp=0), p, f) + f + f'fill="none" stroke="{s["mad"][1]}" stroke-width="{10 if p else 7}" stroke-linejoin="round"/>' + tabuas(s, p, (118, 138), 88, 164)
     return svg(destaque(s)+cores(s), b + f'<circle cx="145" cy="132" r="{8 if p else 5.5}" fill="#ffd97f"/>')
 
+@madeira_tema
 def suave_iniciar(s, p):
     """Porta do botão do menu na Porta Suave. A Porta usa a do logo (alpendre-iniciar, no alpendre-kde-tema)."""
     b = '<path d="M42 236V114A86 86 0 0 1 214 114V236Z" fill="url(#m)"%s/>' % traco(s, p, 'cm') + pintar(s, p, '<path d="M66 236V116A62 62 0 0 1 190 116V236Z" ')
@@ -350,7 +381,7 @@ MS = {'texto': ('W', '#3f94e6', '#1d5cab', '#8fbcec'), 'planilha': ('X', '#36a86
       'apresentacao': ('P', '#f07f4a', '#c4431c', '#f6b596')}
 COR = {'texto': ('#4cabf0', '#2b7cc4'), 'planilha': ('#56c07c', '#2a8a52'), 'apresentacao': ('#f7a04f', '#d56a20')}
 PAPEL = {  # papel, contorno, dobra (no Arco, a dobra tem a cor do tipo), contorno do selo e espessura (normal, pequeno)
- 'Porta': ('#fffdf8', '#5d3d22', '#c48f5e', '#5d3d22', 4.5, 8), 'Porta-Suave': ('#fffdf8', '#cdb797', '#dfb88f', '#cdb797', 3, 5),
+ 'Porta': ('#fffdf8', '#5d3d22', '#c48f5e', '#5d3d22', 4.5, 8), 'Porta-Suave': ('#fffdf8', '#b0916a', '#d9a875', '#b0916a', 3, 5),
  'Telhado': ('#fff6e4', '#8a5a32', '#cf6636', '#8a5a32', 7, 12), 'Arco': ('#f4f9ff', '#7fa6cc', None, '#ffffff', 7, 12)}
 def documento(estilo, n, p, ms=False):
     """Folha clara com um selo na cor do tipo; pouco mais alta que a pasta, para não pesar ao lado dela.
