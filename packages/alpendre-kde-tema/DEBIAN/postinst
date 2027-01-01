@@ -35,6 +35,33 @@ if [ "$1" = configure ]; then
       sed -i 's/AlpendreBiblioteca\(dia\|noite\)/AlpendrePortalinferno/' "$D/defaults" "$D/layouts/org.kde.plasma.desktop-layout.js" || true
       cp -f "$D"/previews/debian/* "$D/previews/" || true    # miniaturas com o Portal
     done
+    # cores, ícones e cursor do Alpendre OS Fogo (31/12/2026): laranja no claro, vermelho no escuro. São os valores
+    # que o KDE grava com esse destaque; na ordem: destaque, seleção, letra da seleção, link da seleção, botão, link
+    # e link sobre fundo escuro.
+    fogo() {
+      f=$1; shift
+      awk -v a="$1" -v s="$2" -v n="$3" -v k="$4" -v b="$5" -v l="$6" -v c="$7" '
+        function t(v) { sub(/=.*/, "=" v) }
+        /^\[/ { g = $0 }
+        g ~ /^\[Colors:/ {
+          if (/^(DecorationFocus|DecorationHover|ForegroundActive)=/) t(a)
+          else if (g == "[Colors:Selection]") {
+            if (/^Background(Normal|Alternate)=/) t(s)
+            else if (/^Foreground(Normal|Inactive)=/) t(n)
+            else if (/^ForegroundLink=/) t(k)
+          } else if (/^ForegroundLink=/) t(g ~ /Complementary/ ? c : l)
+          else if (g == "[Colors:Button]" && /^BackgroundAlternate=/) t(b)
+        }
+        { print }' "$f" > "$f.fogo" && cat "$f.fogo" > "$f" || true
+      rm -f "$f.fogo"
+    }
+    C=/usr/share/color-schemes L=/usr/share/plasma/look-and-feel
+    for f in $C/AlpendreClaro.colors /etc/xdg/kdeglobals; do
+      fogo $f 255,106,0 254,150,76 0,0,0 186,77,0 254,149,75 186,77,0 255,106,0
+    done
+    fogo $C/AlpendreEscuro.colors 255,0,0 184,6,7 255,255,255 186,0,0 190,13,14 255,186,186 255,186,186
+    sed -i 's/^Theme=Alpendre-Porta$/Theme=Alpendre-Porta-Suave/; s/Sobrio-Escuro$/Gelatina-Amarelo/' $L/org.alpendre.claro.desktop/contents/defaults /etc/xdg/kdeglobals /etc/xdg/kcminputrc || true
+    sed -i 's/^Theme=Alpendre-Porta-Escuro$/Theme=Alpendre-Porta-Suave-Escuro/; s/Sobrio-Claro$/Gelatina-Laranja/' $L/org.alpendre.escuro.desktop/contents/defaults || true
     # o papel das contas novas, que veio da ISO (as contas que já existem não mudam)
     J=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/alpendre-papel-de-parede.js
     [ ! -f "$J" ] || sed -i 's/AlpendreBiblioteca\(dia\|noite\)/AlpendrePortalinferno/' "$J" || true
